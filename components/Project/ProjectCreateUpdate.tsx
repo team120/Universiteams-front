@@ -214,7 +214,7 @@ const ProjectCreateUpdate = (props?: ProjectCreateUpdateProps) => {
           name: currentProject?.name ?? '',
           type: (currentProject?.type as ProjectType) ?? 'Informal',
           language: currentProject?.language ?? Language.Spanish,
-          description: currentProject?.description,
+          description: currentProject?.description ?? undefined,
           endDate: currentProject?.endDate,
           web: currentProject?.web,
           interestsIds: currentProject?.interests.map((interest) => String(interest.id)) ?? [],
