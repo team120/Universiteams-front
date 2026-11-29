@@ -61,9 +61,7 @@ describe('UsersPage', () => {
     mockSearch = 'generalSearch=ce'
     rerender()
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'No se pudieron cargar los usuarios'
-    )
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudieron cargar los usuarios')
     expect(screen.getByRole('alert')).toHaveTextContent(
       'La búsqueda debe tener al menos 3 caracteres.'
     )
@@ -78,9 +76,7 @@ describe('UsersPage', () => {
     mockSearch = 'generalSearch=zzzzqqq'
     rerender()
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'No se pudieron cargar los usuarios'
-    )
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudieron cargar los usuarios')
     expect(screen.getByRole('alert')).not.toHaveTextContent('al menos 3 caracteres')
     await waitFor(() => expect(screen.queryByText('2 usuarios en la lista')).toBeNull())
     expect(screen.getByText('0 Resultados')).toBeInTheDocument()
