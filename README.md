@@ -7,7 +7,7 @@ Pro Scientific Dissemination &amp; Volunteering
 
 Clone this repository, then open it with a code editor and execute the command `npm install`.
 
-> If the dependencies are not installed with the above command, you must install [Node.js](https://nodejs.org/es/) on your machine.
+> If the dependencies are not installed with the above command, you must install [Node.js](https://nodejs.org/es/) 24 (LTS) on your machine. `.nvmrc` pins the version.
 
 ### Make
 
