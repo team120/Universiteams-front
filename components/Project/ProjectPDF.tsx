@@ -169,7 +169,7 @@ const ProjectPDF: React.FC<ProjectPDFProps> = ({ project }) => {
         <Text style={styles.title}>Reporte de proyecto</Text>
         <Text style={styles.subtitleMain}>{project.name}</Text>
         <Text style={styles.subtitleSection}>Descripción:</Text>
-        <Html style={styles.text}>{project.description.trim()}</Html>
+        <Html style={styles.text}>{project.description?.trim() ?? ''}</Html>
 
         {createProjectDetailsTable()}
 
