@@ -56,8 +56,9 @@
   "devDependencies": {
     "@next/bundle-analyzer": "^13.4.7",
     "@tanstack/eslint-plugin-query": "^5.108.4",
+    "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^5.16.3",
-    "@testing-library/react": "^14.1.2",
+    "@testing-library/react": "^16.3.3",
     "@types/jsonwebtoken": "^9.0.6",
     "@types/node": "^20.10.5",
     "@types/react": "^18.3.32",
