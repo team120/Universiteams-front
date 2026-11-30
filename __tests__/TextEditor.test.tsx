@@ -20,7 +20,13 @@ jest.mock('@mantine/tiptap', () => {
   const Stub = ({ children }: { children?: React.ReactNode }) => <>{children}</>
   return {
     RichTextEditor: new Proxy(Stub, {
-      get: (target, key) => (key in target ? target[key as keyof typeof target] : Stub),
+      // Only capitalized names are subcomponents; React also reads keys like defaultProps and PropTypes
+      get: (target, key) =>
+        key in target
+          ? target[key as keyof typeof target]
+          : typeof key === 'string' && key !== 'PropTypes' && /^[A-Z]/.test(key)
+          ? Stub
+          : undefined,
     }),
     Link: {},
   }
