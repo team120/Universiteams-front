@@ -411,7 +411,12 @@ const ProjectDetails = (props: ProjectDetailsParams) => {
               )}
               {!enrollmentRequestsQuery.isLoading &&
                 enrollmentRequestsQuery.data.enrollmentRequests.map((request) => (
-                  <Card key={request.id} p="md" mt="md" withBorder>
+                  <Card
+                    key={request.id}
+                    p="md"
+                    mt="md"
+                    withBorder
+                    data-testid="enrollment-request-card">
                     <Text size="lg" w={500}>
                       {request.user.firstName} {request.user.lastName}
                     </Text>
