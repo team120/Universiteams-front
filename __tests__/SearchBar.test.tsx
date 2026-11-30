@@ -33,33 +33,68 @@ describe('SearchBar', () => {
   })
 
   describe('when the URL search changes while the box stays mounted', () => {
-    it('should show the new search in the box', async () => {
+    // The fragment matches the one in the test render helper; without it, rerender remounts the box
+    const navigateTo = (rerender: (ui: React.ReactElement) => void, search: string) => {
+      mockSearch = search
+      rerender(
+        <>
+          <SearchBar />
+        </>
+      )
+    }
+
+    it('should show the new search in the box, without pushing', async () => {
       mockSearch = 'generalSearch=cebada'
       const { rerender } = render(<SearchBar />)
       expect(screen.getByRole('textbox')).toHaveValue('cebada')
 
-      mockSearch = 'generalSearch=trigo'
-      rerender(
-        <>
-          <SearchBar />
-        </>
-      )
+      navigateTo(rerender, 'generalSearch=trigo')
 
       await waitFor(() => expect(screen.getByRole('textbox')).toHaveValue('trigo'))
+      await new Promise((resolve) => setTimeout(resolve, 600))
+      expect(mockPush).not.toHaveBeenCalled()
     })
 
-    it('should empty the box when the new URL has no search', async () => {
+    it('should empty the box when the new URL has no search, without pushing', async () => {
       mockSearch = 'generalSearch=cebada'
       const { rerender } = render(<SearchBar />)
 
-      mockSearch = ''
-      rerender(
-        <>
-          <SearchBar />
-        </>
-      )
+      navigateTo(rerender, '')
 
       await waitFor(() => expect(screen.getByRole('textbox')).toHaveValue(''))
+      await new Promise((resolve) => setTimeout(resolve, 600))
+      expect(mockPush).not.toHaveBeenCalled()
+    })
+
+    it('should still push when the user retypes the search the URL just cleared', async () => {
+      mockSearch = 'generalSearch=cebada'
+      const { rerender } = render(<SearchBar />)
+      await new Promise((resolve) => setTimeout(resolve, 600))
+      navigateTo(rerender, '')
+      await waitFor(() => expect(screen.getByRole('textbox')).toHaveValue(''))
+
+      await userEvent.type(screen.getByRole('textbox'), 'cebada')
+
+      await waitFor(
+        () => expect(mockPush).toHaveBeenLastCalledWith('/projects?generalSearch=cebada'),
+        afterDebounce
+      )
+    })
+
+    it("should keep what the user typed after the box's own push reaches the URL", async () => {
+      const { rerender } = render(<SearchBar />)
+      await userEvent.type(screen.getByRole('textbox'), 'cebada')
+      await waitFor(() => expect(mockPush).toHaveBeenCalledTimes(1), afterDebounce)
+
+      // The user types more while the push is still on its way
+      await userEvent.type(screen.getByRole('textbox'), 's')
+      navigateTo(rerender, 'generalSearch=cebada')
+
+      expect(screen.getByRole('textbox')).toHaveValue('cebadas')
+      await waitFor(
+        () => expect(mockPush).toHaveBeenLastCalledWith('/projects?generalSearch=cebadas'),
+        afterDebounce
+      )
     })
   })
 

@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { CloseButton, TextInput } from '@mantine/core'
-import { useDebouncedValue, useMediaQuery } from '@mantine/hooks'
+import { useMediaQuery } from '@mantine/hooks'
 
 import { IconSearch } from '@tabler/icons-react'
 import Theme from 'src/app/theme'
@@ -14,37 +14,42 @@ const SearchBar = () => {
 
   // Start from the URL, so shared or reloaded search links keep their search
   const [generalSearch, setGeneralSearch] = useState(searchQuery.get('generalSearch') ?? '')
-  const [debouncedGeneralSearch, updateDebouncedGeneralSearch] = useDebouncedValue(
-    generalSearch,
-    400
-  )
+  // Last value this box wrote to the URL, to tell its own URL changes from outside ones
+  const lastPushed = useRef<string | null>(null)
 
   const isMobile = useMediaQuery(`(max-width: ${Theme.breakpoints?.lg})`)
   const targetPath = pathname === '/users' ? '/users' : '/projects'
 
+  // Debounce on the box text itself, so retyping a value that was cleared by the URL still pushes
   useEffect(() => {
-    const trimmedSearchQuery = debouncedGeneralSearch.trim()
-    if (trimmedSearchQuery === (searchQuery.get('generalSearch') ?? '')) return
-    if (trimmedSearchQuery === '') {
-      Url.removeUrlParam(router, pathname, searchQuery, 'generalSearch')
-      return
-    }
+    const timeout = setTimeout(() => {
+      const trimmedSearchQuery = generalSearch.trim()
+      if (trimmedSearchQuery === (searchQuery.get('generalSearch') ?? '')) return
+      lastPushed.current = trimmedSearchQuery
+      if (trimmedSearchQuery === '') {
+        Url.removeUrlParam(router, pathname, searchQuery, 'generalSearch')
+        return
+      }
 
-    Url.setUrlParam(router, targetPath, searchQuery, 'generalSearch', generalSearch)
-  }, [debouncedGeneralSearch])
+      Url.setUrlParam(router, targetPath, searchQuery, 'generalSearch', generalSearch)
+    }, 400)
+    return () => clearTimeout(timeout)
+  }, [generalSearch])
 
-  // Follow the URL when it changes under the mounted box (links, back/forward)
+  // Follow the URL when it changes under the mounted box (links, back/forward),
+  // but not when the change is this box's own push: the user may have typed more since
   const urlGeneralSearch = searchQuery.get('generalSearch') ?? ''
   useEffect(() => {
-    if (urlGeneralSearch === generalSearch.trim()) return
-    setGeneralSearch(urlGeneralSearch)
-    updateDebouncedGeneralSearch()
+    if (urlGeneralSearch === lastPushed.current) return
+    lastPushed.current = null
+    setGeneralSearch((current) =>
+      current.trim() === urlGeneralSearch ? current : urlGeneralSearch
+    )
   }, [urlGeneralSearch])
 
   useEffect(() => {
     if (pathname !== '/projects' && pathname !== '/users') {
       setGeneralSearch('')
-      updateDebouncedGeneralSearch()
     }
   }, [pathname])
 
