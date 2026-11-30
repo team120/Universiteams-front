@@ -33,6 +33,14 @@ const SearchBar = () => {
     Url.setUrlParam(router, targetPath, searchQuery, 'generalSearch', generalSearch)
   }, [debouncedGeneralSearch])
 
+  // Follow the URL when it changes under the mounted box (links, back/forward)
+  const urlGeneralSearch = searchQuery.get('generalSearch') ?? ''
+  useEffect(() => {
+    if (urlGeneralSearch === generalSearch.trim()) return
+    setGeneralSearch(urlGeneralSearch)
+    updateDebouncedGeneralSearch()
+  }, [urlGeneralSearch])
+
   useEffect(() => {
     if (pathname !== '/projects' && pathname !== '/users') {
       setGeneralSearch('')

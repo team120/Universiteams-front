@@ -39,7 +39,11 @@ describe('SearchBar', () => {
       expect(screen.getByRole('textbox')).toHaveValue('cebada')
 
       mockSearch = 'generalSearch=trigo'
-      rerender(<><SearchBar /></>)
+      rerender(
+        <>
+          <SearchBar />
+        </>
+      )
 
       await waitFor(() => expect(screen.getByRole('textbox')).toHaveValue('trigo'))
     })
@@ -49,7 +53,11 @@ describe('SearchBar', () => {
       const { rerender } = render(<SearchBar />)
 
       mockSearch = ''
-      rerender(<><SearchBar /></>)
+      rerender(
+        <>
+          <SearchBar />
+        </>
+      )
 
       await waitFor(() => expect(screen.getByRole('textbox')).toHaveValue(''))
     })
