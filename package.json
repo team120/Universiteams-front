@@ -24,7 +24,6 @@
     "@mantine/form": "^7.9.0",
     "@mantine/hooks": "^7.9.0",
     "@mantine/modals": "^7.9.0",
-    "@mantine/next": "^6.0.21",
     "@mantine/notifications": "^7.9.0",
     "@mantine/tiptap": "^7.9.0",
     "@react-pdf/renderer": "^3.4.4",
@@ -52,7 +51,6 @@
     "react-dom": "^18.0.3",
     "react-pdf-html": "^2.1.2",
     "sanitize-html": "^2.13.0",
-    "tabler-icons-react": "^1.45.1",
     "zustand": "^4.5.2"
   },
   "devDependencies": {
