@@ -30,6 +30,10 @@ jest.mock('@/services/projects', () => ({
 }))
 const mockedProjects = Projects as jest.Mocked<typeof Projects>
 
+afterEach(() => {
+  mockActiveTab = null
+})
+
 // Only current admins and leaders get the request count
 const project = (requestEnrollmentCount: number | null) =>
   ({
@@ -187,5 +191,6 @@ describe('ProjectDetails test ids', () => {
     expect(within(cards[0]).getByRole('button', { name: 'Aceptar solicitud' })).toBeInTheDocument()
     expect(within(cards[1]).getByText('Pedro Test')).toBeInTheDocument()
     expect(within(cards[1]).queryByText('Marta Test')).toBeNull()
+    expect(within(cards[1]).getByRole('button', { name: 'Aceptar solicitud' })).toBeInTheDocument()
   })
 })
