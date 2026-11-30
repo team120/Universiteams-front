@@ -32,6 +32,29 @@ describe('SearchBar', () => {
     })
   })
 
+  describe('when the URL search changes while the box stays mounted', () => {
+    it('should show the new search in the box', async () => {
+      mockSearch = 'generalSearch=cebada'
+      const { rerender } = render(<SearchBar />)
+      expect(screen.getByRole('textbox')).toHaveValue('cebada')
+
+      mockSearch = 'generalSearch=trigo'
+      rerender(<><SearchBar /></>)
+
+      await waitFor(() => expect(screen.getByRole('textbox')).toHaveValue('trigo'))
+    })
+
+    it('should empty the box when the new URL has no search', async () => {
+      mockSearch = 'generalSearch=cebada'
+      const { rerender } = render(<SearchBar />)
+
+      mockSearch = ''
+      rerender(<><SearchBar /></>)
+
+      await waitFor(() => expect(screen.getByRole('textbox')).toHaveValue(''))
+    })
+  })
+
   describe('when the user types a search', () => {
     it('should add it to the URL, keeping the other filters', async () => {
       mockSearch = 'university=1'
