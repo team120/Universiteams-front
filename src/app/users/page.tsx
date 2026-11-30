@@ -3,7 +3,7 @@ import React, { useState, useMemo, useEffect } from 'react'
 import { NextPage } from 'next'
 import { useSearchParams } from 'next/navigation'
 import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
-import { Center, Pagination } from '@mantine/core'
+import { Alert, Center, Pagination } from '@mantine/core'
 
 import { CurrentUserQueryOptions } from '@/services/currentUser'
 import { DepartmentsQueryKey, ResearchDepartments } from '@/services/departments'
@@ -129,14 +129,18 @@ const UsersPage: NextPage = () => {
     return []
   }, [institutionsQuery.data])
 
-  const totalPages = usersQuery?.data?.usersCount
-    ? Math.ceil(usersQuery.data.usersCount / usersPerPage)
-    : 1
+  // A failed request must not leave the previous results on screen
+  const users = usersQuery.isError ? undefined : usersQuery.data
+
+  const generalSearch = searchQuery.get('generalSearch') ?? ''
+  const searchTooShort = generalSearch.length > 0 && generalSearch.length < 3
+
+  const totalPages = users?.usersCount ? Math.ceil(users.usersCount / usersPerPage) : 1
 
   return (
     <>
       <Filter
-        counter={usersQuery?.data?.usersCount ?? 0}
+        counter={users?.usersCount ?? 0}
         content={
           <UserFilterContent
             sortAttributes={sortAttributes}
@@ -146,7 +150,13 @@ const UsersPage: NextPage = () => {
             departments={departments}
           />
         }>
-        {<UserList users={usersQuery?.data?.users} />}
+        {usersQuery.isError ? (
+          <Alert color="red" title="No se pudieron cargar los usuarios">
+            {searchTooShort && 'La búsqueda debe tener al menos 3 caracteres.'}
+          </Alert>
+        ) : (
+          <UserList users={users?.users} />
+        )}
         {totalPages > 1 && (
           <Center>
             <Pagination
