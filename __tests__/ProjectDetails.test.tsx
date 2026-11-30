@@ -30,6 +30,10 @@ jest.mock('@/services/projects', () => ({
 }))
 const mockedProjects = Projects as jest.Mocked<typeof Projects>
 
+afterEach(() => {
+  mockActiveTab = null
+})
+
 // Only current admins and leaders get the request count
 const project = (requestEnrollmentCount: number | null) =>
   ({
@@ -158,5 +162,35 @@ describe('ProjectDetails test ids', () => {
     expect(within(members[0]).getByText('Lider')).toBeInTheDocument()
     expect(within(members[1]).getByText('Luis Test')).toBeInTheDocument()
     expect(within(members[1]).getByText('Miembro')).toBeInTheDocument()
+  })
+
+  it('should mark each join request card with its own requester and buttons', async () => {
+    const request = (id: number, firstName: string) => ({
+      id,
+      requesterMessage: null,
+      user: {
+        id,
+        firstName,
+        lastName: 'Test',
+        interests: [],
+        userAffiliations: [],
+      },
+    })
+    mockedProjects.getProject.mockResolvedValue(project(2))
+    mockedProjects.getEnrollmentRequests.mockResolvedValue({
+      enrollmentRequests: [request(5, 'Marta'), request(6, 'Pedro')],
+      requestEnrollmentCount: 2,
+    } as never)
+    mockActiveTab = ProjectDetailsTabs.Requests
+
+    renderWithQueryClient(<ProjectDetails id={1} />)
+
+    const cards = await screen.findAllByTestId('enrollment-request-card')
+    expect(cards).toHaveLength(2)
+    expect(within(cards[0]).getByText('Marta Test')).toBeInTheDocument()
+    expect(within(cards[0]).getByRole('button', { name: 'Aceptar solicitud' })).toBeInTheDocument()
+    expect(within(cards[1]).getByText('Pedro Test')).toBeInTheDocument()
+    expect(within(cards[1]).queryByText('Marta Test')).toBeNull()
+    expect(within(cards[1]).getByRole('button', { name: 'Aceptar solicitud' })).toBeInTheDocument()
   })
 })
