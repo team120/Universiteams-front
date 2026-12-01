@@ -1,13 +1,14 @@
 'use client'
-import React from 'react'
+import React, { use } from 'react'
 import UserDetails from '@/components/User/UserDetails'
 
 interface UserDetailsParams {
   // Route params are always strings
-  params: { id: string }
+  params: Promise<{ id: string }>
 }
 
-const UserDetailsPage = ({ params }: UserDetailsParams) => {
+const UserDetailsPage = (props: UserDetailsParams) => {
+  const params = use(props.params)
   return <UserDetails id={Number(params.id)} />
 }
 

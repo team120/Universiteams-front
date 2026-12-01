@@ -205,8 +205,8 @@ function AdminTable<T>({
               control === 'previous'
                 ? { 'aria-label': 'Página anterior' }
                 : control === 'next'
-                ? { 'aria-label': 'Página siguiente' }
-                : {}
+                  ? { 'aria-label': 'Página siguiente' }
+                  : {}
             }
           />
         </Flex>

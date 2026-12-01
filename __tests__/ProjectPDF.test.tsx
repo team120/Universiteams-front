@@ -30,7 +30,7 @@ const project = (description: string | null) =>
     researchDepartments: [],
     interests: [],
     enrollments: [],
-  } as unknown as Project)
+  }) as unknown as Project
 
 describe('ProjectPDF', () => {
   it('should render the project name and the trimmed description', () => {

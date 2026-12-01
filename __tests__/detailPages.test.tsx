@@ -1,4 +1,4 @@
-import { render } from '../utils/tests'
+import { act, render } from '../utils/tests'
 import ProjectCreateUpdate from '@/components/Project/ProjectCreateUpdate'
 import ProjectDetails from '@/components/Project/ProjectDetails'
 import UserDetails from '@/components/User/UserDetails'
@@ -10,23 +10,30 @@ jest.mock('@/components/Project/ProjectDetails', () => jest.fn(() => null))
 jest.mock('@/components/Project/ProjectCreateUpdate', () => jest.fn(() => null))
 jest.mock('@/components/User/UserDetails', () => jest.fn(() => null))
 
-// Query keys built from the id must match keys built from API ids, which are numbers
+// Query keys built from the id must match keys built from API ids, which are numbers.
+// Since Next 15, route params reach the page as a Promise; act() waits until it resolves.
 describe('Detail pages', () => {
-  it('should pass the project id from the route as a number', () => {
-    render(<ProjectDetailsPage params={{ id: '5' }} />)
+  it('should pass the project id from the route as a number', async () => {
+    await act(async () => {
+      render(<ProjectDetailsPage params={Promise.resolve({ id: '5' })} />)
+    })
 
-    expect(ProjectDetails).toHaveBeenCalledWith({ id: 5 }, expect.anything())
+    expect(ProjectDetails).toHaveBeenCalledWith({ id: 5 }, undefined)
   })
 
-  it('should pass the project id to the edit form as a number', () => {
-    render(<ProjectEditPage params={{ id: '5' }} />)
+  it('should pass the project id to the edit form as a number', async () => {
+    await act(async () => {
+      render(<ProjectEditPage params={Promise.resolve({ id: '5' })} />)
+    })
 
-    expect(ProjectCreateUpdate).toHaveBeenCalledWith({ id: 5 }, expect.anything())
+    expect(ProjectCreateUpdate).toHaveBeenCalledWith({ id: 5 }, undefined)
   })
 
-  it('should pass the user id from the route as a number', () => {
-    render(<UserDetailsPage params={{ id: '8' }} />)
+  it('should pass the user id from the route as a number', async () => {
+    await act(async () => {
+      render(<UserDetailsPage params={Promise.resolve({ id: '8' })} />)
+    })
 
-    expect(UserDetails).toHaveBeenCalledWith({ id: 8 }, expect.anything())
+    expect(UserDetails).toHaveBeenCalledWith({ id: 8 }, undefined)
   })
 })

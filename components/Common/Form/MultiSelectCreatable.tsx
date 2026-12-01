@@ -72,7 +72,7 @@ const MultiSelectCreatable = ({
     if (selectedValue === '$create') {
       setData((current) => [...current, { value: search, label: search }])
       setValue([..._value, { value: search, label: search }])
-      onChange && onChange([..._value, { value: search, label: search }])
+      onChange?.([..._value, { value: search, label: search }])
     } else {
       const matchingDisplayName = data.find((item) => item.value === selectedValue)?.label || ''
       const newValue =
@@ -86,14 +86,14 @@ const MultiSelectCreatable = ({
               },
             ]
       setValue(newValue)
-      onChange && onChange(newValue)
+      onChange?.(newValue)
     }
   }
 
   const handleValueRemove = (val: SelectItem) => {
     const newValue = _value.filter((v) => v.value !== val.value)
     setValue(newValue)
-    onChange && onChange(newValue)
+    onChange?.(newValue)
   }
 
   const values = _value.map((item) => (

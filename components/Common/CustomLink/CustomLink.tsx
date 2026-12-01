@@ -3,7 +3,7 @@ import Link from 'next/link'
 
 interface ICustomLink {
   link: string
-  content: string | JSX.Element
+  content: string | React.JSX.Element
 }
 
 const CustomLink = (props: ICustomLink) => {

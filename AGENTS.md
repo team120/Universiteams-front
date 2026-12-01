@@ -1,14 +1,14 @@
 # AGENTS.md
 
-Universiteams web app: a platform for university research projects. Students and teachers publish projects; others browse them and request to join. Next.js 14 (App Router), React 18, Mantine 7, TanStack Query. The API lives in [team120/Universiteams](https://github.com/team120/Universiteams).
+Universiteams web app: a platform for university research projects. Students and teachers publish projects; others browse them and request to join. Next.js 16 (App Router), React 19, Mantine 7, TanStack Query. The API lives in [team120/Universiteams](https://github.com/team120/Universiteams).
 
 ## Running checks
 
 - Install: `npm ci`
 - Tests: `npm run test` (Jest + Testing Library, in `__tests__/`)
-- Lint: `npx next lint` (`npm run lint` applies fixes)
+- Lint: `npx eslint src components` (`npm run lint` applies fixes; config in `eslint.config.mjs`)
 - Format: `npm run prettier-check`
-- Typecheck: `npx tsc --noEmit`
+- Typecheck: `npm run typecheck` (`next typegen` writes `next-env.d.ts` and the route types, then `tsc --noEmit`)
 
 Local setup is in `README.md`; env variables are documented in `.env.example`.
 
