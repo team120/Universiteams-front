@@ -201,4 +201,13 @@ describe('AdminTable', () => {
     await user.type(screen.getByRole('textbox', { name: 'Buscar' }), 'dos.edu')
     expect(screen.getAllByTestId('admin-table-row')).toHaveLength(1)
   })
+
+  it('gives header and empty-state elements a data-testid', () => {
+    renderTable({ data: [] })
+    expect(screen.getByTestId('admin-table-header-row')).toBeInTheDocument()
+    expect(screen.getByTestId('admin-table-header-actions')).toBeInTheDocument()
+    expect(screen.getByTestId('admin-table-header-name')).toBeInTheDocument()
+    expect(screen.getByTestId('admin-table-empty-row')).toBeInTheDocument()
+    expect(screen.getByTestId('admin-table-empty-cell')).toBeInTheDocument()
+  })
 })

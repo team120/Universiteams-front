@@ -121,13 +121,14 @@ function AdminTable<T>({
         <Table striped highlightOnHover>
           <Table.Thead>
             {table.getHeaderGroups().map((headerGroup) => (
-              <Table.Tr key={headerGroup.id}>
-                <Table.Th>Acciones</Table.Th>
+              <Table.Tr key={headerGroup.id} data-testid="admin-table-header-row">
+                <Table.Th data-testid="admin-table-header-actions">Acciones</Table.Th>
                 {headerGroup.headers.map((header) => {
                   const sorted = header.column.getIsSorted()
                   return (
                     <Table.Th
                       key={header.id}
+                      data-testid={`admin-table-header-${header.column.id.replace(/[._]/g, '-')}`}
                       aria-sort={
                         sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none'
                       }>
@@ -153,8 +154,8 @@ function AdminTable<T>({
           <Table.Tbody>
             {rows.length === 0 ? (
               isError ? null : (
-                <Table.Tr>
-                  <Table.Td colSpan={colSpan}>
+                <Table.Tr data-testid="admin-table-empty-row">
+                  <Table.Td colSpan={colSpan} data-testid="admin-table-empty-cell">
                     <Text ta="center" c="dimmed">
                       No hay registros para mostrar
                     </Text>
