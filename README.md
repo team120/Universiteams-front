@@ -60,6 +60,19 @@ To run a server on _production mode_ you need to execute:
 make prod
 ```
 
+## Checks
+
+CI runs these on every pull request. Run them before pushing:
+
+```bash
+npm run test                # Jest + Testing Library, in __tests__/
+npx eslint src components   # lint (npm run lint applies the fixes); config in eslint.config.mjs
+npm run prettier-check      # format (npm run prettier rewrites the files)
+npm run typecheck           # next typegen, then tsc --noEmit
+```
+
+`next-env.d.ts` isn't committed: Next.js generates it, along with the route types in `.next/types`. `next dev`, `next build` and `next typegen` all write it, so `npm run typecheck` works on a fresh clone. A plain `npx tsc --noEmit` only works once one of them has run.
+
 ## Repository edit
 
 The repository's root path is `src/app/layout.tsx`.
