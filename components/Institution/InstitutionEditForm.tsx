@@ -5,7 +5,6 @@ import { notifications } from '@mantine/notifications'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Institutions, InstitutionQueryKey } from '../../services/institutions'
 import { modals } from '@mantine/modals'
-import { MRT_TableInstance } from 'mantine-react-table'
 import { InstitutionUpdateDto } from '../../entities/Institution/InstitutionUpdateDto'
 import Validation from '../../utils/string/Validation'
 import Institution from '../../entities/Institution'
@@ -13,11 +12,11 @@ import { AxiosError } from 'axios'
 
 export interface InstitutionEditFormProps {
   institution: Institution
-  table: MRT_TableInstance<Institution>
+  onClose: () => void
 }
 
 const InstitutionEditForm: React.FC<InstitutionEditFormProps> = ({
-  table,
+  onClose,
   institution,
 }: InstitutionEditFormProps) => {
   const queryClient = useQueryClient()
@@ -32,7 +31,7 @@ const InstitutionEditForm: React.FC<InstitutionEditFormProps> = ({
         message: 'La institución se ha actualizado exitosamente',
         color: 'green',
       })
-      table.setEditingRow(null)
+      onClose()
       modals.closeAll()
     },
     onError: (error: AxiosError) => {
@@ -85,7 +84,7 @@ const InstitutionEditForm: React.FC<InstitutionEditFormProps> = ({
           />
         </Stack>
         <Group justify="flex-end" mt="xl" gap="xs">
-          <Button color="red" onClick={() => table.setEditingRow(null)}>
+          <Button color="red" onClick={() => onClose()}>
             Cancelar
           </Button>
           <Button type="submit">Guardar Cambios</Button>

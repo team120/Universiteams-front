@@ -3,21 +3,19 @@ import { Title, TextInput, Button, Stack, LoadingOverlay, Select, Group } from '
 import { useForm } from '@mantine/form'
 import { notifications } from '@mantine/notifications'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { MRT_TableInstance } from 'mantine-react-table'
 import SelectItem from '../../entities/HelpTypes/SelectItem'
 import Validation from '../../utils/string/Validation'
 import { DepartmentsQueryKey, ResearchDepartments } from '../../services/departments'
 import { DepartmentCreateDto } from '../../entities/Department/DepartmentCreateDto'
-import ResearchDepartment from '../../entities/ResearchDepartment'
 import { Facilities, FacilitiesQueryKey, FacilityRelations } from '../../services/facilities'
 import { AxiosError } from 'axios'
 
 export interface DepartmentCreateFormProps {
-  table: MRT_TableInstance<ResearchDepartment>
+  onClose: () => void
 }
 
 const DepartmentCreateForm: React.FC<DepartmentCreateFormProps> = ({
-  table,
+  onClose,
 }: DepartmentCreateFormProps) => {
   const queryClient = useQueryClient()
 
@@ -31,7 +29,7 @@ const DepartmentCreateForm: React.FC<DepartmentCreateFormProps> = ({
         message: 'El departamento se ha creado exitosamente',
         color: 'green',
       })
-      table.setCreatingRow(null)
+      onClose()
     },
     onError: (error: AxiosError) => {
       notifications.show({
@@ -105,7 +103,7 @@ const DepartmentCreateForm: React.FC<DepartmentCreateFormProps> = ({
           />
         </Stack>
         <Group justify="flex-end" mt="xl" gap="xs">
-          <Button color="red" onClick={() => table.setCreatingRow(null)}>
+          <Button color="red" onClick={() => onClose()}>
             Cancelar
           </Button>
           <Button type="submit">Crear</Button>

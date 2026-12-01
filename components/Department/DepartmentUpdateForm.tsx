@@ -4,7 +4,6 @@ import { useForm } from '@mantine/form'
 import { notifications } from '@mantine/notifications'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { modals } from '@mantine/modals'
-import { MRT_TableInstance } from 'mantine-react-table'
 import Validation from '../../utils/string/Validation'
 import { DepartmentsQueryKey, ResearchDepartments } from '../../services/departments'
 import { DepartmentUpdateDto } from '../../entities/Department/DepartmentUpdateDto'
@@ -13,11 +12,11 @@ import { AxiosError } from 'axios'
 
 export interface DepartmentUpdateFormProps {
   facility: ResearchDepartment
-  table: MRT_TableInstance<ResearchDepartment>
+  onClose: () => void
 }
 
 const DepartmentUpdateForm: React.FC<DepartmentUpdateFormProps> = ({
-  table,
+  onClose,
   facility: department,
 }: DepartmentUpdateFormProps) => {
   const queryClient = useQueryClient()
@@ -32,7 +31,7 @@ const DepartmentUpdateForm: React.FC<DepartmentUpdateFormProps> = ({
         message: 'La repartamento se ha actualizado exitosamente',
         color: 'green',
       })
-      table.setEditingRow(null)
+      onClose()
       modals.closeAll()
     },
     onError: (error: AxiosError) => {
@@ -85,7 +84,7 @@ const DepartmentUpdateForm: React.FC<DepartmentUpdateFormProps> = ({
           />
         </Stack>
         <Group justify="flex-end" mt="xl" gap="xs">
-          <Button color="red" onClick={() => table.setEditingRow(null)}>
+          <Button color="red" onClick={() => onClose()}>
             Cancelar
           </Button>
           <Button type="submit">Guardar Cambios</Button>

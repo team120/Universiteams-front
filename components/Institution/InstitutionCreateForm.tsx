@@ -4,18 +4,16 @@ import { useForm } from '@mantine/form'
 import { notifications } from '@mantine/notifications'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Institutions, InstitutionQueryKey } from '../../services/institutions'
-import { MRT_TableInstance } from 'mantine-react-table'
 import { InstitutionCreateDto } from '../../entities/Institution/InstitutionCreateDto'
 import Validation from '../../utils/string/Validation'
-import Institution from '../../entities/Institution'
 import { AxiosError } from 'axios'
 
 export interface InstitutionEditFormProps {
-  table: MRT_TableInstance<Institution>
+  onClose: () => void
 }
 
 const InstitutionCreateForm: React.FC<InstitutionEditFormProps> = ({
-  table,
+  onClose,
 }: InstitutionEditFormProps) => {
   const queryClient = useQueryClient()
 
@@ -29,7 +27,7 @@ const InstitutionCreateForm: React.FC<InstitutionEditFormProps> = ({
         message: 'La institución se ha creado exitosamente',
         color: 'green',
       })
-      table.setCreatingRow(null)
+      onClose()
     },
     onError: (error: AxiosError) => {
       notifications.show({
@@ -85,7 +83,7 @@ const InstitutionCreateForm: React.FC<InstitutionEditFormProps> = ({
           />
         </Stack>
         <Group justify="flex-end" mt="xl" gap="xs">
-          <Button color="red" onClick={() => table.setCreatingRow(null)}>
+          <Button color="red" onClick={() => onClose()}>
             Cancelar
           </Button>
           <Button type="submit">Crear</Button>
