@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Box, Button, Flex, MultiSelect, Paper, Select, Text, TextInput } from '@mantine/core'
 import { DateInput } from '@mantine/dates'
+import dayjs from 'dayjs'
 import { useForm } from '@mantine/form'
 import { notifications } from '@mantine/notifications'
 import {
@@ -98,8 +99,8 @@ const ProjectCreateUpdate = (props?: ProjectCreateUpdateProps) => {
 
       // Format the date correctly (if given)
       if (newProject.endDate) {
-        const date: Date = newProject.endDate as unknown as Date
-        newProject.endDate = date.toISOString()
+        // DateInput gives 'YYYY-MM-DD' (local day); an unchanged edit keeps the server's ISO string
+        newProject.endDate = dayjs(newProject.endDate).toISOString()
       }
 
       // Validate IDs as integers
@@ -268,7 +269,7 @@ const ProjectCreateUpdate = (props?: ProjectCreateUpdateProps) => {
             <IconInfoSquareRounded size={'2rem'} />
             <Select
               styles={{ input: { cursor: 'pointer' } }}
-              labelProps={{ cursor: 'pointer' }}
+              labelProps={{ style: { cursor: 'pointer' } }}
               flex={1}
               label="Tipo"
               placeholder="Formal"
@@ -283,7 +284,7 @@ const ProjectCreateUpdate = (props?: ProjectCreateUpdateProps) => {
             <IconLanguage size={'2rem'} />
             <Select
               styles={{ input: { cursor: 'pointer' } }}
-              labelProps={{ cursor: 'pointer' }}
+              labelProps={{ style: { cursor: 'pointer' } }}
               flex={1}
               label="Idioma"
               placeholder="Español"
@@ -316,7 +317,7 @@ const ProjectCreateUpdate = (props?: ProjectCreateUpdateProps) => {
             <IconCalendarEvent size={'2rem'} />
             <DateInput
               styles={{ input: { cursor: 'pointer' } }}
-              labelProps={{ cursor: 'pointer' }}
+              labelProps={{ style: { cursor: 'pointer' } }}
               flex={1}
               label="Fecha de finalización"
               placeholder="Fecha de finalización"
@@ -338,7 +339,7 @@ const ProjectCreateUpdate = (props?: ProjectCreateUpdateProps) => {
             <IconBulb size={'2rem'} />
             <MultiSelect
               styles={{ inputField: { cursor: 'pointer' } }}
-              labelProps={{ cursor: 'pointer' }}
+              labelProps={{ style: { cursor: 'pointer' } }}
               flex={1}
               label="Intereses"
               placeholder={form.values.interestsIds.length == 0 ? 'Robótica, Redes' : ''}

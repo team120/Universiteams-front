@@ -106,4 +106,13 @@ describe('ProjectCreateUpdate endDate', () => {
     await waitFor(() => expect(mockedProjects.newProject).toHaveBeenCalledTimes(1))
     expect(mockedProjects.newProject.mock.calls[0][0].endDate).toBeUndefined()
   })
+
+  it('should keep the saved ISO endDate when editing without touching it', async () => {
+    renderForm(5)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Modificar proyecto' }))
+
+    await waitFor(() => expect(mockedProjects.updateProject).toHaveBeenCalledTimes(1))
+    expect(mockedProjects.updateProject.mock.calls[0][1].endDate).toBe('2030-03-15T03:00:00.000Z')
+  })
 })

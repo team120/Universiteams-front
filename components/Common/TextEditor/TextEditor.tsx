@@ -39,6 +39,7 @@ const labels: RichTextEditorLabels = {
   codeBlockControlLabel: 'Bloque de código',
   subscriptControlLabel: 'Subíndice',
   superscriptControlLabel: 'Superíndice',
+  sourceCodeControlLabel: 'Código fuente',
   unsetColorControlLabel: 'Quitar color',
   hrControlLabel: 'Línea horizontal',
   undoControlLabel: 'Deshacer',

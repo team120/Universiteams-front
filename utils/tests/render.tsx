@@ -29,7 +29,9 @@ export function render(ui: React.ReactNode) {
 
   return testingLibraryRender(<>{ui}</>, {
     wrapper: ({ children }: { children: React.ReactNode }) => (
-      <MantineProvider theme={Theme}>{children}</MantineProvider>
+      <MantineProvider theme={Theme} env="test">
+        {children}
+      </MantineProvider>
     ),
   })
 }

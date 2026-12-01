@@ -2,6 +2,7 @@ import React, { ChangeEvent, useEffect } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Select, Stack, Grid, ActionIcon, Switch, MultiSelect } from '@mantine/core'
 import { DateInput } from '@mantine/dates'
+import dayjs from 'dayjs'
 import { useForm } from '@mantine/form'
 import { useMediaQuery } from '@mantine/hooks'
 
@@ -90,8 +91,15 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
     )
   }
 
-  const handleDateInputChange = (value: Date | null) => {
-    Url.setUrlParam(router, pathname, searchQuery, 'dateFrom', value ? value.toISOString() : null)
+  // DateInput gives 'YYYY-MM-DD' (local day); the URL keeps the ISO string
+  const handleDateInputChange = (value: string | null) => {
+    Url.setUrlParam(
+      router,
+      pathname,
+      searchQuery,
+      'dateFrom',
+      value ? dayjs(value).toISOString() : null
+    )
   }
 
   const handleOrderChange = () => {
