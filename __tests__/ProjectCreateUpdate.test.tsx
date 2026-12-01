@@ -53,12 +53,12 @@ const savedProject = {
   requestEnrollmentCount: 0,
 } as unknown as Project
 
-const renderForm = (id?: number) => {
+const renderForm = (id?: number, project = savedProject) => {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   })
   // The edit form reads its initial values on the first render, as it does after the details page
-  queryClient.setQueryData([ProjectsQueryKey, 5], savedProject)
+  queryClient.setQueryData([ProjectsQueryKey, 5], project)
   return render(
     <QueryClientProvider client={queryClient}>
       <ProjectCreateUpdate id={id} />
@@ -114,5 +114,22 @@ describe('ProjectCreateUpdate endDate', () => {
 
     await waitFor(() => expect(mockedProjects.updateProject).toHaveBeenCalledTimes(1))
     expect(mockedProjects.updateProject.mock.calls[0][1].endDate).toBe('2030-03-15T03:00:00.000Z')
+  })
+
+  it('should render a project whose optional fields are null without React warnings', () => {
+    // The API sends null for a project without web, endDate or description
+    const withoutOptionals = {
+      ...savedProject,
+      web: null,
+      endDate: null,
+      description: null,
+    } as unknown as Project
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {})
+
+    renderForm(5, withoutOptionals)
+
+    expect(screen.getByRole('textbox', { name: 'Web' })).toHaveValue('')
+    expect(consoleError).not.toHaveBeenCalled()
+    consoleError.mockRestore()
   })
 })

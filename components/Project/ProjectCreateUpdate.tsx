@@ -217,7 +217,8 @@ const ProjectCreateUpdate = (props?: ProjectCreateUpdateProps) => {
           language: currentProject?.language ?? Language.Spanish,
           description: currentProject?.description ?? undefined,
           endDate: currentProject?.endDate,
-          web: currentProject?.web,
+          // The API sends null for a missing web; an input value must not be null
+          web: currentProject?.web ?? undefined,
           interestsIds: currentProject?.interests.map((interest) => String(interest.id)) ?? [],
           interestsToCreate: [],
           researchDepartmentsIds:

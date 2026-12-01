@@ -67,4 +67,25 @@ describe('ProjectItem', () => {
     expect(card).toContainElement(screen.getByTestId('project-card-title'))
     expect(screen.getByTestId('project-card-title')).toHaveTextContent('Proyecto A')
   })
+
+  it('should show the department badge with its text over a light tint, not a solid fill', () => {
+    const withDepartment = {
+      ...project([]),
+      researchDepartments: [
+        {
+          id: 4,
+          name: 'Ingeniería en Sistemas',
+          facility: { id: 3, abbreviation: 'FRRo', institution: { id: 2, abbreviation: 'UTN' } },
+        },
+      ],
+    } as unknown as ProjectInList
+    renderWithQueryClient(<ProjectItem project={withDepartment} />)
+
+    const badge = screen.getByRole('button', { name: 'UTN | FRRo | Ingeniería en Sistemas' })
+
+    expect(badge).toHaveAttribute('data-variant', 'light')
+    // Mantine 9 made this solid pink, hiding the pink text
+    expect(badge.style.getPropertyValue('--badge-bg')).toBe('rgba(230, 73, 128, 0.1)')
+    expect(badge.style.getPropertyValue('--badge-color')).toBe('var(--mantine-color-pink-6)')
+  })
 })
