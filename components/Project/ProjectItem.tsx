@@ -16,7 +16,7 @@ import { Url } from '@/services/url'
 import EnrollmentButtonRequest from '@/components/Enrollment/Request/EnrollmentButtonRequest'
 import InfoMessage from '@/components/Common/InfoMessage/InfoMessage'
 import { NotLoggedError } from '@/components/Account/NotLoggedError'
-import { ProjectDetailsTabs } from './ProjectDetails'
+import { ProjectDetailsTabs } from './ProjectTeamTabs'
 import ProjectInList from '@/entities/Project/ProjectInList'
 import { verifyEmailNotification } from '@/components/Account/VerifyEmailNotification'
 
