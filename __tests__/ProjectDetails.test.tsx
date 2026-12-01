@@ -33,9 +33,10 @@ jest.mock('@/services/currentUser', () => ({
   },
 }))
 let mockIsMobile = false
+const mockUseMediaQuery = jest.fn(() => mockIsMobile)
 jest.mock('@mantine/hooks', () => ({
   ...jest.requireActual('@mantine/hooks'),
-  useMediaQuery: () => mockIsMobile,
+  useMediaQuery: (...args: unknown[]) => mockUseMediaQuery(...(args as [])),
 }))
 jest.mock('@/services/posts', () => ({
   ...jest.requireActual('@/services/posts'),
@@ -323,8 +324,31 @@ describe('ProjectDetails layout', () => {
     expect(within(facts).getByText('Web')).toBeInTheDocument()
     expect(within(facts).getByRole('link', { name: 'https://robots.example.com' })).toHaveAttribute(
       'href',
-      'https://robots.example.com'
+      'https://robots.example.com/'
     )
+  })
+
+  it('AC2: should link a web without a scheme to https', async () => {
+    mockedProjects.getProject.mockResolvedValue(
+      fullProject({ web: 'www.universidadRobotica.com/projectos/20' })
+    )
+
+    renderWithQueryClient(<ProjectDetails id={1} />)
+
+    const facts = await screen.findByTestId('project-about-facts')
+    expect(
+      within(facts).getByRole('link', { name: 'www.universidadRobotica.com/projectos/20' })
+    ).toHaveAttribute('href', 'https://www.universidadrobotica.com/projectos/20')
+  })
+
+  it('AC2: should show a web that is not http or https as text, without a link', async () => {
+    mockedProjects.getProject.mockResolvedValue(fullProject({ web: 'javascript:alert(1)' }))
+
+    renderWithQueryClient(<ProjectDetails id={1} />)
+
+    const facts = await screen.findByTestId('project-about-facts')
+    expect(within(facts).getByText('javascript:alert(1)')).toBeInTheDocument()
+    expect(within(facts).queryByRole('link')).toBeNull()
   })
 
   it('AC3: should keep the members, requests and invitations tabs for leaders and admins', async () => {
@@ -361,6 +385,18 @@ describe('ProjectDetails layout', () => {
       // The cards stay behind their buttons
       expect(screen.queryByTestId('project-about-facts')).toBeNull()
       expect(screen.queryByRole('tab', { name: /Miembros/ })).toBeNull()
+    })
+
+    it('AC4: should pick the layout on the first render, without a desktop frame', async () => {
+      mockedProjects.getProject.mockResolvedValue(fullProject())
+
+      renderWithQueryClient(<ProjectDetails id={1} />)
+
+      await screen.findByTestId('project-detail-header')
+      // Mantine reads the media query in an effect by default, one render too late
+      expect(mockUseMediaQuery).toHaveBeenCalledWith(expect.any(String), undefined, {
+        getInitialValueInEffect: false,
+      })
     })
 
     it('AC4: should open "Acerca del proyecto" from its button', async () => {

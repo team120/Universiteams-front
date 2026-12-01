@@ -3,6 +3,7 @@ import { Anchor, Box, Card, Group, Spoiler, Text, Title } from '@mantine/core'
 import sanitizeHtml from 'sanitize-html'
 
 import Dates from 'utils/string/Dates'
+import Urls from 'utils/string/Urls'
 import Project from '@/entities/Project/Project'
 
 interface ProjectAboutProps {
@@ -28,6 +29,9 @@ const ProjectAbout = ({ project, withTitle = true }: ProjectAboutProps) => {
     [project.description]
   )
 
+  // Neither the API nor the form checks the web, so link it only when it's a real site
+  const webHref = Urls.externalHref(project.web)
+
   return (
     <Card p="md" withBorder>
       {withTitle && (
@@ -49,9 +53,13 @@ const ProjectAbout = ({ project, withTitle = true }: ProjectAboutProps) => {
         )}
         {project.web && (
           <Fact label="Web">
-            <Anchor href={project.web} target="_blank" rel="noopener noreferrer" size="sm">
-              {project.web}
-            </Anchor>
+            {webHref ? (
+              <Anchor href={webHref} target="_blank" rel="noopener noreferrer" size="sm">
+                {project.web}
+              </Anchor>
+            ) : (
+              project.web
+            )}
           </Fact>
         )}
       </Box>

@@ -178,7 +178,11 @@ const ProjectDetails = (props: ProjectDetailsParams) => {
   const router = useRouter()
   const searchParams = useSearchParams()
 
-  const isMobile = useMediaQuery(`(max-width: ${Theme.breakpoints?.lg})`)
+  // Read on the first render, so mobile never mounts the desktop layout for a frame. The server
+  // has no project yet and renders no layout, so this can't mismatch on hydration
+  const isMobile = useMediaQuery(`(max-width: ${Theme.breakpoints?.lg})`, undefined, {
+    getInitialValueInEffect: false,
+  })
   const [aboutOpened, setAboutOpened] = useState(false)
   // A link to a tab (e.g. the requests, from the projects list) opens the members on mobile
   const [teamOpened, setTeamOpened] = useState(() => searchParams.has('activeTab'))
