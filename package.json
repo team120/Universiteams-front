@@ -13,6 +13,7 @@
     "lint": "eslint --fix src components",
     "prettier": "npx prettier --write .",
     "prettier-check": "npx prettier --check .",
+    "typecheck": "next typegen && tsc --noEmit",
     "analyze": "cross-env ANALYZE=true next build --webpack",
     "test": "jest --detectOpenHandles",
     "test-watch": "jest --watch --detectOpenHandles"

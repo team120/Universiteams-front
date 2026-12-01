@@ -8,7 +8,7 @@ Universiteams web app: a platform for university research projects. Students and
 - Tests: `npm run test` (Jest + Testing Library, in `__tests__/`)
 - Lint: `npx eslint src components` (`npm run lint` applies fixes; config in `eslint.config.mjs`)
 - Format: `npm run prettier-check`
-- Typecheck: `npx tsc --noEmit`
+- Typecheck: `npm run typecheck` (`next typegen` writes `next-env.d.ts` and the route types, then `tsc --noEmit`)
 
 Local setup is in `README.md`; env variables are documented in `.env.example`.
 
