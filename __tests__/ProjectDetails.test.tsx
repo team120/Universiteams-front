@@ -80,7 +80,7 @@ describe('ProjectDetails invitations tab', () => {
       renderWithQueryClient(<ProjectDetails id={1} />)
 
       expect(await screen.findByTestId('invitation-list-mock')).toBeInTheDocument()
-      expect(EnrollmentInvitationList).toHaveBeenCalledWith({ projectId: 1 }, expect.anything())
+      expect(EnrollmentInvitationList).toHaveBeenCalledWith({ projectId: 1 }, undefined)
     })
   })
 

@@ -1,5 +1,5 @@
 'use client'
-import React, { use } from 'react';
+import React, { use } from 'react'
 import ProjectDetails from '@/components/Project/ProjectDetails'
 
 interface ProjectDetailsParams {
@@ -8,7 +8,7 @@ interface ProjectDetailsParams {
 }
 
 const ProjectDetailsPage = (props: ProjectDetailsParams) => {
-  const params = use(props.params);
+  const params = use(props.params)
   return <ProjectDetails id={Number(params.id)} />
 }
 

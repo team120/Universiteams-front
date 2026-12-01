@@ -1,5 +1,5 @@
 'use client'
-import React, { use } from 'react';
+import React, { use } from 'react'
 
 import ProjectCreateUpdate from '@/components/Project/ProjectCreateUpdate'
 import InfoMessage from '@/components/Common/InfoMessage/InfoMessage'
@@ -10,7 +10,7 @@ interface ProjectEditPageParams {
 }
 
 const ProjectEditPage = (props: ProjectEditPageParams) => {
-  const params = use(props.params);
+  const params = use(props.params)
   const id = Number(params.id)
   if (!(id > 0)) {
     return (

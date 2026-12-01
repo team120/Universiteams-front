@@ -10,7 +10,7 @@ interface NavbarItemProps {
   text: string
   textSecondLine?: string
   link?: string
-  icon?: JSX.Element
+  icon?: React.JSX.Element
   small?: boolean
   background?: string
   onClick?: () => void

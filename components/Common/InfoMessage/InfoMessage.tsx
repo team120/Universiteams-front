@@ -9,7 +9,7 @@ interface MessageProps {
 }
 
 const Message = (props: MessageProps) => {
-  const setIcon = (): JSX.Element => {
+  const setIcon = (): React.JSX.Element => {
     const type = props.type ?? 'info'
     switch (type) {
       case 'error':

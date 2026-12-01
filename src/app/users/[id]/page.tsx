@@ -1,5 +1,5 @@
 'use client'
-import React, { use } from 'react';
+import React, { use } from 'react'
 import UserDetails from '@/components/User/UserDetails'
 
 interface UserDetailsParams {
@@ -8,7 +8,7 @@ interface UserDetailsParams {
 }
 
 const UserDetailsPage = (props: UserDetailsParams) => {
-  const params = use(props.params);
+  const params = use(props.params)
   return <UserDetails id={Number(params.id)} />
 }
 
