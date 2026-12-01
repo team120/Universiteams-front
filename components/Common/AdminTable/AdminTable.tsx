@@ -72,6 +72,8 @@ function AdminTable<T>({
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     autoResetPageIndex: false,
+    // TanStack defaults to the first row's value type, which breaks for optional or nested values
+    getColumnCanGlobalFilter: () => true,
     initialState: { pagination: { pageSize: PAGE_SIZE } },
   })
 
@@ -198,6 +200,13 @@ function AdminTable<T>({
             total={pageCount}
             value={pageIndex + 1}
             onChange={(page) => table.setPageIndex(page - 1)}
+            getControlProps={(control) =>
+              control === 'previous'
+                ? { 'aria-label': 'Página anterior' }
+                : control === 'next'
+                ? { 'aria-label': 'Página siguiente' }
+                : {}
+            }
           />
         </Flex>
       )}

@@ -167,4 +167,38 @@ describe('AdminTable', () => {
     )
     expect(screen.getAllByTestId('admin-table-row')).toHaveLength(10)
   })
+
+  it('names the pagination previous and next buttons', async () => {
+    const many = Array.from({ length: 12 }, (_, i) => ({ id: i + 1, name: `Item ${i + 1}` }))
+    const user = userEvent.setup()
+    renderTable({ data: many })
+    await user.click(screen.getByRole('button', { name: 'Página siguiente' }))
+    expect(screen.getAllByTestId('admin-table-row')).toHaveLength(2)
+    await user.click(screen.getByRole('button', { name: 'Página anterior' }))
+    expect(screen.getAllByTestId('admin-table-row')).toHaveLength(10)
+  })
+
+  it('searches columns even when the first row has no value for them', async () => {
+    const user = userEvent.setup()
+    const optional: ColumnDef<{ id: number; name: string; web?: string }>[] = [
+      { accessorKey: 'name', header: 'Nombre' },
+      { accessorKey: 'web', header: 'Web' },
+    ]
+    render(
+      <AdminTable
+        columns={optional}
+        data={[
+          { id: 1, name: 'Uno' },
+          { id: 2, name: 'Dos', web: 'https://dos.edu' },
+        ]}
+        getRowId={(row) => String(row.id)}
+        createLabel="Crear Nuevo"
+        renderCreateForm={() => null}
+        renderEditForm={() => null}
+        onDelete={jest.fn()}
+      />
+    )
+    await user.type(screen.getByRole('textbox', { name: 'Buscar' }), 'dos.edu')
+    expect(screen.getAllByTestId('admin-table-row')).toHaveLength(1)
+  })
 })
