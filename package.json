@@ -9,7 +9,6 @@
     "prepare": "husky install",
     "dev": "next dev",
     "build": "next build",
-    "build-export": "next build && next export",
     "start": "next start",
     "lint": "eslint --fix src components",
     "prettier": "npx prettier --write .",
@@ -82,10 +81,5 @@
     "prettier": "^3.10.1",
     "sass": "^1.63.6",
     "typescript": "^5.1.6"
-  },
-  "husky": {
-    "hooks": {
-      "pre-commit": "npm test && npm run format && npm run lint"
-    }
   }
 }
