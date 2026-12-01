@@ -94,6 +94,12 @@ Dependabot version-update PRs are paused (`open-pull-requests-limit: 0` in `.git
 
 The institutions, facilities and departments admin pages (admin users only) share `components/Common/AdminTable/AdminTable.tsx`, built on TanStack Table and Mantine `Table`. It supports sorting (click a column header), a global search box, client-side pagination (10 rows per page, kept across refreshes), and create and edit forms in modals with row delete actions. It has no column filters, column pinning, density toggle or rows-per-page selector. Rows and cells carry `data-testid`s (`admin-table-row`, `admin-table-cell-<column>`, `admin-table-header-<column>`, ...) for the Playwright suite.
 
+## UI automation notes
+
+The UI is automated by a separate Playwright framework, so the DOM is part of the contract (accessible names, `data-testid`s, UI texts).
+
+- Since Mantine 9, the input of every `Select` and `MultiSelect` has the ARIA role `combobox` (it was `textbox`); accessible names are unchanged. Use `getByRole('combobox', { name })`. Date inputs are still `textbox`. The affected inputs are listed in [Universiteams-QA-Automation#40](https://github.com/JAcciarri/Universiteams-QA-Automation/issues/40).
+
 ## Technologies used
 
 ### Frontend

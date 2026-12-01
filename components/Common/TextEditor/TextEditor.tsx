@@ -90,8 +90,6 @@ const TextEditor = (props: TextEditorProps) => {
 
   const editor = useEditor({
     extensions,
-    // The Mantine toolbar reads the active formats while rendering, so every transaction must re-render
-    shouldRerenderOnTransaction: true,
     content: sanitizedContent,
     editorProps: {
       attributes: props.label

@@ -15,7 +15,7 @@ const renderFilter = () =>
   render(
     <ProjectFilterContent
       sortAttributes={[]}
-      institutions={[]}
+      institutions={[{ value: '1', label: 'UTN' }]}
       facilities={[]}
       departments={[]}
       interests={[]}
@@ -48,5 +48,37 @@ describe('ProjectFilterContent dateFrom', () => {
     renderFilter()
 
     expect(screen.getByRole('textbox', { name: 'Creados desde' })).toHaveValue('February 15, 2024')
+  })
+})
+
+// Mantine 9 shows the clear button for an empty string value; the filters pass null instead
+describe('ProjectFilterContent selects', () => {
+  const clearButton = (label: string) =>
+    screen
+      .getByRole('combobox', { name: label })
+      .closest('.mantine-Input-wrapper')
+      ?.querySelector('.mantine-InputClearButton-root')
+
+  beforeEach(() => {
+    mockSearchParams = new URLSearchParams('')
+    mockPush.mockClear()
+  })
+
+  it('should not offer to clear a filter that is empty', () => {
+    renderFilter()
+
+    expect(clearButton('Universidad')).toBeNull()
+    expect(clearButton('Tipo')).toBeNull()
+  })
+
+  it('should offer to clear a filter from the URL, and remove it from the URL when cleared', async () => {
+    mockSearchParams = new URLSearchParams('university=1&type=Formal')
+    renderFilter()
+
+    expect(clearButton('Tipo')).not.toBeNull()
+    await userEvent.click(clearButton('Universidad') as Element)
+
+    expect(mockPush.mock.lastCall[0]).not.toContain('university')
+    expect(mockPush.mock.lastCall[0]).toContain('type=Formal')
   })
 })
