@@ -2,7 +2,11 @@
 import React from 'react'
 import axios from 'axios'
 
-import { MantineProvider, localStorageColorSchemeManager } from '@mantine/core'
+import {
+  MantineProvider,
+  localStorageColorSchemeManager,
+  v8CssVariablesResolver,
+} from '@mantine/core'
 import '@mantine/core/styles.css'
 import '@mantine/dates/styles.css'
 import '@mantine/notifications/styles.css'
@@ -36,6 +40,7 @@ const App = ({ children }: { children: React.ReactNode }) => {
         <QueryClientProvider client={queryClient}>
           <MantineProvider
             theme={Theme}
+            cssVariablesResolver={v8CssVariablesResolver}
             colorSchemeManager={colorSchemeManager}
             defaultColorScheme="dark">
             <ModalsProvider>

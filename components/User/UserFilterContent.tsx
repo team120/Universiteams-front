@@ -93,7 +93,7 @@ const UserFilterContent = (props: UserFilterContentProps) => {
                 )}
                 clearable
                 searchable
-                value={form.values.sortBy}
+                value={form.values.sortBy || null}
                 onChange={handleSortByChange}
               />
             </Grid.Col>
@@ -130,7 +130,7 @@ const UserFilterContent = (props: UserFilterContentProps) => {
             )}
             clearable
             searchable
-            value={form.values.university}
+            value={form.values.university || null}
             onChange={handleUniversityChange}
           />
 
@@ -145,7 +145,7 @@ const UserFilterContent = (props: UserFilterContentProps) => {
             )}
             clearable
             searchable
-            value={form.values.facility}
+            value={form.values.facility || null}
             onChange={handleFacilityChange}
             disabled={!form.values.university}
           />
@@ -161,7 +161,7 @@ const UserFilterContent = (props: UserFilterContentProps) => {
             )}
             clearable
             searchable
-            value={form.values.department}
+            value={form.values.department || null}
             onChange={handleDepartmentChange}
             disabled={!form.values.facility}
           />

@@ -39,6 +39,7 @@ const labels: RichTextEditorLabels = {
   codeBlockControlLabel: 'Bloque de código',
   subscriptControlLabel: 'Subíndice',
   superscriptControlLabel: 'Superíndice',
+  sourceCodeControlLabel: 'Código fuente',
   unsetColorControlLabel: 'Quitar color',
   hrControlLabel: 'Línea horizontal',
   undoControlLabel: 'Deshacer',
@@ -65,6 +66,18 @@ const labels: RichTextEditorLabels = {
   colorPickerColorLabel: (color) => `Establecer color del texto ${color}`,
 }
 
+export const extensions = [
+  // Tiptap 3 bundles Link and Underline in StarterKit; they are added below
+  StarterKit.configure({ link: false, underline: false }),
+  Underline,
+  Link,
+  Superscript,
+  SubScript,
+  Highlight,
+  TextAlign.configure({ types: ['heading', 'paragraph'] }),
+  Placeholder.configure({ placeholder: 'Escribe aquí tu mensaje' }),
+]
+
 interface TextEditorProps {
   content?: string
   // Accessible name of the editable area, which has no visible label
@@ -76,16 +89,7 @@ const TextEditor = (props: TextEditorProps) => {
   const sanitizedContent = useMemo(() => sanitizeHtml(props.content ?? ''), [props.content])
 
   const editor = useEditor({
-    extensions: [
-      StarterKit,
-      Underline,
-      Link,
-      Superscript,
-      SubScript,
-      Highlight,
-      TextAlign.configure({ types: ['heading', 'paragraph'] }),
-      Placeholder.configure({ placeholder: 'Escribe aquí tu mensaje' }),
-    ],
+    extensions,
     content: sanitizedContent,
     editorProps: {
       attributes: props.label

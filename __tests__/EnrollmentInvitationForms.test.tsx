@@ -48,7 +48,7 @@ describe('EnrollmentInvitationCreate', () => {
       <EnrollmentInvitationCreate userId={8} invitableProjects={invitableProjects} />
     )
 
-    await userEvent.click(screen.getByRole('textbox', { name: 'Proyecto' }))
+    await userEvent.click(screen.getByRole('combobox', { name: 'Proyecto' }))
     await userEvent.click(await screen.findByRole('option', { name: 'Proyecto B' }))
     await userEvent.type(
       screen.getByRole('textbox', { name: 'Mensaje de la invitación' }),

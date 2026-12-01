@@ -2,6 +2,7 @@ import React, { ChangeEvent, useEffect } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Select, Stack, Grid, ActionIcon, Switch, MultiSelect } from '@mantine/core'
 import { DateInput } from '@mantine/dates'
+import dayjs from 'dayjs'
 import { useForm } from '@mantine/form'
 import { useMediaQuery } from '@mantine/hooks'
 
@@ -90,8 +91,15 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
     )
   }
 
-  const handleDateInputChange = (value: Date | null) => {
-    Url.setUrlParam(router, pathname, searchQuery, 'dateFrom', value ? value.toISOString() : null)
+  // DateInput gives 'YYYY-MM-DD' (local day); the URL keeps the ISO string
+  const handleDateInputChange = (value: string | null) => {
+    Url.setUrlParam(
+      router,
+      pathname,
+      searchQuery,
+      'dateFrom',
+      value ? dayjs(value).toISOString() : null
+    )
   }
 
   const handleOrderChange = () => {
@@ -118,7 +126,7 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
                 )}
                 clearable
                 searchable
-                value={form.values.sortBy}
+                value={form.values.sortBy || null}
                 onChange={handleSortByChange}
               />
             </Grid.Col>
@@ -140,7 +148,7 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
             )}
             clearable
             searchable
-            value={form.values.university}
+            value={form.values.university || null}
             onChange={handleUniversityChange}
           />
 
@@ -155,7 +163,7 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
             )}
             clearable
             searchable
-            value={form.values.facility}
+            value={form.values.facility || null}
             onChange={handleFacilityChange}
             disabled={!form.values.university}
           />
@@ -171,7 +179,7 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
             )}
             clearable
             searchable
-            value={form.values.department}
+            value={form.values.department || null}
             onChange={handleDepartmentChange}
             disabled={!form.values.facility}
           />
@@ -197,7 +205,7 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
             data={['', 'Formal', 'Informal']}
             clearable
             searchable
-            value={form.values.type}
+            value={form.values.type || null}
             onChange={handleTypeChange}
           />
 
