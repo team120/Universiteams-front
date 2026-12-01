@@ -27,7 +27,13 @@ const PostFeed = ({ projectId, viewer, onRequestToJoin }: PostFeedProps) => {
     },
   })
 
-  const posts = postsQuery.data?.pages.flatMap((page) => page.posts) ?? []
+  // Pages are offsets, so a post written or deleted between pages can move into the next one:
+  // keep its first copy
+  const posts = (postsQuery.data?.pages.flatMap((page) => page.posts) ?? []).filter(
+    (post, index, all) => all.findIndex((other) => other.id === post.id) === index
+  )
+  // Only a later page failed: the loaded posts stay, and the retry asks for that page again
+  const nextPageFailed = postsQuery.isFetchNextPageError
 
   return (
     <Stack gap="md">
@@ -72,7 +78,7 @@ const PostFeed = ({ projectId, viewer, onRequestToJoin }: PostFeedProps) => {
         </Stack>
       )}
 
-      {postsQuery.isError && (
+      {postsQuery.isError && !nextPageFailed && (
         <Alert color="red">
           <Group justify="space-between" gap="sm">
             <Text size="sm">No pudimos cargar las publicaciones.</Text>
@@ -105,7 +111,23 @@ const PostFeed = ({ projectId, viewer, onRequestToJoin }: PostFeedProps) => {
         <PostCard key={post.id} post={post} />
       ))}
 
-      {postsQuery.hasNextPage && (
+      {nextPageFailed && (
+        <Alert color="red">
+          <Group justify="space-between" gap="sm">
+            <Text size="sm">No pudimos cargar más publicaciones.</Text>
+            <Button
+              variant="light"
+              color="red"
+              size="xs"
+              loading={postsQuery.isFetchingNextPage}
+              onClick={() => postsQuery.fetchNextPage()}>
+              Reintentar
+            </Button>
+          </Group>
+        </Alert>
+      )}
+
+      {postsQuery.hasNextPage && !nextPageFailed && (
         <Button
           variant="subtle"
           loading={postsQuery.isFetchingNextPage}

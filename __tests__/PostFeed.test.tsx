@@ -207,4 +207,49 @@ describe('PostFeed', () => {
     expect(await screen.findByTestId('post-card')).toBeInTheDocument()
     expect(screen.queryByText('No pudimos cargar las publicaciones.')).toBeNull()
   })
+
+  it('AC6: should show a post once when it moves into the next page', async () => {
+    // A post written between the pages pushes post 3 from the first page into the second
+    mockedPosts.getPosts
+      .mockResolvedValueOnce({
+        posts: Array.from({ length: 10 }, (_, index) => post(12 - index)),
+        postCount: 12,
+      })
+      .mockResolvedValueOnce({ posts: [post(3), post(2), post(1)], postCount: 13 })
+
+    renderWithQueryClient(<PostFeed projectId={1} viewer="visitor" />)
+
+    expect(await screen.findAllByTestId('post-card')).toHaveLength(10)
+    await userEvent.click(screen.getByRole('button', { name: 'Ver más publicaciones' }))
+
+    await waitFor(() => expect(screen.getAllByTestId('post-card')).toHaveLength(12))
+    expect(screen.getAllByText('Publicación 3')).toHaveLength(1)
+  })
+
+  it('AC9: should keep the loaded posts when only the next page fails', async () => {
+    mockPosts(12)
+    const firstPage = mockedPosts.getPosts.getMockImplementation()!
+    mockedPosts.getPosts.mockImplementation(async (projectId, offset = 0, limit = 10) =>
+      offset === 0
+        ? firstPage(projectId, offset, limit)
+        : Promise.reject(new Error('Network Error'))
+    )
+
+    renderWithQueryClient(<PostFeed projectId={1} viewer="visitor" />)
+
+    expect(await screen.findAllByTestId('post-card')).toHaveLength(10)
+    await userEvent.click(screen.getByRole('button', { name: 'Ver más publicaciones' }))
+
+    expect(await screen.findByText('No pudimos cargar más publicaciones.')).toBeInTheDocument()
+    expect(screen.queryByText('No pudimos cargar las publicaciones.')).toBeNull()
+    expect(screen.getAllByTestId('post-card')).toHaveLength(10)
+    expect(screen.queryByRole('button', { name: 'Ver más publicaciones' })).toBeNull()
+
+    mockedPosts.getPosts.mockImplementation(firstPage)
+    await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+
+    await waitFor(() => expect(screen.getAllByTestId('post-card')).toHaveLength(12))
+    expect(mockedPosts.getPosts).toHaveBeenLastCalledWith(1, 10, 10)
+    expect(screen.queryByText('No pudimos cargar más publicaciones.')).toBeNull()
+  })
 })
