@@ -1,5 +1,5 @@
 import { render as testingLibraryRender } from '@testing-library/react'
-import { MantineProvider } from '@mantine/core'
+import { MantineProvider, v8CssVariablesResolver } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 import Theme from 'src/app/theme'
@@ -29,7 +29,7 @@ export function render(ui: React.ReactNode) {
 
   return testingLibraryRender(<>{ui}</>, {
     wrapper: ({ children }: { children: React.ReactNode }) => (
-      <MantineProvider theme={Theme} env="test">
+      <MantineProvider theme={Theme} cssVariablesResolver={v8CssVariablesResolver} env="test">
         {children}
       </MantineProvider>
     ),

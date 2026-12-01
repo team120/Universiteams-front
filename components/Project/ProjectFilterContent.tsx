@@ -126,7 +126,7 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
                 )}
                 clearable
                 searchable
-                value={form.values.sortBy}
+                value={form.values.sortBy || null}
                 onChange={handleSortByChange}
               />
             </Grid.Col>
@@ -148,7 +148,7 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
             )}
             clearable
             searchable
-            value={form.values.university}
+            value={form.values.university || null}
             onChange={handleUniversityChange}
           />
 
@@ -163,7 +163,7 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
             )}
             clearable
             searchable
-            value={form.values.facility}
+            value={form.values.facility || null}
             onChange={handleFacilityChange}
             disabled={!form.values.university}
           />
@@ -179,7 +179,7 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
             )}
             clearable
             searchable
-            value={form.values.department}
+            value={form.values.department || null}
             onChange={handleDepartmentChange}
             disabled={!form.values.facility}
           />
@@ -205,7 +205,7 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
             data={['', 'Formal', 'Informal']}
             clearable
             searchable
-            value={form.values.type}
+            value={form.values.type || null}
             onChange={handleTypeChange}
           />
 

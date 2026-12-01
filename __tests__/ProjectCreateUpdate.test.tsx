@@ -83,9 +83,9 @@ describe('ProjectCreateUpdate endDate', () => {
       'March 15, 2030'
     )
     await userEvent.tab()
-    await userEvent.click(screen.getByRole('textbox', { name: /Intereses/ }))
+    await userEvent.click(screen.getByRole('combobox', { name: /Intereses/ }))
     await userEvent.click(await screen.findByRole('option', { name: 'Robótica' }))
-    await userEvent.click(screen.getByRole('textbox', { name: /Departamentos/ }))
+    await userEvent.click(screen.getByRole('combobox', { name: /Departamentos/ }))
     await userEvent.click(await screen.findByRole('option', { name: 'UTN FRBA Electrónica' }))
     await userEvent.click(screen.getByRole('button', { name: 'Crear proyecto' }))
 
@@ -97,9 +97,9 @@ describe('ProjectCreateUpdate endDate', () => {
     renderForm()
 
     await userEvent.type(screen.getByRole('textbox', { name: /Nombre/ }), 'Proyecto nuevo')
-    await userEvent.click(screen.getByRole('textbox', { name: /Intereses/ }))
+    await userEvent.click(screen.getByRole('combobox', { name: /Intereses/ }))
     await userEvent.click(await screen.findByRole('option', { name: 'Robótica' }))
-    await userEvent.click(screen.getByRole('textbox', { name: /Departamentos/ }))
+    await userEvent.click(screen.getByRole('combobox', { name: /Departamentos/ }))
     await userEvent.click(await screen.findByRole('option', { name: 'UTN FRBA Electrónica' }))
     await userEvent.click(screen.getByRole('button', { name: 'Crear proyecto' }))
 

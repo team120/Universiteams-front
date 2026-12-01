@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Universiteams web app: a platform for university research projects. Students and teachers publish projects; others browse them and request to join. Next.js 16 (App Router), React 19, Mantine 8, TanStack Query. The API lives in [team120/Universiteams](https://github.com/team120/Universiteams).
+Universiteams web app: a platform for university research projects. Students and teachers publish projects; others browse them and request to join. Next.js 16 (App Router), React 19, Mantine 9, TanStack Query. The API lives in [team120/Universiteams](https://github.com/team120/Universiteams).
 
 ## Running checks
 
