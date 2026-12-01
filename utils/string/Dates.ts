@@ -14,10 +14,12 @@ const formatDate = (dateString: string | undefined) => {
 }
 
 // The API's date-only dates in words, e.g. "16 de marzo de 2020", in UTC like formatDate
-const formatDateInWords = (_dateString: string) => ''
+const formatDateInWords = (dateString: string) =>
+  new Date(dateString).toLocaleDateString('es-AR', { dateStyle: 'long', timeZone: 'UTC' })
 
 // A moment (e.g. when a post was written) in words, in the viewer's time zone
-const formatTimestampInWords = (_dateString: string) => ''
+const formatTimestampInWords = (dateString: string) =>
+  new Date(dateString).toLocaleDateString('es-AR', { dateStyle: 'long' })
 
 const Dates = { getDateTimeShort, formatDate, formatDateInWords, formatTimestampInWords }
 export default Dates

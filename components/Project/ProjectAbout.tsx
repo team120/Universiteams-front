@@ -1,0 +1,62 @@
+import React, { useMemo } from 'react'
+import { Anchor, Box, Card, Group, Spoiler, Text, Title } from '@mantine/core'
+import sanitizeHtml from 'sanitize-html'
+
+import Dates from 'utils/string/Dates'
+import Project from '@/entities/Project/Project'
+
+interface ProjectAboutProps {
+  project: Project
+  // Off when a drawer already titles the card
+  withTitle?: boolean
+}
+
+const Fact = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <Group gap="xs" wrap="nowrap" align="baseline">
+    <Text component="dt" size="sm" c="dimmed" style={{ flexShrink: 0 }}>
+      {label}
+    </Text>
+    <Text component="dd" size="sm" m={0} style={{ overflowWrap: 'anywhere' }}>
+      {children}
+    </Text>
+  </Group>
+)
+
+const ProjectAbout = ({ project, withTitle = true }: ProjectAboutProps) => {
+  const sanitizedDescription = useMemo(
+    () => sanitizeHtml(project.description ?? ''),
+    [project.description]
+  )
+
+  return (
+    <Card p="md" withBorder>
+      {withTitle && (
+        <Title order={2} size="h4" mb="sm">
+          Acerca del proyecto
+        </Title>
+      )}
+
+      {sanitizedDescription && (
+        <Spoiler maxHeight={160} showLabel="Ver más" hideLabel="Ver menos">
+          <div dangerouslySetInnerHTML={{ __html: sanitizedDescription }} />
+        </Spoiler>
+      )}
+
+      <Box component="dl" m={0} mt="md" data-testid="project-about-facts">
+        <Fact label="Creado el">{Dates.formatDateInWords(project.creationDate)}</Fact>
+        {project.endDate && (
+          <Fact label="Finaliza el">{Dates.formatDateInWords(project.endDate)}</Fact>
+        )}
+        {project.web && (
+          <Fact label="Web">
+            <Anchor href={project.web} target="_blank" rel="noopener noreferrer" size="sm">
+              {project.web}
+            </Anchor>
+          </Fact>
+        )}
+      </Box>
+    </Card>
+  )
+}
+
+export default ProjectAbout

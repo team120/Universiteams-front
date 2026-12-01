@@ -1,62 +1,61 @@
-import React, { useMemo } from 'react'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import React, { useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { PDFDownloadLink } from '@react-pdf/renderer'
 import {
   ActionIcon,
   Alert,
   Badge,
+  Box,
   Button,
   Card,
-  Chip,
+  Container,
+  Drawer,
   Flex,
   Group,
-  Loader,
-  Tabs,
+  Stack,
   Text,
+  Title,
 } from '@mantine/core'
+import { useMediaQuery } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { modals } from '@mantine/modals'
 import {
   IconHeartFilled,
   IconHeart,
   IconUsersGroup,
-  IconSend,
-  IconX,
-  IconCheck,
-  IconBubbleText,
   IconEdit,
   IconTrash,
   IconPdf,
-  IconMail,
+  IconInfoCircle,
 } from '@tabler/icons-react'
 
-import sanitizeHtml from 'sanitize-html'
 import ApiErrors from 'utils/string/ApiErrors'
 import Dates from 'utils/string/Dates'
+import Theme from 'src/app/theme'
 
 import { CurrentUserQueryOptions } from '@/services/currentUser'
-import { EnrollmentRequestsQueryKey, Projects, ProjectsQueryKey } from '@/services/projects'
-import { EnrollmentRequestShow } from '@/entities/Enrollment/EnrollmentRequestShow'
+import { Projects, ProjectsQueryKey } from '@/services/projects'
+import { RequestState } from '@/entities/Project/ProjectInList'
 
 import EnrollmentButtonRequest from '@/components/Enrollment/Request/EnrollmentButtonRequest'
-import { EnrollmentInvitationList } from '@/components/Enrollment/Invitation/EnrollmentInvitationList'
-import { EnrollmentList } from '@/components/Enrollment/List/EnrollmentList'
-import { EnrollmentRequestAdmin } from '@/components/Enrollment/Request/EnrollmentRequestAdmin'
+import { EnrollmentRequestCreate } from '@/components/Enrollment/Request/EnrollmentRequestCreate'
 import { NotLoggedError } from '@/components/Account/NotLoggedError'
+import PostFeed, { PostFeedViewer } from '@/components/Post/PostFeed'
+import ProjectAbout from '@/components/Project/ProjectAbout'
 import ProjectPDF from '@/components/Project/ProjectPDF'
+import ProjectTeamTabs from '@/components/Project/ProjectTeamTabs'
 import SkeletonFull from '@/components/Common/Loader/SkeletonFull'
 import { verifyEmailNotification } from '@/components/Account/VerifyEmailNotification'
+
+export { ProjectDetailsTabs } from '@/components/Project/ProjectTeamTabs'
 
 interface ProjectDetailsParams {
   id: number
 }
 
-export enum ProjectDetailsTabs {
-  Members = 'members',
-  Requests = 'requests',
-  Invitations = 'invitations',
-}
+// The enrollment states from which a user can ask to join again
+const joinableStates = [RequestState.Unenrolled, RequestState.Declined]
 
 const ProjectDetails = (props: ProjectDetailsParams) => {
   const {
@@ -72,22 +71,13 @@ const ProjectDetails = (props: ProjectDetailsParams) => {
   const isAdmin =
     project?.requestEnrollmentCount !== undefined && project?.requestEnrollmentCount !== null
 
-  const sanitizedDescription = useMemo(
-    () => sanitizeHtml(project?.description ?? ''),
-    [project?.description]
-  )
-
   const queryClient = useQueryClient()
 
-  const { data: currentUser, error: errorCurrentUser } = useQuery(
-    CurrentUserQueryOptions.currentUser()
-  )
-
-  const enrollmentRequestsQuery = useQuery({
-    queryKey: [EnrollmentRequestsQueryKey, props.id],
-    queryFn: () => Projects.getEnrollmentRequests(props.id),
-    enabled: isAdmin,
-  })
+  const {
+    data: currentUser,
+    error: errorCurrentUser,
+    isLoading: isLoadingCurrentUser,
+  } = useQuery(CurrentUserQueryOptions.currentUser())
 
   const deleteMutation = useMutation({
     mutationFn: async () => {
@@ -186,15 +176,12 @@ const ProjectDetails = (props: ProjectDetailsParams) => {
   }
 
   const router = useRouter()
-  const pathname = usePathname()
   const searchParams = useSearchParams()
 
-  // Admin-only tabs fall back to the members when the viewer isn't an admin,
-  // e.g. from a shared link
-  const requestedTab = searchParams.get('activeTab') ?? ProjectDetailsTabs.Members
-  const adminOnlyTabs: string[] = [ProjectDetailsTabs.Requests, ProjectDetailsTabs.Invitations]
-  const activeTab =
-    !isAdmin && adminOnlyTabs.includes(requestedTab) ? ProjectDetailsTabs.Members : requestedTab
+  const isMobile = useMediaQuery(`(max-width: ${Theme.breakpoints?.lg})`)
+  const [aboutOpened, setAboutOpened] = useState(false)
+  // A link to a tab (e.g. the requests, from the projects list) opens the members on mobile
+  const [teamOpened, setTeamOpened] = useState(() => searchParams.has('activeTab'))
 
   const handleInterestTagClick = (interestId: number) => {
     router.push(`/projects?interest=${interestId}`)
@@ -210,31 +197,17 @@ const ProjectDetails = (props: ProjectDetailsParams) => {
     )
   }
 
-  const handleViewRequestClick = (request: EnrollmentRequestShow) => {
-    modals.open({
-      title: `Mensaje de ${request.user.firstName} ${request.user.lastName}`,
-      centered: true,
-      children: (
-        <>
-          <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(request.requesterMessage) }} />
-        </>
-      ),
-    })
-  }
+  // Same checks as the header's request button, which stays the only "Solicitar inscripción"
+  const handleRequestToJoinClick = () => {
+    if (currentUser?.isEmailVerified === false) {
+      notifications.show(verifyEmailNotification('solicitar inscripciones'))
+      return
+    }
 
-  const handleAcceptRequestClick = (request: EnrollmentRequestShow) => {
     modals.open({
-      title: `Aceptar solicitud de ${request.user.firstName} ${request.user.lastName}`,
+      title: 'Solicitar inscripción',
       centered: true,
-      children: <EnrollmentRequestAdmin projectId={props.id} request={request} action="approve" />,
-    })
-  }
-
-  const handleRejectRequestClick = (request: EnrollmentRequestShow) => {
-    modals.open({
-      title: `Rechazar solicitud de ${request.user.firstName} ${request.user.lastName}`,
-      centered: true,
-      children: <EnrollmentRequestAdmin projectId={props.id} request={request} action="reject" />,
+      children: <EnrollmentRequestCreate projectId={props.id} />,
     })
   }
 
@@ -243,256 +216,181 @@ const ProjectDetails = (props: ProjectDetailsParams) => {
     return <Alert color="red">{ApiErrors.message(error, 'No se pudo cargar el proyecto')}</Alert>
   if (!project) return <Alert color="red">No se encontró el proyecto</Alert>
 
-  return (
-    <>
-      <Card key={project.id} mx="md" mb="0.5rem" p="md" radius="md" withBorder>
-        {/* The card also holds the tabs, so the test id covers only the project's own data */}
-        <div data-testid="project-detail-header">
-          <Text style={{ fontSize: '1.25rem', fontWeight: 500, lineHeight: '1.75rem' }}>
-            {project.name}
-          </Text>
-          <Group gap={'1rem'} style={{ marginBottom: 'xs' }}>
-            <Text style={{ fontWeight: 500 }}>
-              {project.type} | {Dates.formatDate(project.creationDate)}
-              {project.endDate ? ` - ${Dates.formatDate(project.endDate)}` : ''}
-            </Text>
-            {project.researchDepartments.map((department) => (
-              <Badge
-                key={department.id}
-                color="pink.6"
-                variant="light"
-                component="button"
-                style={{ cursor: 'pointer' }}
-                onClick={() =>
-                  handleDepartmentBadgeClick(
-                    department.facility.institution.id,
-                    department.facility.id,
-                    department.id
-                  )
-                }>
-                {department.facility.institution.abbreviation} | {department.facility.abbreviation}{' '}
-                | {department.name}
-              </Badge>
-            ))}
-          </Group>
+  const viewer: PostFeedViewer | undefined = isLoadingCurrentUser
+    ? undefined
+    : errorCurrentUser || !currentUser
+      ? 'visitor'
+      : project.requestState === RequestState.Accepted
+        ? 'member'
+        : 'non-member'
+  const canRequestToJoin = !project.requestState || joinableStates.includes(project.requestState)
 
-          <Chip.Group>
-            <Group gap={'0.5rem'} mt={'1rem'}>
-              {project.interests.map((interest) => (
-                <Badge
-                  variant="dot"
-                  key={interest.id}
-                  color="blue.6"
-                  size="lg"
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => handleInterestTagClick(interest.id)}>
-                  {interest.name}
-                </Badge>
-              ))}
-            </Group>
-          </Chip.Group>
+  const header = (
+    <Card p="md" withBorder data-testid="project-detail-header">
+      <Title order={1} size="h2">
+        {project.name}
+      </Title>
+      <Group gap="xs" mt="xs">
+        <Badge color="gray" variant="outline">
+          {project.type}
+        </Badge>
+        {project.researchDepartments.map((department) => (
+          <Badge
+            key={department.id}
+            color="pink.6"
+            variant="light"
+            component="button"
+            style={{ cursor: 'pointer' }}
+            onClick={() =>
+              handleDepartmentBadgeClick(
+                department.facility.institution.id,
+                department.facility.id,
+                department.id
+              )
+            }>
+            {department.facility.institution.abbreviation} | {department.facility.abbreviation} |{' '}
+            {department.name}
+          </Badge>
+        ))}
+      </Group>
 
-          <div dangerouslySetInnerHTML={{ __html: sanitizedDescription }} />
+      <Group gap={'0.5rem'} mt={'1rem'}>
+        {project.interests.map((interest) => (
+          <Badge
+            variant="dot"
+            key={interest.id}
+            color="blue.6"
+            size="lg"
+            style={{ cursor: 'pointer' }}
+            onClick={() => handleInterestTagClick(interest.id)}>
+            {interest.name}
+          </Badge>
+        ))}
+      </Group>
 
-          <Flex justify="flex-end" align="center" gap={'1rem'}>
-            <EnrollmentButtonRequest
-              projectId={project.id}
-              requestState={project.requestState}
-              requesterMessage={project.requesterMessage}
-              adminMessage={project.adminMessage}
-              senderName={project.senderName}
-            />
-            <Group gap={'0.25rem'}>
-              <ActionIcon
-                variant="transparent"
-                aria-label="Guardar en marcadores"
-                onClick={handleFavoriteClick}
-                size="lg"
-                color={project.isFavorite ? 'blue' : 'gray'}>
-                {project.isFavorite ? <IconHeartFilled /> : <IconHeart />}
-              </ActionIcon>
-              <Text size="sm">{project.favoriteCount}</Text>
-            </Group>
-            <PDFDownloadLink
-              document={<ProjectPDF project={project} />}
-              fileName={`project_document_${Dates.getDateTimeShort()}.pdf`}>
-              {() => (
-                <ActionIcon
-                  variant="transparent"
-                  aria-label="Exportar a PDF"
-                  size="lg"
-                  color="blue">
-                  <IconPdf />
-                </ActionIcon>
-              )}
-            </PDFDownloadLink>
+      <Flex justify="flex-end" align="center" gap={'1rem'} wrap="wrap">
+        <EnrollmentButtonRequest
+          projectId={project.id}
+          requestState={project.requestState}
+          requesterMessage={project.requesterMessage}
+          adminMessage={project.adminMessage}
+          senderName={project.senderName}
+        />
+        <Group gap={'0.25rem'}>
+          <ActionIcon
+            variant="transparent"
+            aria-label="Guardar en marcadores"
+            onClick={handleFavoriteClick}
+            size="lg"
+            color={project.isFavorite ? 'blue' : 'gray'}>
+            {project.isFavorite ? <IconHeartFilled /> : <IconHeart />}
+          </ActionIcon>
+          <Text size="sm">{project.favoriteCount}</Text>
+        </Group>
+        <PDFDownloadLink
+          document={<ProjectPDF project={project} />}
+          fileName={`project_document_${Dates.getDateTimeShort()}.pdf`}>
+          {() => (
+            <ActionIcon variant="transparent" aria-label="Exportar a PDF" size="lg" color="blue">
+              <IconPdf />
+            </ActionIcon>
+          )}
+        </PDFDownloadLink>
 
-            {/* Admin */}
-            {isAdmin && (
-              <>
-                <ActionIcon
-                  variant="transparent"
-                  aria-label="Editar"
-                  onClick={handleEditClick}
-                  size="lg"
-                  color={'orange.6'}>
-                  <IconEdit />
-                </ActionIcon>
-                <ActionIcon
-                  variant="transparent"
-                  aria-label="Eliminar"
-                  onClick={handleDeleteClick}
-                  size="lg"
-                  color={'red.6'}>
-                  <IconTrash />
-                </ActionIcon>
-              </>
-            )}
-          </Flex>
-        </div>
+        {/* Admin */}
+        {isAdmin && (
+          <>
+            <ActionIcon
+              variant="transparent"
+              aria-label="Editar"
+              onClick={handleEditClick}
+              size="lg"
+              color={'orange.6'}>
+              <IconEdit />
+            </ActionIcon>
+            <ActionIcon
+              variant="transparent"
+              aria-label="Eliminar"
+              onClick={handleDeleteClick}
+              size="lg"
+              color={'red.6'}>
+              <IconTrash />
+            </ActionIcon>
+          </>
+        )}
+      </Flex>
+    </Card>
+  )
 
-        {/* Only the open tab is mounted, so invitations are fetched when needed */}
-        <Tabs
-          keepMounted={false}
-          value={activeTab}
-          onChange={(value) => router.push(`${pathname}?activeTab=${value}`)}>
-          <Tabs.List>
-            <Tabs.Tab
-              value={ProjectDetailsTabs.Members}
+  const feed = (
+    <PostFeed
+      projectId={project.id}
+      viewer={viewer}
+      onRequestToJoin={canRequestToJoin ? handleRequestToJoinClick : undefined}
+    />
+  )
+
+  if (isMobile) {
+    return (
+      <Container size="lg" px="md" mb="md">
+        <Stack gap="md">
+          {header}
+          <Group grow gap="sm">
+            <Button
+              variant="default"
+              leftSection={<IconInfoCircle />}
+              onClick={() => setAboutOpened(true)}>
+              Acerca del proyecto
+            </Button>
+            <Button
+              variant="default"
               leftSection={<IconUsersGroup />}
               rightSection={
                 <Badge color="blue" variant="filled">
                   {project.userCount}
                 </Badge>
-              }>
+              }
+              onClick={() => setTeamOpened(true)}>
               Miembros
-            </Tabs.Tab>
+            </Button>
+          </Group>
+          {feed}
+        </Stack>
 
-            {isAdmin && (
-              <Tabs.Tab
-                value={ProjectDetailsTabs.Requests}
-                leftSection={<IconSend />}
-                rightSection={
-                  <Badge color="blue" variant="filled">
-                    {project.requestEnrollmentCount}
-                  </Badge>
-                }>
-                Solicitudes
-              </Tabs.Tab>
-            )}
+        <Drawer
+          opened={aboutOpened}
+          onClose={() => setAboutOpened(false)}
+          title="Acerca del proyecto"
+          position="bottom"
+          size="85%">
+          <ProjectAbout project={project} withTitle={false} />
+        </Drawer>
+        <Drawer
+          opened={teamOpened}
+          onClose={() => setTeamOpened(false)}
+          title="Miembros"
+          position="bottom"
+          size="85%">
+          <ProjectTeamTabs project={project} isAdmin={isAdmin} />
+        </Drawer>
+      </Container>
+    )
+  }
 
-            {isAdmin && (
-              <Tabs.Tab value={ProjectDetailsTabs.Invitations} leftSection={<IconMail />}>
-                Invitaciones
-              </Tabs.Tab>
-            )}
-          </Tabs.List>
-
-          <Tabs.Panel value={ProjectDetailsTabs.Members}>
-            <EnrollmentList
-              projectId={props.id}
-              enrollments={project.enrollments}
-              isAdmin={isAdmin}
-            />
-          </Tabs.Panel>
-
-          {isAdmin && (
-            <Tabs.Panel value={ProjectDetailsTabs.Invitations}>
-              <EnrollmentInvitationList projectId={props.id} />
-            </Tabs.Panel>
-          )}
-
-          {!enrollmentRequestsQuery.isError && enrollmentRequestsQuery.data && (
-            <Tabs.Panel value={ProjectDetailsTabs.Requests}>
-              {enrollmentRequestsQuery.isLoading && (
-                <Tabs.Tab value={ProjectDetailsTabs.Requests}>
-                  <Loader type="dots" />
-                </Tabs.Tab>
-              )}
-              {!enrollmentRequestsQuery.isLoading &&
-                enrollmentRequestsQuery.data.enrollmentRequests.map((request) => (
-                  <Card
-                    key={request.id}
-                    p="md"
-                    mt="md"
-                    withBorder
-                    data-testid="enrollment-request-card">
-                    <Text size="lg" w={500}>
-                      {request.user.firstName} {request.user.lastName}
-                    </Text>
-
-                    <Group mt="xs" gap="xs">
-                      {request.user.userAffiliations.map((affiliation) => (
-                        <Badge
-                          key={`${request.user.id}:${affiliation.researchDepartment.id}`}
-                          color="pink.6"
-                          variant="light"
-                          component="button"
-                          style={{ cursor: 'pointer' }}
-                          onClick={(event) => {
-                            event.stopPropagation()
-                            handleDepartmentBadgeClick(
-                              affiliation.researchDepartment.facility.institution.id,
-                              affiliation.researchDepartment.facility.id,
-                              affiliation.researchDepartment.id
-                            )
-                          }}>
-                          {affiliation.researchDepartment.facility.institution.abbreviation} |{' '}
-                          {affiliation.researchDepartment.facility.abbreviation} |{' '}
-                          {affiliation.researchDepartment.name}
-                        </Badge>
-                      ))}
-                    </Group>
-
-                    <Group mt="xs" gap="xs">
-                      {request.user.interests.map((interest) => (
-                        <Badge
-                          variant="dot"
-                          key={interest.id}
-                          color="blue.6"
-                          size="lg"
-                          style={{ cursor: 'pointer' }}
-                          onClick={(event) => {
-                            event.stopPropagation()
-                            handleInterestTagClick(interest.id)
-                          }}>
-                          {interest.name}
-                        </Badge>
-                      ))}
-                    </Group>
-
-                    <Group justify="flex-end" mt="xs">
-                      <ActionIcon
-                        aria-label="Rechazar solicitud"
-                        size="lg"
-                        color="red"
-                        onClick={() => handleRejectRequestClick(request)}>
-                        <IconX />
-                      </ActionIcon>
-                      <ActionIcon
-                        aria-label="Aceptar solicitud"
-                        size="lg"
-                        color="green"
-                        onClick={() => handleAcceptRequestClick(request)}>
-                        <IconCheck />
-                      </ActionIcon>
-                      {request.requesterMessage && (
-                        <ActionIcon
-                          aria-label="Ver solicitud"
-                          size="lg"
-                          color="gray"
-                          onClick={() => handleViewRequestClick(request)}>
-                          <IconBubbleText />
-                        </ActionIcon>
-                      )}
-                    </Group>
-                  </Card>
-                ))}
-            </Tabs.Panel>
-          )}
-        </Tabs>
-      </Card>
-    </>
+  return (
+    <Container size="lg" px="md" mb="md">
+      <Stack gap="md">
+        {header}
+        {/* Without outer gutters, so the side cards line up with the header's edges */}
+        <Flex gap="md" align="flex-start">
+          <Box style={{ flex: 2, minWidth: 0 }}>{feed}</Box>
+          <Stack gap="md" style={{ flex: 1, minWidth: 0 }}>
+            <ProjectAbout project={project} />
+            <ProjectTeamTabs project={project} isAdmin={isAdmin} />
+          </Stack>
+        </Flex>
+      </Stack>
+    </Container>
   )
 }
 

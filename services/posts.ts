@@ -11,7 +11,10 @@ export const PostsPageSize = 10
 export const Posts = {
   // Every project is public, so anyone can read its posts
   async getPosts(projectId: number, offset = 0, limit = PostsPageSize): Promise<PostsResult> {
-    throw new Error(`Not implemented: ${prefix}/${projectId}/posts?offset=${offset}&limit=${limit}`)
+    const result = await axios.get<PostsResult>(
+      `${prefix}/${projectId}/posts?offset=${offset}&limit=${limit}`
+    )
+    return result.data
   },
 }
 
