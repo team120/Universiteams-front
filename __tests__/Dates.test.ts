@@ -22,3 +22,19 @@ describe('Dates.formatDate', () => {
     expect(Dates.formatDate(undefined)).toBe('N/A')
   })
 })
+
+describe('Dates.formatDateInWords', () => {
+  it.each(['2020-03-16', '2020-03-16T00:00:00.000Z'])(
+    'should write %s in Spanish words, keeping its calendar day',
+    (date) => {
+      expect(Dates.formatDateInWords(date)).toBe('16 de marzo de 2020')
+    }
+  )
+})
+
+describe('Dates.formatTimestampInWords', () => {
+  it("should write the moment's day in the viewer's time zone", () => {
+    // 01:00 UTC is still March 15 in Argentina (UTC-3, see jest.global-setup.js)
+    expect(Dates.formatTimestampInWords('2020-03-16T01:00:00.000Z')).toBe('15 de marzo de 2020')
+  })
+})
