@@ -1,15 +1,16 @@
 'use client'
-import React from 'react'
+import React, { use } from 'react';
 
 import ProjectCreateUpdate from '@/components/Project/ProjectCreateUpdate'
 import InfoMessage from '@/components/Common/InfoMessage/InfoMessage'
 
 interface ProjectEditPageParams {
   // Route params are always strings
-  params: { id: string }
+  params: Promise<{ id: string }>
 }
 
-const ProjectEditPage = ({ params }: ProjectEditPageParams) => {
+const ProjectEditPage = (props: ProjectEditPageParams) => {
+  const params = use(props.params);
   const id = Number(params.id)
   if (!(id > 0)) {
     return (

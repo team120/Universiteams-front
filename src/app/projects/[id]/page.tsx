@@ -1,13 +1,14 @@
 'use client'
-import React from 'react'
+import React, { use } from 'react';
 import ProjectDetails from '@/components/Project/ProjectDetails'
 
 interface ProjectDetailsParams {
   // Route params are always strings
-  params: { id: string }
+  params: Promise<{ id: string }>
 }
 
-const ProjectDetailsPage = ({ params }: ProjectDetailsParams) => {
+const ProjectDetailsPage = (props: ProjectDetailsParams) => {
+  const params = use(props.params);
   return <ProjectDetails id={Number(params.id)} />
 }
 
