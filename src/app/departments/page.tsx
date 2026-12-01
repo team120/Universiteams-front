@@ -1,15 +1,11 @@
 'use client'
 import React, { useMemo } from 'react'
-import {
-  MantineReactTable,
-  useMantineReactTable,
-  type MRT_ColumnDef,
-  MRT_Row,
-} from 'mantine-react-table'
+import { type ColumnDef } from '@tanstack/react-table'
+import AdminTable from '../../../components/Common/AdminTable/AdminTable'
 import { NextPage } from 'next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ActionIcon, Alert, Anchor, Box, Button, Center, Flex, Text, Tooltip } from '@mantine/core'
-import { IconAlertCircle, IconArrowLeft, IconEdit, IconTrash } from '@tabler/icons-react'
+import { Alert, Anchor, Box, Center, Text } from '@mantine/core'
+import { IconAlertCircle, IconArrowLeft } from '@tabler/icons-react'
 import { notifications } from '@mantine/notifications'
 import { modals } from '@mantine/modals'
 import { CurrentUserQueryOptions, UserSystemRole } from '../../../services/currentUser'
@@ -24,7 +20,6 @@ import {
 import ResearchDepartment from '../../../entities/ResearchDepartment'
 import DepartmentCreateForm from '../../../components/Department/DepartmentCreateForm'
 import DepartmentUpdateForm from '../../../components/Department/DepartmentUpdateForm'
-import { MRT_Localization_ES } from 'mantine-react-table/locales/es'
 
 const DepartmentsAdminPage: NextPage = () => {
   const router = useRouter()
@@ -38,7 +33,7 @@ const DepartmentsAdminPage: NextPage = () => {
 
   const queryClient = useQueryClient()
 
-  const columns = useMemo<MRT_ColumnDef<ResearchDepartment>[]>(
+  const columns = useMemo<ColumnDef<ResearchDepartment>[]>(
     () => [
       {
         accessorKey: 'name',
@@ -85,13 +80,13 @@ const DepartmentsAdminPage: NextPage = () => {
     },
   })
 
-  const openDeleteConfirmModal = (row: MRT_Row<ResearchDepartment>) =>
+  const openDeleteConfirmModal = (item: ResearchDepartment) =>
     modals.openConfirmModal({
-      title: `¿Está seguro que desea eliminar el departamento ${row.original.name}?`,
+      title: `¿Está seguro que desea eliminar el departamento ${item.name}?`,
       children: <Text>Esta acción no se puede deshacer.</Text>,
       labels: { confirm: 'Eliminar', cancel: 'Cancelar' },
       confirmProps: { color: 'red' },
-      onConfirm: () => deleteMutation.mutate(row.original.id),
+      onConfirm: () => deleteMutation.mutate(item.id),
     })
 
   const departmentsQuery = useQuery({
@@ -100,67 +95,6 @@ const DepartmentsAdminPage: NextPage = () => {
       ResearchDepartments.getResearchDepartments({
         relations: [ResearchDepartmentRelations.institution, ResearchDepartmentRelations.facility],
       }),
-  })
-
-  const table = useMantineReactTable({
-    columns,
-    data: departmentsQuery.data ?? [],
-    enableColumnPinning: true,
-    localization: MRT_Localization_ES,
-    initialState: {
-      columnPinning: {
-        left: ['mrt-row-actions'],
-      },
-    },
-    createDisplayMode: 'modal',
-    editDisplayMode: 'modal',
-    enableEditing: true,
-    getRowId: (originalRow) => String(originalRow.id),
-    mantineToolbarAlertBannerProps: departmentsQuery.isError
-      ? {
-          color: 'red',
-          children: 'Error al cargar los datos',
-        }
-      : undefined,
-    mantineTableContainerProps: {
-      style: {
-        minHeight: '500px',
-      },
-    },
-    renderCreateRowModalContent: ({ table }) => {
-      return <DepartmentCreateForm table={table} />
-    },
-    renderEditRowModalContent: ({ row, table }) => {
-      return <DepartmentUpdateForm facility={row.original} table={table} />
-    },
-    renderRowActions: ({ row, table }) => (
-      <Flex gap="md">
-        <Tooltip label="Editar">
-          <ActionIcon onClick={() => table.setEditingRow(row)}>
-            <IconEdit />
-          </ActionIcon>
-        </Tooltip>
-        <Tooltip label="Eliminar">
-          <ActionIcon color="red" onClick={() => openDeleteConfirmModal(row)}>
-            <IconTrash />
-          </ActionIcon>
-        </Tooltip>
-      </Flex>
-    ),
-    renderTopToolbarCustomActions: ({ table }) => (
-      <Button
-        onClick={() => {
-          table.setCreatingRow(true)
-        }}>
-        Crear Nuevo Departmento
-      </Button>
-    ),
-    state: {
-      isLoading: departmentsQuery.isLoading,
-      isSaving: deleteMutation.isPending,
-      showAlertBanner: departmentsQuery.isError,
-      showProgressBars: departmentsQuery.isFetching,
-    },
   })
 
   if (currentUserQuery.isLoading) return <SkeletonFull />
@@ -200,7 +134,20 @@ const DepartmentsAdminPage: NextPage = () => {
 
   if (departmentsQuery.isLoading) return <SkeletonFull />
 
-  return <MantineReactTable table={table} />
+  return (
+    <AdminTable
+      columns={columns}
+      data={departmentsQuery.data ?? []}
+      getRowId={(row) => String(row.id)}
+      isFetching={departmentsQuery.isFetching}
+      isSaving={deleteMutation.isPending}
+      isError={departmentsQuery.isError}
+      createLabel="Crear Nuevo Departmento"
+      renderCreateForm={(onClose) => <DepartmentCreateForm onClose={onClose} />}
+      renderEditForm={(row, onClose) => <DepartmentUpdateForm facility={row} onClose={onClose} />}
+      onDelete={openDeleteConfirmModal}
+    />
+  )
 }
 
 export default DepartmentsAdminPage

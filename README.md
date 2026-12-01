@@ -77,6 +77,10 @@ Important and interesting documentation of Next.js can be consulted at:
 
 Dependabot version-update PRs are paused (`open-pull-requests-limit: 0` in `.github/dependabot.yml`) until the planned dependency upgrades, which go one major version per PR. To turn them back on, remove that line. Dependabot alerts are a repository setting and are not affected.
 
+## Admin tables
+
+The institutions, facilities and departments admin pages (admin users only) share `components/Common/AdminTable/AdminTable.tsx`, built on TanStack Table and Mantine `Table`. It supports sorting (click a column header), a global search box, client-side pagination (10 rows per page, kept across refreshes), and create and edit forms in modals with row delete actions. It has no column filters, column pinning, density toggle or rows-per-page selector. Rows and cells carry `data-testid`s (`admin-table-row`, `admin-table-cell-<column>`, `admin-table-header-<column>`, ...) for the Playwright suite.
+
 ## Technologies used
 
 ### Frontend

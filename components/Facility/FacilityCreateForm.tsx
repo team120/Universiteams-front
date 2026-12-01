@@ -1,11 +1,9 @@
 import React, { useMemo } from 'react'
 import { Title, TextInput, Button, Stack, LoadingOverlay, Select, Group } from '@mantine/core'
 import { useForm } from '@mantine/form'
-import Facility from '../../entities/Facility/Facility'
 import { notifications } from '@mantine/notifications'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Facilities, FacilitiesQueryKey } from '../../services/facilities'
-import { MRT_TableInstance } from 'mantine-react-table'
 import { FacilityCreateDto } from '../../entities/Facility/FacilityCreateDto'
 import { InstitutionQueryKey, Institutions } from '../../services/institutions'
 import SelectItem from '../../entities/HelpTypes/SelectItem'
@@ -13,10 +11,12 @@ import Validation from '../../utils/string/Validation'
 import { AxiosError } from 'axios'
 
 export interface FacilityEditFormProps {
-  table: MRT_TableInstance<Facility>
+  onClose: () => void
 }
 
-const FacilityCreateForm: React.FC<FacilityEditFormProps> = ({ table }: FacilityEditFormProps) => {
+const FacilityCreateForm: React.FC<FacilityEditFormProps> = ({
+  onClose,
+}: FacilityEditFormProps) => {
   const queryClient = useQueryClient()
 
   const createMutation = useMutation({
@@ -28,7 +28,7 @@ const FacilityCreateForm: React.FC<FacilityEditFormProps> = ({ table }: Facility
         message: 'La regional se ha creado exitosamente',
         color: 'green',
       })
-      table.setCreatingRow(null)
+      onClose()
     },
     onError: (error: AxiosError) => {
       notifications.show({
@@ -102,7 +102,7 @@ const FacilityCreateForm: React.FC<FacilityEditFormProps> = ({ table }: Facility
           />
         </Stack>
         <Group justify="flex-end" mt="xl" gap="xs">
-          <Button color="red" onClick={() => table.setCreatingRow(null)}>
+          <Button color="red" onClick={() => onClose()}>
             Cancelar
           </Button>
           <Button type="submit">Crear</Button>

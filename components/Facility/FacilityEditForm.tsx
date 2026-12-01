@@ -6,18 +6,17 @@ import { notifications } from '@mantine/notifications'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Facilities, FacilitiesQueryKey } from '../../services/facilities'
 import { modals } from '@mantine/modals'
-import { MRT_TableInstance } from 'mantine-react-table'
 import { FacilityUpdateDto } from '../../entities/Facility/FacilityUpdateDto'
 import Validation from '../../utils/string/Validation'
 import { AxiosError } from 'axios'
 
 export interface FacilityEditFormProps {
   facility: Facility
-  table: MRT_TableInstance<Facility>
+  onClose: () => void
 }
 
 const FacilityEditForm: React.FC<FacilityEditFormProps> = ({
-  table,
+  onClose,
   facility,
 }: FacilityEditFormProps) => {
   const queryClient = useQueryClient()
@@ -31,7 +30,7 @@ const FacilityEditForm: React.FC<FacilityEditFormProps> = ({
         message: 'La regional se ha actualizado exitosamente',
         color: 'green',
       })
-      table.setEditingRow(null)
+      onClose()
       modals.closeAll()
     },
     onError: (error: AxiosError) => {
@@ -84,7 +83,7 @@ const FacilityEditForm: React.FC<FacilityEditFormProps> = ({
           />
         </Stack>
         <Group justify="flex-end" mt="xl" gap="xs">
-          <Button color="red" onClick={() => table.setEditingRow(null)}>
+          <Button color="red" onClick={() => onClose()}>
             Cancelar
           </Button>
           <Button type="submit">Guardar Cambios</Button>
