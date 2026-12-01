@@ -12,8 +12,14 @@ interface ProjectAboutProps {
   withTitle?: boolean
 }
 
-const Fact = ({ label, children }: { label: string; children: React.ReactNode }) => (
-  <Group gap="xs" wrap="nowrap" align="baseline">
+interface FactProps {
+  label: string
+  testId: string
+  children: React.ReactNode
+}
+
+const Fact = ({ label, testId, children }: FactProps) => (
+  <Group gap="xs" wrap="nowrap" align="baseline" data-testid={testId}>
     <Text component="dt" size="sm" c="dimmed" style={{ flexShrink: 0 }}>
       {label}
     </Text>
@@ -47,12 +53,16 @@ const ProjectAbout = ({ project, withTitle = true }: ProjectAboutProps) => {
       )}
 
       <Box component="dl" m={0} mt="md" data-testid="project-about-facts">
-        <Fact label="Creado el">{Dates.formatDateInWords(project.creationDate)}</Fact>
+        <Fact label="Creado el" testId="project-about-fact-created">
+          {Dates.formatDateInWords(project.creationDate)}
+        </Fact>
         {project.endDate && (
-          <Fact label="Finaliza el">{Dates.formatDateInWords(project.endDate)}</Fact>
+          <Fact label="Finaliza el" testId="project-about-fact-end">
+            {Dates.formatDateInWords(project.endDate)}
+          </Fact>
         )}
         {project.web && (
-          <Fact label="Web">
+          <Fact label="Web" testId="project-about-fact-web">
             {webHref ? (
               <Anchor href={webHref} target="_blank" rel="noopener noreferrer" size="sm">
                 {project.web}

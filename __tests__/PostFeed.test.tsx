@@ -190,6 +190,7 @@ describe('PostFeed', () => {
     renderWithQueryClient(<PostFeed projectId={1} viewer="visitor" />)
 
     expect(await screen.findByTestId('post-list-loading')).toBeInTheDocument()
+    expect(screen.getAllByTestId('post-list-loading-card')).toHaveLength(3)
     expect(screen.queryByTestId('post-list-empty')).toBeNull()
   })
 

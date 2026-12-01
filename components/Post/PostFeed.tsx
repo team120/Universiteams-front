@@ -68,7 +68,7 @@ const PostFeed = ({ projectId, viewer, onRequestToJoin }: PostFeedProps) => {
       {postsQuery.isPending && (
         <Stack gap="md" data-testid="post-list-loading">
           {[0, 1, 2].map((index) => (
-            <Card key={index} p="md" withBorder>
+            <Card key={index} p="md" withBorder data-testid="post-list-loading-card">
               <Skeleton height={12} width="40%" radius="xl" />
               <Skeleton height={8} mt="md" radius="xl" />
               <Skeleton height={8} mt={6} radius="xl" />

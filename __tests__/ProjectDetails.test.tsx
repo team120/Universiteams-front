@@ -321,6 +321,15 @@ describe('ProjectDetails layout', () => {
     const facts = await screen.findByTestId('project-about-facts')
     expect(within(facts).getByText('Finaliza el')).toBeInTheDocument()
     expect(within(facts).getByText('31 de diciembre de 2027')).toBeInTheDocument()
+    expect(within(facts).getByTestId('project-about-fact-created')).toHaveTextContent(
+      'Creado el16 de marzo de 2020'
+    )
+    expect(within(facts).getByTestId('project-about-fact-end')).toHaveTextContent(
+      'Finaliza el31 de diciembre de 2027'
+    )
+    expect(within(facts).getByTestId('project-about-fact-web')).toHaveTextContent(
+      'Webhttps://robots.example.com'
+    )
     expect(within(facts).getByText('Web')).toBeInTheDocument()
     expect(within(facts).getByRole('link', { name: 'https://robots.example.com' })).toHaveAttribute(
       'href',

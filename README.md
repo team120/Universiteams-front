@@ -94,6 +94,10 @@ Dependabot version-update PRs are paused (`open-pull-requests-limit: 0` in `.git
 
 The institutions, facilities and departments admin pages (admin users only) share `components/Common/AdminTable/AdminTable.tsx`, built on TanStack Table and Mantine `Table`. It supports sorting (click a column header), a global search box, client-side pagination (10 rows per page, kept across refreshes), and create and edit forms in modals with row delete actions. It has no column filters, column pinning, density toggle or rows-per-page selector. Rows and cells carry `data-testid`s (`admin-table-row`, `admin-table-cell-<column>`, `admin-table-header-<column>`, ...) for the Playwright suite.
 
+## Project page
+
+`/projects/[id]` (`components/Project/ProjectDetails.tsx`) shows a header card (title, type, departments, interests, actions), then the project's posts (`components/Post/PostFeed.tsx`, from `GET /projects/:id/posts`, 10 at a time), and a side column with "Acerca del proyecto" (`ProjectAbout.tsx`: description, creation and end dates, web) and the Miembros / Solicitudes / Invitaciones tabs (`ProjectTeamTabs.tsx`; `?activeTab=` selects one). Below the `lg` breakpoint (992 px) the two side cards open in drawers from the "Acerca del proyecto" and "Miembros" buttons; a link with `?activeTab=` opens the Miembros drawer. Test ids: `project-detail-header`, `project-about-facts` and its rows `project-about-fact-created`, `project-about-fact-end`, `project-about-fact-web`; `post-card` and its `post-card-*` parts, `post-list-empty`, `post-list-loading` and its `post-list-loading-card`s.
+
 ## UI automation notes
 
 The UI is automated by a separate Playwright framework, so the DOM is part of the contract (accessible names, `data-testid`s, UI texts).
