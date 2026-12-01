@@ -129,7 +129,6 @@ const InstitutionAdminPage: NextPage = () => {
       columns={columns}
       data={institutionsQuery.data ?? []}
       getRowId={(row) => String(row.id)}
-      isLoading={institutionsQuery.isLoading}
       isFetching={institutionsQuery.isFetching}
       isSaving={deleteMutation.isPending}
       isError={institutionsQuery.isError}

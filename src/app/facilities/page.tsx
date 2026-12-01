@@ -132,7 +132,6 @@ const FacilitiesAdminPage: NextPage = () => {
       columns={columns}
       data={facilitiesQuery.data ?? []}
       getRowId={(row) => String(row.id)}
-      isLoading={facilitiesQuery.isLoading}
       isFetching={facilitiesQuery.isFetching}
       isSaving={deleteMutation.isPending}
       isError={facilitiesQuery.isError}

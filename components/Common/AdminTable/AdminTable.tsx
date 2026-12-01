@@ -1,5 +1,5 @@
 'use client'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import {
   ColumnDef,
   flexRender,
@@ -19,6 +19,7 @@ import {
   LoadingOverlay,
   Modal,
   Pagination,
+  Progress,
   Table,
   Text,
   TextInput,
@@ -31,7 +32,6 @@ export interface AdminTableProps<T> {
   columns: ColumnDef<T>[]
   data: T[]
   getRowId: (row: T) => string
-  isLoading?: boolean
   isFetching?: boolean
   isSaving?: boolean
   isError?: boolean
@@ -47,7 +47,6 @@ function AdminTable<T>({
   columns,
   data,
   getRowId,
-  isLoading,
   isFetching,
   isSaving,
   isError,
@@ -72,11 +71,18 @@ function AdminTable<T>({
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
+    autoResetPageIndex: false,
     initialState: { pagination: { pageSize: PAGE_SIZE } },
   })
 
   const rows = table.getRowModel().rows
   const pageCount = table.getPageCount()
+  const pageIndex = table.getState().pagination.pageIndex
+
+  // The page index is kept when data refreshes (edit, delete); step back if the page no longer exists.
+  useEffect(() => {
+    if (pageIndex > 0 && pageIndex >= pageCount) table.setPageIndex(Math.max(pageCount - 1, 0))
+  }, [pageIndex, pageCount, table])
   const colSpan = columns.length + 1
 
   return (
@@ -88,7 +94,10 @@ function AdminTable<T>({
           placeholder="Buscar"
           leftSection={<IconSearch size={16} />}
           value={globalFilter}
-          onChange={(event) => setGlobalFilter(event.currentTarget.value)}
+          onChange={(event) => {
+            setGlobalFilter(event.currentTarget.value)
+            table.setPageIndex(0)
+          }}
         />
       </Flex>
       {isError && (
@@ -96,8 +105,17 @@ function AdminTable<T>({
           Error al cargar los datos
         </Alert>
       )}
+      {isFetching && (
+        <Progress
+          value={100}
+          animated
+          size="xs"
+          aria-label="Actualizando datos"
+          data-testid="admin-table-progress"
+        />
+      )}
       <div style={{ position: 'relative', minHeight: '500px', overflowX: 'auto' }}>
-        <LoadingOverlay visible={!!isLoading || !!isSaving || !!isFetching} />
+        <LoadingOverlay visible={!!isSaving} />
         <Table striped highlightOnHover>
           <Table.Thead>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -131,18 +149,20 @@ function AdminTable<T>({
             ))}
           </Table.Thead>
           <Table.Tbody>
-            {rows.length === 0 && !isLoading ? (
-              <Table.Tr>
-                <Table.Td colSpan={colSpan}>
-                  <Text ta="center" c="dimmed">
-                    No hay registros para mostrar
-                  </Text>
-                </Table.Td>
-              </Table.Tr>
+            {rows.length === 0 ? (
+              isError ? null : (
+                <Table.Tr>
+                  <Table.Td colSpan={colSpan}>
+                    <Text ta="center" c="dimmed">
+                      No hay registros para mostrar
+                    </Text>
+                  </Table.Td>
+                </Table.Tr>
+              )
             ) : (
               rows.map((row) => (
                 <Table.Tr key={row.id} data-testid="admin-table-row">
-                  <Table.Td>
+                  <Table.Td data-testid="admin-table-cell-actions">
                     <Flex gap="md">
                       <Tooltip label="Editar">
                         <ActionIcon aria-label="Editar" onClick={() => setEditingRow(row)}>
@@ -160,7 +180,9 @@ function AdminTable<T>({
                     </Flex>
                   </Table.Td>
                   {row.getVisibleCells().map((cell) => (
-                    <Table.Td key={cell.id}>
+                    <Table.Td
+                      key={cell.id}
+                      data-testid={`admin-table-cell-${cell.column.id.replace(/[._]/g, '-')}`}>
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </Table.Td>
                   ))}
@@ -174,7 +196,7 @@ function AdminTable<T>({
         <Flex justify="flex-end" mt="md">
           <Pagination
             total={pageCount}
-            value={table.getState().pagination.pageIndex + 1}
+            value={pageIndex + 1}
             onChange={(page) => table.setPageIndex(page - 1)}
           />
         </Flex>

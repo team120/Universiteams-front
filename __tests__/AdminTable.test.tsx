@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/extend-expect'
 import { ColumnDef } from '@tanstack/react-table'
 import userEvent from '@testing-library/user-event'
-import { render, screen, within } from '../utils/tests'
+import { act, render, screen, within } from '../utils/tests'
 import AdminTable from '../components/Common/AdminTable/AdminTable'
 
 interface Item {
@@ -104,5 +104,67 @@ describe('AdminTable', () => {
     expect(screen.getAllByTestId('admin-table-row')).toHaveLength(10)
     await user.click(screen.getByRole('button', { name: '2' }))
     expect(screen.getAllByTestId('admin-table-row')).toHaveLength(2)
+  })
+
+  it('gives each cell a data-testid from its column', () => {
+    renderTable()
+    const row = screen.getAllByTestId('admin-table-row')[0]
+    expect(within(row).getByTestId('admin-table-cell-name')).toHaveTextContent('Beta')
+    expect(within(row).getByTestId('admin-table-cell-actions')).toBeInTheDocument()
+  })
+
+  it('shows a thin progress bar while fetching, without blocking the table', () => {
+    renderTable({ isFetching: true })
+    expect(screen.getByTestId('admin-table-progress')).toBeInTheDocument()
+    expect(screen.getAllByTestId('admin-table-row')).toHaveLength(3)
+  })
+
+  it('hides the empty message when loading failed', () => {
+    renderTable({ data: [], isError: true })
+    expect(screen.getByTestId('admin-table-error')).toBeInTheDocument()
+    expect(screen.queryByText('No hay registros para mostrar')).toBeNull()
+  })
+
+  it('keeps the page when the data refreshes', async () => {
+    const many = Array.from({ length: 12 }, (_, i) => ({ id: i + 1, name: `Item ${i + 1}` }))
+    const user = userEvent.setup()
+    const { rerender } = renderTable({ data: many })
+    await user.click(screen.getByRole('button', { name: '2' }))
+    rerender(
+      <>
+        <AdminTable<Item>
+          columns={columns}
+          data={many.map((item) => ({ ...item }))}
+          getRowId={(row) => String(row.id)}
+          createLabel="Crear Nuevo"
+          renderCreateForm={() => null}
+          renderEditForm={() => null}
+          onDelete={jest.fn()}
+        />
+      </>
+    )
+    await act(async () => {})
+    expect(screen.getAllByTestId('admin-table-row')).toHaveLength(2)
+  })
+
+  it('steps back when the current page disappears', async () => {
+    const many = Array.from({ length: 11 }, (_, i) => ({ id: i + 1, name: `Item ${i + 1}` }))
+    const user = userEvent.setup()
+    const { rerender } = renderTable({ data: many })
+    await user.click(screen.getByRole('button', { name: '2' }))
+    rerender(
+      <>
+        <AdminTable<Item>
+          columns={columns}
+          data={many.slice(0, 10)}
+          getRowId={(row) => String(row.id)}
+          createLabel="Crear Nuevo"
+          renderCreateForm={() => null}
+          renderEditForm={() => null}
+          onDelete={jest.fn()}
+        />
+      </>
+    )
+    expect(screen.getAllByTestId('admin-table-row')).toHaveLength(10)
   })
 })

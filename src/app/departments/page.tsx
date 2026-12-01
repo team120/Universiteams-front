@@ -139,7 +139,6 @@ const DepartmentsAdminPage: NextPage = () => {
       columns={columns}
       data={departmentsQuery.data ?? []}
       getRowId={(row) => String(row.id)}
-      isLoading={departmentsQuery.isLoading}
       isFetching={departmentsQuery.isFetching}
       isSaving={deleteMutation.isPending}
       isError={departmentsQuery.isError}
