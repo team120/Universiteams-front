@@ -3,12 +3,12 @@ import Enrollment, { ProjectRole } from '@/entities/Enrollment/Enrollment'
 import ProjectInList from '@/entities/Project/ProjectInList'
 import User from '@/entities/User/User'
 
-const project = (id: number) => ({ id, name: `Proyecto ${id}` } as ProjectInList)
+const project = (id: number) => ({ id, name: `Proyecto ${id}` }) as ProjectInList
 
 const enrollment = (projectId: number, role: ProjectRole, user = { id: 0 } as User) =>
-  ({ id: projectId, role, project: project(projectId), user } as Enrollment)
+  ({ id: projectId, role, project: project(projectId), user }) as Enrollment
 
-const user = (id: number, enrollments: Enrollment[]) => ({ id, enrollments } as User)
+const user = (id: number, enrollments: Enrollment[]) => ({ id, enrollments }) as User
 
 describe('invitableProjects', () => {
   it('should offer the projects the current user leads or administers', () => {

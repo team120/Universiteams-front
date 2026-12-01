@@ -87,8 +87,8 @@ const ProjectsPage: NextPage = () => {
         searchQuery.get('isDown') === 'true'
           ? true
           : searchQuery.get('isDown') === 'false'
-          ? false
-          : undefined,
+            ? false
+            : undefined,
       isFavorite:
         searchQuery.get('isFavorite') === undefined
           ? undefined

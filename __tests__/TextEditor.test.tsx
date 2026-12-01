@@ -25,8 +25,8 @@ jest.mock('@mantine/tiptap', () => {
         key in target
           ? target[key as keyof typeof target]
           : typeof key === 'string' && key !== 'PropTypes' && /^[A-Z]/.test(key)
-          ? Stub
-          : undefined,
+            ? Stub
+            : undefined,
     }),
     Link: {},
   }

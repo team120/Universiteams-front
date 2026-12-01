@@ -32,7 +32,7 @@ const user = (id: number, firstName: string, enrollments: Enrollment[] = []) =>
     userAffiliations: [],
     interests: [],
     enrollments,
-  } as User)
+  }) as User
 
 const leaderEnrollment = {
   id: 1,

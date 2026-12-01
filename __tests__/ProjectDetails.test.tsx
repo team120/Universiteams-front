@@ -48,7 +48,7 @@ const project = (requestEnrollmentCount: number | null) =>
     interests: [],
     enrollments: [],
     requestEnrollmentCount,
-  } as unknown as Project)
+  }) as unknown as Project
 
 describe('ProjectDetails invitations tab', () => {
   beforeEach(() => {

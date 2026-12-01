@@ -28,7 +28,7 @@ const project = (enrollments: ProjectInList['enrollments']) =>
     researchDepartments: [],
     interests: [],
     enrollments,
-  } as unknown as ProjectInList)
+  }) as unknown as ProjectInList
 
 describe('ProjectItem', () => {
   it('should show the leader even if an admin comes first', () => {
