@@ -6,7 +6,7 @@ Universiteams web app: a platform for university research projects. Students and
 
 - Install: `npm ci`
 - Tests: `npm run test` (Jest + Testing Library, in `__tests__/`)
-- Lint: `npx next lint` (`npm run lint` applies fixes)
+- Lint: `npx eslint src components` (`npm run lint` applies fixes; config in `eslint.config.mjs`)
 - Format: `npm run prettier-check`
 - Typecheck: `npx tsc --noEmit`
 

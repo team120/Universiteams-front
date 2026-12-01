@@ -57,7 +57,7 @@ jobs:
         run: npm ci
 
       - name: Run linter
-        run: npx next lint
+        run: npx eslint src components
 
       - name: Check formatting
         run: npm run prettier-check
