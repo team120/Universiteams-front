@@ -1,5 +1,7 @@
 //////////// DATE TOOLS ////////////
 
+import dayjs from 'dayjs'
+
 // Get current date & time with a filename-friendly format
 const getDateTimeShort = () => {
   return new Date().toISOString().replace(/:/g, '-').replace('T', '_').split('.')[0]
@@ -16,6 +18,13 @@ const formatDate = (dateString: string | undefined) => {
 // The API's date-only dates in words, e.g. "16 de marzo de 2020", in UTC like formatDate
 const formatDateInWords = (dateString: string) =>
   new Date(dateString).toLocaleDateString('es-AR', { dateStyle: 'long', timeZone: 'UTC' })
+
+// A date-only value for the API (e.g. "2026-10-22"), which stores it in a date column.
+// Strings (the DateInput's value, or the API's own date) keep their calendar day as written;
+// a Date keeps its local calendar day. toISOString() would shift a local midnight to the
+// day before east of UTC
+const toDateOnly = (date: string | Date) =>
+  typeof date === 'string' ? date.slice(0, 10) : dayjs(date).format('YYYY-MM-DD')
 
 // A moment (e.g. when a post was written) like X shows it, in the viewer's time zone:
 // "ahora", "5 min", "3 h", "2 dic" (this year) or "2 dic 2025" (earlier years)
@@ -47,6 +56,7 @@ const Dates = {
   getDateTimeShort,
   formatDate,
   formatDateInWords,
+  toDateOnly,
   formatRelativeTimestamp,
   formatTimestampInWords,
 }
