@@ -44,8 +44,10 @@ const PostCard = ({
     queryFn: () => Comments.getComments(projectId, post.id),
     enabled: commentsOpen,
   })
-  // Once loaded, the list is the count, so it follows the comments written and deleted here
-  const commentCount = commentsQuery.data?.comments.length ?? post.commentCount
+  // While the thread is open its list is the count; closed, the feed's count is (writes here
+  // update both, and a feed refetch brings comments written by others)
+  const commentCount =
+    commentsOpen && commentsQuery.data ? commentsQuery.data.comments.length : post.commentCount
 
   const confirmDelete = async () => {
     setDeleting(true)

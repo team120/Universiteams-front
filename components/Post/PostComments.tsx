@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import axios from 'axios'
 import Link from 'next/link'
-import { UseQueryResult, useMutation, useQueryClient } from '@tanstack/react-query'
+import { InfiniteData, UseQueryResult, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   ActionIcon,
   Alert,
@@ -16,6 +16,7 @@ import {
   Text,
   Textarea,
 } from '@mantine/core'
+import { useMediaQuery } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { IconTrash } from '@tabler/icons-react'
 
@@ -23,7 +24,11 @@ import ApiErrors from 'utils/string/ApiErrors'
 import Dates from 'utils/string/Dates'
 import Comment from '@/entities/Comment/Comment'
 import CommentsResult from '@/entities/Comment/CommentsResult'
+import PostsResult from '@/entities/Post/PostsResult'
 import { CommentBodyMaxLength, Comments, CommentsQueryKey } from '@/services/comments'
+import { PostsQueryKey } from '@/services/posts'
+
+const isNotFound = (error: Error) => axios.isAxiosError(error) && error.response?.status === 404
 
 export const commentsQueryKey = (projectId: number, postId: number) => [
   CommentsQueryKey,
@@ -132,7 +137,28 @@ const PostComments = ({
 }: PostCommentsProps) => {
   const queryClient = useQueryClient()
   const queryKey = commentsQueryKey(projectId, postId)
+  const postsQueryKey = [PostsQueryKey, projectId]
   const [body, setBody] = useState('')
+  // On a touch screen there is no Shift+Enter, so Enter adds a line and the button sends
+  const isTouch = useMediaQuery('(pointer: coarse)')
+
+  // Keeps the post's count in the feed in step with the comments written and deleted here
+  const changeCommentCount = (change: number) =>
+    queryClient.setQueryData<InfiniteData<PostsResult>>(postsQueryKey, (current) =>
+      current
+        ? {
+            ...current,
+            pages: current.pages.map((page) => ({
+              ...page,
+              posts: page.posts.map((post) =>
+                post.id === postId
+                  ? { ...post, commentCount: Math.max(0, post.commentCount + change) }
+                  : post
+              ),
+            })),
+          }
+        : current
+    )
 
   const createMutation = useMutation({
     mutationFn: (text: string) => Comments.createComment(projectId, postId, text),
@@ -141,12 +167,21 @@ const PostComments = ({
       setBody((current) => (current === sent ? '' : current))
       // A refetch in flight would overwrite the list without the new comment
       await queryClient.cancelQueries({ queryKey })
-      // The API lists comments oldest first, so the new one goes last
-      queryClient.setQueryData<CommentsResult>(queryKey, (current) => ({
-        comments: [...(current?.comments ?? []), created],
-      }))
+      // The API lists comments oldest first, so the new one goes last; a refetch that already
+      // finished may have brought it
+      queryClient.setQueryData<CommentsResult>(queryKey, (current) => {
+        const comments = current?.comments ?? []
+        return {
+          comments: comments.some((comment) => comment.id === created.id)
+            ? comments
+            : [...comments, created],
+        }
+      })
+      changeCommentCount(1)
     },
     onError: (error: Error) => {
+      // The post is gone: reload the feed so it drops the post
+      if (isNotFound(error)) void queryClient.invalidateQueries({ queryKey: postsQueryKey })
       // The text stays in the field so nothing is lost
       notifications.show({
         title: 'Error',
@@ -168,12 +203,17 @@ const PostComments = ({
 
   const deleteMutation = useMutation({
     mutationFn: (commentId: number) => Comments.deleteComment(projectId, postId, commentId),
-    onSuccess: (_result, commentId) => removeFromList(commentId),
+    onSuccess: async (_result, commentId) => {
+      await removeFromList(commentId)
+      changeCommentCount(-1)
+    },
     onError: async (error: Error, commentId) => {
-      // The comment or its post is already gone: drop it, and reload the list to show what's left
-      if (axios.isAxiosError(error) && error.response?.status === 404) {
+      // The comment or its post is already gone: drop it, and reload the list and the feed
+      // (which drops a deleted post and has the real count)
+      if (isNotFound(error)) {
         await removeFromList(commentId)
         void queryClient.invalidateQueries({ queryKey })
+        void queryClient.invalidateQueries({ queryKey: postsQueryKey })
       }
       notifications.show({
         title: 'Error',
@@ -253,7 +293,12 @@ const PostComments = ({
               onChange={(event) => setBody(event.currentTarget.value)}
               onKeyDown={(event) => {
                 // Enter sends; Shift+Enter adds a line break
-                if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                if (
+                  event.key === 'Enter' &&
+                  !event.shiftKey &&
+                  !event.nativeEvent.isComposing &&
+                  !isTouch
+                ) {
                   event.preventDefault()
                   submit()
                 }
