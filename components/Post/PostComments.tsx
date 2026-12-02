@@ -21,7 +21,7 @@ import { notifications } from '@mantine/notifications'
 import { IconTrash } from '@tabler/icons-react'
 
 import ApiErrors from 'utils/string/ApiErrors'
-import Dates from 'utils/string/Dates'
+import RelativeTime from './RelativeTime'
 import Comment from '@/entities/Comment/Comment'
 import CommentsResult from '@/entities/Comment/CommentsResult'
 import PostsResult from '@/entities/Post/PostsResult'
@@ -71,9 +71,12 @@ const CommentItem = ({ comment, canDelete, onDelete }: CommentItemProps) => {
             data-testid="comment-item-author">
             {author.firstName} {author.lastName}
           </Anchor>
-          <Text size="xs" c="dimmed">
-            {Dates.formatTimestampInWords(comment.creationDate)}
-          </Text>
+          <RelativeTime
+            date={comment.creationDate}
+            size="xs"
+            c="dimmed"
+            data-testid="comment-item-date"
+          />
         </Group>
         {canDelete && (
           <ActionIcon
