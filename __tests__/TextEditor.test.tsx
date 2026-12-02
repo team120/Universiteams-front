@@ -77,4 +77,37 @@ describe('TextEditor', () => {
 
     expect(onChange).toHaveBeenCalledWith('<p>Hola</p>')
   })
+
+  describe('saved content', () => {
+    const loadedContent = (content: string) => {
+      render(<TextEditor content={content} onChange={jest.fn()} />)
+      return (mockUseEditor.mock.calls.at(-1)?.[0] as { content: string }).content
+    }
+
+    it.each(['left', 'center', 'right', 'justify'])('should keep text-align: %s', (align) => {
+      expect(loadedContent(`<p style="text-align: ${align}">Hola</p>`)).toBe(
+        `<p style="text-align:${align}">Hola</p>`
+      )
+    })
+
+    it('should keep text-align on headings', () => {
+      expect(loadedContent('<h2 style="text-align: center">Titulo</h2>')).toBe(
+        '<h2 style="text-align:center">Titulo</h2>'
+      )
+    })
+
+    it('should keep the link attributes the editor writes', () => {
+      const html =
+        '<p><a target="_blank" rel="noopener noreferrer nofollow" href="https://example.com">x</a></p>'
+      expect(loadedContent(html)).toBe(html)
+    })
+
+    it('should strip other styles, other alignment values and scripts', () => {
+      expect(
+        loadedContent(
+          '<p style="text-align: center; color: red; background: url(x)">a</p><p style="text-align: evil">b</p><script>alert(1)</script>'
+        )
+      ).toBe('<p style="text-align:center">a</p><p>b</p>')
+    })
+  })
 })
