@@ -24,6 +24,7 @@ let mockCurrentUser: { id: number; isEmailVerified: boolean } | null = {
   isEmailVerified: true,
 }
 jest.mock('@/services/currentUser', () => ({
+  ...jest.requireActual('@/services/currentUser'),
   CurrentUserQueryOptions: {
     currentUser: () => ({
       queryKey: ['currentUser'],
@@ -435,6 +436,46 @@ describe('ProjectDetails layout', () => {
   })
 
   describe('feed viewer', () => {
+    const feedPost = (id: number, authorId: number) => ({
+      id,
+      body: `Publicación ${id}`,
+      creationDate: '2026-11-20T15:00:00.000Z',
+      author: { id: authorId, firstName: 'A', lastName: 'B', projectRole: null },
+      commentCount: 0,
+    })
+
+    it('AC6: should show a member the delete button only on their own posts', async () => {
+      mockCurrentUser = { id: 1, isEmailVerified: true }
+      mockedPosts.getPosts.mockResolvedValue({
+        posts: [feedPost(2, 2), feedPost(1, 1)],
+        postCount: 2,
+      })
+      mockedProjects.getProject.mockResolvedValue(
+        fullProject({ requestState: RequestState.Accepted, requestEnrollmentCount: undefined })
+      )
+
+      renderWithQueryClient(<ProjectDetails id={1} />)
+
+      expect(await screen.findAllByTestId('post-card')).toHaveLength(2)
+      expect(screen.getAllByTestId('post-card-delete')).toHaveLength(1)
+    })
+
+    it('AC7: should show the project leader the delete button on every post', async () => {
+      mockCurrentUser = { id: 2, isEmailVerified: true }
+      mockedPosts.getPosts.mockResolvedValue({
+        posts: [feedPost(2, 1), feedPost(1, 1)],
+        postCount: 2,
+      })
+      mockedProjects.getProject.mockResolvedValue(
+        fullProject({ requestState: RequestState.Accepted, requestEnrollmentCount: 0 })
+      )
+
+      renderWithQueryClient(<ProjectDetails id={1} />)
+
+      expect(await screen.findAllByTestId('post-card')).toHaveLength(2)
+      expect(screen.getAllByTestId('post-card-delete')).toHaveLength(2)
+    })
+
     it('AC7: should treat a user with an accepted enrollment as a member', async () => {
       mockedProjects.getProject.mockResolvedValue(
         fullProject({ requestState: RequestState.Accepted })
