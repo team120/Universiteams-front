@@ -1,7 +1,17 @@
-import React, { useMemo } from 'react'
+import React from 'react'
 import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Box, Button, Flex, MultiSelect, Paper, Select, Text, TextInput } from '@mantine/core'
+import {
+  Box,
+  Button,
+  Flex,
+  Loader,
+  MultiSelect,
+  Paper,
+  Select,
+  Text,
+  TextInput,
+} from '@mantine/core'
 import { DateInput } from '@mantine/dates'
 import { useForm } from '@mantine/form'
 import { notifications } from '@mantine/notifications'
@@ -27,6 +37,7 @@ import Dates from 'utils/string/Dates'
 import Localize from 'utils/string/Localize'
 import { Projects, ProjectsQueryKey } from '@/services/projects'
 
+import Project from '@/entities/Project/Project'
 import Interest from '@/entities/Interest'
 import Language from '@/entities/HelpTypes/Language'
 import { ProjectNewRequest, ProjectNewResponse } from '@/entities/Project/ProjectNew'
@@ -42,16 +53,14 @@ interface ProjectCreateUpdateProps {
   id?: number
 }
 
-const ProjectCreateUpdate = (props?: ProjectCreateUpdateProps) => {
+interface ProjectFormProps extends ProjectCreateUpdateProps {
+  currentProject?: Project
+}
+
+// The form reads its initial values once, so it must mount only after the project has loaded
+const ProjectForm = (props: ProjectFormProps) => {
   const router = useRouter()
-
-  const currentProjectQuery = useQuery({
-    queryKey: [ProjectsQueryKey, props?.id],
-    queryFn: () => Projects.getProject(props?.id),
-    enabled: !!props?.id,
-  })
-
-  const currentProject = useMemo(() => currentProjectQuery.data, [currentProjectQuery.data])
+  const currentProject = props.currentProject
 
   const queryClient = useQueryClient()
 
@@ -393,6 +402,35 @@ const ProjectCreateUpdate = (props?: ProjectCreateUpdateProps) => {
       </Paper>
     </>
   )
+}
+
+const ProjectCreateUpdate = (props?: ProjectCreateUpdateProps) => {
+  const router = useRouter()
+  const currentProjectQuery = useQuery({
+    queryKey: [ProjectsQueryKey, props?.id],
+    queryFn: () => Projects.getProject(props?.id),
+    enabled: !!props?.id,
+  })
+
+  if (props?.id && !currentProjectQuery.data) {
+    if (currentProjectQuery.isError || !currentProjectQuery.isPending) {
+      return (
+        <Box mx={'1.5rem'} pt={'1.5rem'}>
+          <InfoMessage text="No se pudo cargar el proyecto, inténtalo mas tarde" type={'error'} />
+          <Button mx={'1.5rem'} onClick={() => router.push('/projects')}>
+            Volver a Proyectos
+          </Button>
+        </Box>
+      )
+    }
+    return (
+      <Flex justify="center" my="4rem">
+        <Loader data-testid="project-form-loader" aria-label="Cargando proyecto" />
+      </Flex>
+    )
+  }
+
+  return <ProjectForm id={props?.id} currentProject={currentProjectQuery.data} />
 }
 
 export default ProjectCreateUpdate
