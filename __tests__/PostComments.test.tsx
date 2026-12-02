@@ -37,10 +37,12 @@ const post = (id: number, commentCount: number): Post => ({
   commentCount,
 })
 
+const threeHoursAgo = minutesAgo(180)
+
 const comment = (id: number, authorId: number, body = `Comentario ${id}`): Comment => ({
   id,
   body,
-  creationDate: minutesAgo(180),
+  creationDate: threeHoursAgo,
   author: { id: authorId, firstName: 'Nombre', lastName: `Apellido${authorId}` },
 })
 
@@ -136,7 +138,7 @@ describe('Post comments', () => {
     const date = within(items[0]).getByTestId('comment-item-date')
     expect(date).toHaveTextContent('3 h')
     expect(date.tagName).toBe('TIME')
-    expect(new Date(date.getAttribute('dateTime') ?? '').getTime()).toBeLessThan(Date.now())
+    expect(date).toHaveAttribute('dateTime', threeHoursAgo)
     expect(date.getAttribute('title')).toMatch(/^\d{1,2} de [a-z]+ de \d{4}, \d{2}:\d{2}$/)
     expect(within(items[0]).getByTestId('comment-item-body').textContent).toBe(
       'Primera línea\nSegunda línea'

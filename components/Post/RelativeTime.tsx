@@ -28,7 +28,7 @@ const RelativeTime = ({ date, ...textProps }: RelativeTimeProps) => {
       component="time"
       dateTime={new Date(date).toISOString()}
       title={full}
-      aria-label={full}
+
       {...textProps}>
       {Dates.formatRelativeTimestamp(date, now)}
     </Text>

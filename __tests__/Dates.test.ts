@@ -52,6 +52,12 @@ describe('Dates.formatRelativeTimestamp', () => {
     expect(Dates.formatRelativeTimestamp(ago(ms), now)).toBe(expected)
   })
 
+  it('should show "ahora" for a date in the future (clock skew)', () => {
+    expect(Dates.formatRelativeTimestamp(new Date(now.getTime() + 30_000).toISOString(), now)).toBe(
+      'ahora'
+    )
+  })
+
   it('should show day and month for older dates of the same year', () => {
     expect(Dates.formatRelativeTimestamp(ago(24 * HOUR), now)).toBe('1 dic')
     expect(Dates.formatRelativeTimestamp('2026-03-05T15:00:00.000Z', now)).toBe('5 mar')

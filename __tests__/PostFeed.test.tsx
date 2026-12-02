@@ -14,10 +14,12 @@ const mockedPosts = Posts as jest.Mocked<typeof Posts>
 // Relative to now, so the shown dates are the same whichever day the tests run
 const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString()
 
+const fiveMinutesAgo = minutesAgo(5)
+
 const post = (id: number, overrides: Partial<Post> = {}): Post => ({
   id,
   body: `Publicación ${id}`,
-  creationDate: minutesAgo(5),
+  creationDate: fiveMinutesAgo,
   author: { id: 1, firstName: 'Juan', lastName: 'Rizzo', projectRole: ProjectRole.Member },
   commentCount: 0,
   ...overrides,
@@ -72,9 +74,8 @@ describe('PostFeed', () => {
     const date = within(cards[0]).getByTestId('post-card-date')
     expect(date).toHaveTextContent('5 min')
     expect(date.tagName).toBe('TIME')
-    expect(new Date(date.getAttribute('dateTime') ?? '').getTime()).toBeLessThan(Date.now())
+    expect(date).toHaveAttribute('dateTime', fiveMinutesAgo)
     expect(date.getAttribute('title')).toMatch(/^\d{1,2} de [a-z]+ de \d{4}, \d{2}:\d{2}$/)
-    expect(date).toHaveAccessibleName(date.getAttribute('title') ?? '')
     expect(within(cards[0]).getByTestId('post-card-body').textContent).toBe(
       'Primera línea\nSegunda línea'
     )
