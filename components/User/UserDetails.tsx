@@ -98,7 +98,7 @@ const UserDetails = (props: UserDetailsParams) => {
             <Flex direction={'row'} gap={'0.5rem'} mt={'0.5rem'}>
               {user.userAffiliations.map((affiliation: UserAffiliation) => (
                 <Badge
-                  key={affiliation.id}
+                  key={affiliation.researchDepartment.id}
                   color="pink.6"
                   variant="light"
                   component="button"

@@ -115,7 +115,7 @@ const UserPDF: React.FC<UserPDFProps> = ({ user }) => (
               </View>
             </View>
             {user.userAffiliations.map((affiliation: UserAffiliation) => (
-              <View key={affiliation.id} style={styles.tableRow}>
+              <View key={affiliation.researchDepartment.id} style={styles.tableRow}>
                 <View style={styles.tableCol}>
                   <Text style={styles.tableCell}>
                     {affiliation.researchDepartment.facility.institution.name}
