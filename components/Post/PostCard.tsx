@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ActionIcon, Anchor, Badge, Button, Card, Group, Modal, Text } from '@mantine/core'
 import { IconTrash } from '@tabler/icons-react'
 
-import Dates from 'utils/string/Dates'
+import RelativeTime from './RelativeTime'
 import Post from '@/entities/Post/Post'
 import { ProjectRole } from '@/entities/Enrollment/Enrollment'
 import { Comments } from '@/services/comments'
@@ -75,9 +75,12 @@ const PostCard = ({
           )}
         </Group>
         <Group gap="xs">
-          <Text size="sm" c="dimmed" data-testid="post-card-date">
-            {Dates.formatTimestampInWords(post.creationDate)}
-          </Text>
+          <RelativeTime
+            date={post.creationDate}
+            size="sm"
+            c="dimmed"
+            data-testid="post-card-date"
+          />
           {canDelete && (
             <ActionIcon
               variant="subtle"

@@ -17,9 +17,37 @@ const formatDate = (dateString: string | undefined) => {
 const formatDateInWords = (dateString: string) =>
   new Date(dateString).toLocaleDateString('es-AR', { dateStyle: 'long', timeZone: 'UTC' })
 
-// A moment (e.g. when a post was written) in words, in the viewer's time zone
-const formatTimestampInWords = (dateString: string) =>
-  new Date(dateString).toLocaleDateString('es-AR', { dateStyle: 'long' })
+// A moment (e.g. when a post was written) like X shows it, in the viewer's time zone:
+// "ahora", "5 min", "3 h", "2 dic" (this year) or "2 dic 2025" (earlier years)
+const formatRelativeTimestamp = (dateString: string, now: Date = new Date()) => {
+  const date = new Date(dateString)
+  const seconds = Math.floor((now.getTime() - date.getTime()) / 1000)
+  if (seconds < 60) return 'ahora'
+  if (seconds < 3600) return `${Math.floor(seconds / 60)} min`
+  if (seconds < 86400) return `${Math.floor(seconds / 3600)} h`
+  const dayAndMonth = date.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' })
+  return date.getFullYear() === now.getFullYear()
+    ? dayAndMonth
+    : `${dayAndMonth} ${date.getFullYear()}`
+}
 
-const Dates = { getDateTimeShort, formatDate, formatDateInWords, formatTimestampInWords }
+// A moment in full, e.g. "2 de diciembre de 2026, 11:24", in the viewer's time zone
+const formatTimestampInWords = (dateString: string) => {
+  const date = new Date(dateString)
+  const day = date.toLocaleDateString('es-AR', { dateStyle: 'long' })
+  const time = date.toLocaleTimeString('es-AR', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  })
+  return `${day}, ${time}`
+}
+
+const Dates = {
+  getDateTimeShort,
+  formatDate,
+  formatDateInWords,
+  formatRelativeTimestamp,
+  formatTimestampInWords,
+}
 export default Dates

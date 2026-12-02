@@ -26,18 +26,23 @@ jest.mock('@/services/comments', () => ({
 const mockedPosts = Posts as jest.Mocked<typeof Posts>
 const mockedComments = Comments as jest.Mocked<typeof Comments>
 
+// Relative to now, so the shown dates are the same whichever day the tests run
+const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString()
+
 const post = (id: number, commentCount: number): Post => ({
   id,
   body: `Publicación ${id}`,
-  creationDate: '2026-11-20T15:00:00.000Z',
+  creationDate: minutesAgo(5),
   author: { id: 2, firstName: 'Camila', lastName: 'Villa', projectRole: ProjectRole.Leader },
   commentCount,
 })
 
+const threeHoursAgo = minutesAgo(180)
+
 const comment = (id: number, authorId: number, body = `Comentario ${id}`): Comment => ({
   id,
   body,
-  creationDate: '2026-11-21T15:00:00.000Z',
+  creationDate: threeHoursAgo,
   author: { id: authorId, firstName: 'Nombre', lastName: `Apellido${authorId}` },
 })
 
@@ -130,7 +135,11 @@ describe('Post comments', () => {
     expect(within(items[0]).getByTestId('comment-item-author')).toHaveTextContent(
       'Nombre Apellido1'
     )
-    expect(within(items[0]).getByText('21 de noviembre de 2026', { exact: false })).toBeTruthy()
+    const date = within(items[0]).getByTestId('comment-item-date')
+    expect(date).toHaveTextContent('3 h')
+    expect(date.tagName).toBe('TIME')
+    expect(date).toHaveAttribute('dateTime', threeHoursAgo)
+    expect(date.getAttribute('title')).toMatch(/^\d{1,2} de [a-z]+ de \d{4}, \d{2}:\d{2}$/)
     expect(within(items[0]).getByTestId('comment-item-body').textContent).toBe(
       'Primera línea\nSegunda línea'
     )
