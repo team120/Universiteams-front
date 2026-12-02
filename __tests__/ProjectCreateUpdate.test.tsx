@@ -136,4 +136,16 @@ describe('ProjectCreateUpdate endDate', () => {
     expect(consoleError).not.toHaveBeenCalled()
     consoleError.mockRestore()
   })
+
+  it('should fill the form once the project loads when opened without a cache', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={queryClient}>
+        <ProjectCreateUpdate id={5} />
+      </QueryClientProvider>
+    )
+
+    expect(screen.getByTestId('project-form-loader')).toBeInTheDocument()
+    expect(await screen.findByRole('textbox', { name: /Nombre/ })).toHaveValue('Proyecto guardado')
+  })
 })
