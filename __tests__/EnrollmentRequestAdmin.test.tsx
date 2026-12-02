@@ -39,6 +39,10 @@ describe('EnrollmentRequestAdmin', () => {
     jest.clearAllMocks()
   })
 
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
   it('should notify with correctly accented Spanish when rejecting a request', async () => {
     mockedProjects.rejectEnrollmentRequest.mockResolvedValue()
     renderWithQueryClient(
@@ -74,7 +78,6 @@ describe('EnrollmentRequestAdmin', () => {
       await waitFor(() =>
         expect(invalidate).toHaveBeenCalledWith({ queryKey: [ProjectsQueryKey, 1] })
       )
-      invalidate.mockRestore()
     }
   )
 })
