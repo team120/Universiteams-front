@@ -6,7 +6,7 @@ import { modals } from '@mantine/modals'
 import { notifications } from '@mantine/notifications'
 
 import { EnrollmentInvitationsQueryKey, Projects } from '@/services/projects'
-import sanitizeHtml from 'sanitize-html'
+import { sanitizeRichText } from 'utils/string/sanitizeRichText'
 import ApiErrors from 'utils/string/ApiErrors'
 
 import { EnrollmentRequestInput } from '@/entities/Enrollment/EnrollmentRequestInput'
@@ -51,7 +51,7 @@ export const EnrollmentInvitationUpdate = (props: EnrollmentInvitationUpdateProp
   })
 
   const handleSubmit = (values: typeof form.values) => {
-    enrollmentInvitationUpdateMutation.mutate({ message: sanitizeHtml(values.message) })
+    enrollmentInvitationUpdateMutation.mutate({ message: sanitizeRichText(values.message) })
   }
 
   return (

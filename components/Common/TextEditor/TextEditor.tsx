@@ -8,7 +8,7 @@ import TextAlign from '@tiptap/extension-text-align'
 import Superscript from '@tiptap/extension-superscript'
 import SubScript from '@tiptap/extension-subscript'
 import Placeholder from '@tiptap/extension-placeholder'
-import sanitizeHtml from 'sanitize-html'
+import { sanitizeRichText } from 'utils/string/sanitizeRichText'
 
 const labels: RichTextEditorLabels = {
   // Etiquetas de controles
@@ -86,7 +86,7 @@ interface TextEditorProps {
 }
 
 const TextEditor = (props: TextEditorProps) => {
-  const sanitizedContent = useMemo(() => sanitizeHtml(props.content ?? ''), [props.content])
+  const sanitizedContent = useMemo(() => sanitizeRichText(props.content ?? ''), [props.content])
 
   const editor = useEditor({
     extensions,

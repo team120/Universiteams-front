@@ -5,7 +5,7 @@ import { modals } from '@mantine/modals'
 import { notifications } from '@mantine/notifications'
 
 import { Projects, ProjectsQueryKey } from '@/services/projects'
-import sanitize from 'sanitize-html'
+import { sanitizeRichText } from 'utils/string/sanitizeRichText'
 
 interface EnrollmentRevokedProps {
   projectId: number
@@ -40,7 +40,7 @@ export const EnrollmentRevoked = (props: EnrollmentRevokedProps): React.JSX.Elem
   }
 
   const adminMessageSanitized = useMemo(
-    () => sanitize(props.adminMessage || ''),
+    () => sanitizeRichText(props.adminMessage || ''),
     [props.adminMessage]
   )
 

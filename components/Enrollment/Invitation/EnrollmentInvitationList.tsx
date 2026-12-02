@@ -7,7 +7,7 @@ import { notifications } from '@mantine/notifications'
 import { IconBubbleText, IconEdit, IconTrash } from '@tabler/icons-react'
 
 import { EnrollmentInvitationsQueryKey, Projects } from '@/services/projects'
-import sanitizeHtml from 'sanitize-html'
+import { sanitizeRichText } from 'utils/string/sanitizeRichText'
 import ApiErrors from 'utils/string/ApiErrors'
 import Dates from 'utils/string/Dates'
 
@@ -61,7 +61,7 @@ export const EnrollmentInvitationList = (
     modals.open({
       title,
       centered: true,
-      children: <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(message) }} />,
+      children: <div dangerouslySetInnerHTML={{ __html: sanitizeRichText(message) }} />,
     })
   }
 

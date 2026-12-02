@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react'
 import { Anchor, Box, Card, Group, Spoiler, Text, Title } from '@mantine/core'
-import sanitizeHtml from 'sanitize-html'
+import { sanitizeRichText } from 'utils/string/sanitizeRichText'
 
 import Dates from 'utils/string/Dates'
 import Urls from 'utils/string/Urls'
@@ -31,7 +31,7 @@ const Fact = ({ label, testId, children }: FactProps) => (
 
 const ProjectAbout = ({ project, withTitle = true }: ProjectAboutProps) => {
   const sanitizedDescription = useMemo(
-    () => sanitizeHtml(project.description ?? ''),
+    () => sanitizeRichText(project.description ?? ''),
     [project.description]
   )
 

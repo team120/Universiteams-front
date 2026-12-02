@@ -6,7 +6,7 @@ import { modals } from '@mantine/modals'
 import { notifications } from '@mantine/notifications'
 
 import { Projects, ProjectsQueryKey } from '@/services/projects'
-import sanitizeHtml from 'sanitize-html'
+import { sanitizeRichText } from 'utils/string/sanitizeRichText'
 
 import Enrollment from '@/entities/Enrollment/Enrollment'
 import { EnrollmentRequestInput } from '@/entities/Enrollment/EnrollmentRequestInput'
@@ -44,7 +44,7 @@ export const EnrollmentRevoke = (props: EnrollmentRequestProps): React.JSX.Eleme
   })
 
   const handleSubmit = (values: typeof form.values) => {
-    const sanitizedMessage = sanitizeHtml(values.message)
+    const sanitizedMessage = sanitizeRichText(values.message)
     revokeEnrollmentMutation.mutate({
       message: sanitizedMessage,
     })

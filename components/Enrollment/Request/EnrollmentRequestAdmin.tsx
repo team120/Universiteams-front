@@ -6,7 +6,7 @@ import { notifications } from '@mantine/notifications'
 import { modals } from '@mantine/modals'
 
 import { EnrollmentRequestsQueryKey, Projects } from '@/services/projects'
-import sanitizeHtml from 'sanitize-html'
+import { sanitizeRichText } from 'utils/string/sanitizeRichText'
 
 import { EnrollmentRequestInput } from '@/entities/Enrollment/EnrollmentRequestInput'
 import { EnrollmentRequestShow } from '@/entities/Enrollment/EnrollmentRequestShow'
@@ -73,7 +73,7 @@ export const EnrollmentRequestAdmin = (props: EnrollmentRequestAdminProps): Reac
   })
 
   const handleSubmit = (values: typeof form.values) => {
-    const sanitizedMessage = sanitizeHtml(values.message)
+    const sanitizedMessage = sanitizeRichText(values.message)
 
     switch (props.action) {
       case 'approve':

@@ -11,7 +11,7 @@ import {
   IconBubbleText,
   IconMail,
 } from '@tabler/icons-react'
-import sanitizeHtml from 'sanitize-html'
+import { sanitizeRichText } from 'utils/string/sanitizeRichText'
 
 import { EnrollmentRequestsQueryKey, Projects } from '@/services/projects'
 import { EnrollmentRequestShow } from '@/entities/Enrollment/EnrollmentRequestShow'
@@ -71,7 +71,7 @@ const ProjectTeamTabs = ({ project, isAdmin }: ProjectTeamTabsProps) => {
       centered: true,
       children: (
         <>
-          <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(request.requesterMessage) }} />
+          <div dangerouslySetInnerHTML={{ __html: sanitizeRichText(request.requesterMessage) }} />
         </>
       ),
     })
