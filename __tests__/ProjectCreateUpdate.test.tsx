@@ -40,14 +40,14 @@ jest.mock('@/services/projects', () => ({
 }))
 const mockedProjects = Projects as jest.Mocked<typeof Projects>
 
-// The tests run in UTC-3 (jest.global-setup.js), so local midnight is 03:00 UTC
+// The API sends date-only fields as 'YYYY-MM-DD' (date columns)
 const savedProject = {
   id: 5,
   name: 'Proyecto guardado',
   type: 'Formal',
   language: 'es',
   description: '<p>Hola</p>',
-  endDate: '2030-03-15T03:00:00.000Z',
+  endDate: '2030-03-15',
   interests: [{ id: 1, name: 'Robótica' }],
   researchDepartments: [{ id: 2 }],
   requestEnrollmentCount: 0,
@@ -74,7 +74,7 @@ describe('ProjectCreateUpdate endDate', () => {
     mockedProjects.updateProject.mockResolvedValue({ id: 5 } as ProjectNewResponse)
   })
 
-  it('should send the picked day at local midnight as an ISO string when creating', async () => {
+  it('should send the picked calendar day as YYYY-MM-DD when creating', async () => {
     renderForm()
 
     await userEvent.type(screen.getByRole('textbox', { name: /Nombre/ }), 'Proyecto nuevo')
@@ -90,7 +90,8 @@ describe('ProjectCreateUpdate endDate', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Crear proyecto' }))
 
     await waitFor(() => expect(mockedProjects.newProject).toHaveBeenCalledTimes(1))
-    expect(mockedProjects.newProject.mock.calls[0][0].endDate).toBe('2030-03-15T03:00:00.000Z')
+    // The tests run in UTC-3: a local-midnight ISO string would be '2030-03-15T03:00:00.000Z'
+    expect(mockedProjects.newProject.mock.calls[0][0].endDate).toBe('2030-03-15')
   })
 
   it('should send no endDate when none was picked', async () => {
@@ -107,14 +108,17 @@ describe('ProjectCreateUpdate endDate', () => {
     expect(mockedProjects.newProject.mock.calls[0][0].endDate).toBeUndefined()
   })
 
-  it('should keep the saved ISO endDate when editing without touching it', async () => {
-    renderForm(5)
+  it.each(['2030-03-15', '2030-03-15T00:00:00.000Z'])(
+    'should keep the saved endDate %s as its calendar day when editing without touching it',
+    async (endDate) => {
+      renderForm(5, { ...savedProject, endDate })
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Modificar proyecto' }))
+      await userEvent.click(await screen.findByRole('button', { name: 'Modificar proyecto' }))
 
-    await waitFor(() => expect(mockedProjects.updateProject).toHaveBeenCalledTimes(1))
-    expect(mockedProjects.updateProject.mock.calls[0][1].endDate).toBe('2030-03-15T03:00:00.000Z')
-  })
+      await waitFor(() => expect(mockedProjects.updateProject).toHaveBeenCalledTimes(1))
+      expect(mockedProjects.updateProject.mock.calls[0][1].endDate).toBe('2030-03-15')
+    }
+  )
 
   it('should render a project whose optional fields are null without React warnings', () => {
     // The API sends null for a project without web, endDate or description

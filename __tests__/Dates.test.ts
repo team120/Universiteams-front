@@ -89,3 +89,17 @@ describe('Dates.formatTimestampInWords', () => {
     )
   })
 })
+
+describe('Dates.toDateOnly', () => {
+  it.each(['2026-10-22', '2026-10-22T00:00:00.000Z'])(
+    'should keep the calendar day of the API date %s',
+    (date) => {
+      expect(Dates.toDateOnly(date)).toBe('2026-10-22')
+    }
+  )
+
+  it('should keep the local calendar day of a picked Date', () => {
+    // Local midnight in UTC-3 is 03:00 UTC; east of UTC it would be the day before in UTC
+    expect(Dates.toDateOnly(new Date(2026, 9, 22))).toBe('2026-10-22')
+  })
+})
