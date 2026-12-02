@@ -384,9 +384,10 @@ const ProjectDetails = (props: ProjectDetailsParams) => {
   }
 
   return (
-    <Container size="lg" px="md" mb="md">
+    <Container size={1800} px="md" mb="md">
       <Stack gap="md">
         {header}
+        <Box h="xs" aria-hidden />
         {/* Without outer gutters, so the side cards line up with the header's edges */}
         <Flex gap="md" align="flex-start">
           <Box style={{ flex: 2, minWidth: 0 }}>{feed}</Box>

@@ -18,7 +18,7 @@ const PostComposer = ({ projectId }: PostComposerProps) => {
     mutationFn: () => Posts.createPost(projectId, body),
     onSuccess: async () => {
       setBody('')
-      notifications.show({ title: 'Publicación creada', message: '', color: 'green' })
+      notifications.show({ message: 'Publicación creada', color: 'green' })
       await queryClient.invalidateQueries({ queryKey: [PostsQueryKey, projectId] })
     },
     onError: (error: Error) => {

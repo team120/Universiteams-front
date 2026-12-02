@@ -75,7 +75,7 @@ describe('Post composer', () => {
     expect(await screen.findAllByTestId('post-card')).toHaveLength(3)
     expect(screen.getByLabelText('Nueva publicación')).toHaveValue('')
     expect(notifications.show).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'Publicación creada' })
+      expect.objectContaining({ message: 'Publicación creada' })
     )
   })
 
@@ -150,7 +150,7 @@ describe('Post delete', () => {
     await waitFor(() => expect(mockedPosts.deletePost).toHaveBeenCalledWith(1, 1))
     await waitFor(() => expect(screen.getAllByTestId('post-card')).toHaveLength(1))
     expect(notifications.show).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'Publicación eliminada' })
+      expect.objectContaining({ message: 'Publicación eliminada' })
     )
   })
 })

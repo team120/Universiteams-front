@@ -34,9 +34,10 @@ const PostFeed = ({
   const queryClient = useQueryClient()
   const deleteMutation = useMutation({
     mutationFn: (postId: number) => Posts.deletePost(projectId, postId),
-    onSuccess: async () => {
-      notifications.show({ title: 'Publicación eliminada', message: '', color: 'green' })
-      await queryClient.invalidateQueries({ queryKey: [PostsQueryKey, projectId] })
+    onSuccess: () => {
+      notifications.show({ message: 'Publicación eliminada', color: 'green' })
+      // Not awaited: the confirmation closes now, and the feed refreshes behind it
+      void queryClient.invalidateQueries({ queryKey: [PostsQueryKey, projectId] })
     },
     onError: (error: Error) => {
       notifications.show({
