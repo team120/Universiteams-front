@@ -7,7 +7,7 @@ import { modals } from '@mantine/modals'
 
 import { Projects, ProjectsQueryKey } from '@/services/projects'
 import { UsersQueryKey } from '@/services/users'
-import sanitizeHtml from 'sanitize-html'
+import { sanitizeRichText } from 'utils/string/sanitizeRichText'
 import ApiErrors from 'utils/string/ApiErrors'
 
 import { EnrollmentRequestInput } from '@/entities/Enrollment/EnrollmentRequestInput'
@@ -63,7 +63,7 @@ export const EnrollmentInvitationAnswer = (
 
   // Only a decline message is shown to the admins, in their list of invitations
   const handleSubmit = (values: typeof form.values) => {
-    answerInvitationMutation.mutate(isAccept ? {} : { message: sanitizeHtml(values.message) })
+    answerInvitationMutation.mutate(isAccept ? {} : { message: sanitizeRichText(values.message) })
   }
 
   return (

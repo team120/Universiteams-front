@@ -18,7 +18,7 @@ import {
 } from '@tabler/icons-react'
 import { CurrentUserQueryOptions } from '@/services/currentUser'
 import { ProjectsQueryKey, Projects } from '@/services/projects'
-import sanitize from 'sanitize-html'
+import { sanitizeRichText } from 'utils/string/sanitizeRichText'
 
 import { EnrollmentInvitationAnswer } from '@/components/Enrollment/Invitation/EnrollmentInvitationAnswer'
 import { EnrollmentRequestCancel } from './EnrollmentRequestCancel'
@@ -108,7 +108,9 @@ const EnrollmentButtonRequest: React.FC<EnrollmentButtonRequestProps> = (
     modals.open({
       title: 'Mensaje del administrador',
       centered: true,
-      children: <div dangerouslySetInnerHTML={{ __html: sanitize(props.adminMessage ?? '') }} />,
+      children: (
+        <div dangerouslySetInnerHTML={{ __html: sanitizeRichText(props.adminMessage ?? '') }} />
+      ),
     })
   }
 
@@ -151,7 +153,7 @@ const EnrollmentButtonRequest: React.FC<EnrollmentButtonRequestProps> = (
       title: `Invitación de ${props.senderName}`,
       centered: true,
       children: props.adminMessage ? (
-        <div dangerouslySetInnerHTML={{ __html: sanitize(props.adminMessage) }} />
+        <div dangerouslySetInnerHTML={{ __html: sanitizeRichText(props.adminMessage) }} />
       ) : (
         'La invitación no incluye un mensaje'
       ),
