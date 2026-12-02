@@ -5,6 +5,7 @@ import { CurrentUserInfo, UserSystemRole } from '@/services/currentUser'
 import { Users } from '@/services/users'
 import Enrollment, { ProjectRole } from '@/entities/Enrollment/Enrollment'
 import User from '@/entities/User/User'
+import UserAffiliation, { UserAffiliationType } from '@/entities/User/UserAffiliation'
 
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: jest.fn() }),
@@ -33,6 +34,23 @@ const user = (id: number, firstName: string, enrollments: Enrollment[] = []) =>
     interests: [],
     enrollments,
   }) as User
+
+// The API sends affiliations without an id (their key is the user and the department)
+const affiliation = (departmentId: number, name: string) =>
+  ({
+    researchDepartment: {
+      id: departmentId,
+      name,
+      abbreviation: name,
+      facility: {
+        id: 1,
+        name: 'Regional',
+        abbreviation: 'FRRo',
+        institution: { id: 1, abbreviation: 'UTN' },
+      },
+    },
+    currentType: UserAffiliationType.Student,
+  }) as UserAffiliation
 
 const leaderEnrollment = {
   id: 1,
@@ -77,6 +95,29 @@ describe('UserDetails', () => {
       expect(
         await screen.findByRole('button', { name: 'Invitar a un proyecto' })
       ).toBeInTheDocument()
+    })
+  })
+
+  describe('when the user has several affiliations', () => {
+    it('should list them without a missing key warning', async () => {
+      const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {})
+      mockFetchUserInfo.mockRejectedValue(new Error('401'))
+      mockedUsers.getUser.mockResolvedValue({
+        ...user(8, 'Ana'),
+        userAffiliations: [affiliation(1, 'Sistemas'), affiliation(2, 'Civil')],
+      })
+
+      renderWithQueryClient(<UserDetails id={8} />)
+
+      expect(
+        await screen.findByRole('button', { name: 'UTN | FRRo | Sistemas' })
+      ).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'UTN | FRRo | Civil' })).toBeInTheDocument()
+      const keyWarnings = consoleError.mock.calls.filter(([message]) =>
+        String(message).includes('unique "key" prop')
+      )
+      consoleError.mockRestore()
+      expect(keyWarnings).toEqual([])
     })
   })
 })
