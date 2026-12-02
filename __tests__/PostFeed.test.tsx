@@ -86,13 +86,13 @@ describe('PostFeed', () => {
     )
   })
 
-  it('AC5: should not show a comment count when a post has no comments', async () => {
+  it('AC5: should show "Sin comentarios" when a post has no comments', async () => {
     mockPosts(1)
 
     renderWithQueryClient(<PostFeed projectId={1} viewer="visitor" />)
 
     const card = await screen.findByTestId('post-card')
-    expect(within(card).queryByTestId('post-card-comment-count')).toBeNull()
+    expect(within(card).getByTestId('post-card-comment-count')).toHaveTextContent('Sin comentarios')
   })
 
   it('AC6: should add the next 10 posts on "Ver más publicaciones", until all are shown', async () => {
