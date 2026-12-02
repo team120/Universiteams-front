@@ -1,10 +1,14 @@
 import React from 'react'
 import Link from 'next/link'
-import { useInfiniteQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Alert, Anchor, Button, Card, Group, Skeleton, Stack, Text, Title } from '@mantine/core'
 
+import { notifications } from '@mantine/notifications'
+
+import ApiErrors from 'utils/string/ApiErrors'
 import { Posts, PostsPageSize, PostsQueryKey } from '@/services/posts'
 import PostCard from './PostCard'
+import PostComposer from './PostComposer'
 
 // Who is looking at the feed; undefined while the current user loads
 export type PostFeedViewer = 'member' | 'non-member' | 'visitor'
@@ -12,11 +16,37 @@ export type PostFeedViewer = 'member' | 'non-member' | 'visitor'
 interface PostFeedProps {
   projectId: number
   viewer?: PostFeedViewer
+  // The signed-in user, to find their own posts
+  currentUserId?: number
+  // The project's leader or an admin: can delete any post
+  canModerate?: boolean
   // Shown to non-members who can still ask to join
   onRequestToJoin?: () => void
 }
 
-const PostFeed = ({ projectId, viewer, onRequestToJoin }: PostFeedProps) => {
+const PostFeed = ({
+  projectId,
+  viewer,
+  currentUserId,
+  canModerate,
+  onRequestToJoin,
+}: PostFeedProps) => {
+  const queryClient = useQueryClient()
+  const deleteMutation = useMutation({
+    mutationFn: (postId: number) => Posts.deletePost(projectId, postId),
+    onSuccess: async () => {
+      notifications.show({ title: 'Publicación eliminada', message: '', color: 'green' })
+      await queryClient.invalidateQueries({ queryKey: [PostsQueryKey, projectId] })
+    },
+    onError: (error: Error) => {
+      notifications.show({
+        title: 'Error',
+        message: ApiErrors.message(error, 'No pudimos eliminar la publicación. Intenta de nuevo.'),
+        color: 'red',
+      })
+    },
+  })
+
   const postsQuery = useInfiniteQuery({
     queryKey: [PostsQueryKey, projectId],
     queryFn: ({ pageParam }) => Posts.getPosts(projectId, pageParam, PostsPageSize),
@@ -40,6 +70,8 @@ const PostFeed = ({ projectId, viewer, onRequestToJoin }: PostFeedProps) => {
       <Title order={2} size="h3">
         Publicaciones
       </Title>
+
+      {viewer === 'member' && <PostComposer projectId={projectId} />}
 
       {viewer === 'non-member' && (
         <Card p="md" withBorder>
@@ -108,7 +140,14 @@ const PostFeed = ({ projectId, viewer, onRequestToJoin }: PostFeedProps) => {
       )}
 
       {posts.map((post) => (
-        <PostCard key={post.id} post={post} />
+        <PostCard
+          key={post.id}
+          post={post}
+          canDelete={
+            canModerate || (currentUserId !== undefined && post.author.id === currentUserId)
+          }
+          onDelete={() => deleteMutation.mutateAsync(post.id)}
+        />
       ))}
 
       {nextPageFailed && (

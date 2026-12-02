@@ -24,6 +24,7 @@ let mockCurrentUser: { id: number; isEmailVerified: boolean } | null = {
   isEmailVerified: true,
 }
 jest.mock('@/services/currentUser', () => ({
+  ...jest.requireActual('@/services/currentUser'),
   CurrentUserQueryOptions: {
     currentUser: () => ({
       queryKey: ['currentUser'],
