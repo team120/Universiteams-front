@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/extend-expect'
-import { renderWithQueryClient, screen } from '../utils/tests'
+import { renderWithQueryClient, screen, spyOnKeyWarnings, userAffiliation } from '../utils/tests'
 import UserDetails from '@/components/User/UserDetails'
 import { CurrentUserInfo, UserSystemRole } from '@/services/currentUser'
 import { Users } from '@/services/users'
@@ -48,6 +48,10 @@ describe('UserDetails', () => {
     )
   })
 
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
   describe('when the visitor is not logged in', () => {
     it('should show the profile without the invite button', async () => {
       mockFetchUserInfo.mockRejectedValue(new Error('401'))
@@ -77,6 +81,25 @@ describe('UserDetails', () => {
       expect(
         await screen.findByRole('button', { name: 'Invitar a un proyecto' })
       ).toBeInTheDocument()
+    })
+  })
+
+  describe('when the user has several affiliations', () => {
+    it('should list them without a missing key warning', async () => {
+      const keyWarnings = spyOnKeyWarnings()
+      mockFetchUserInfo.mockRejectedValue(new Error('401'))
+      mockedUsers.getUser.mockResolvedValue({
+        ...user(8, 'Ana'),
+        userAffiliations: [userAffiliation(1, 'Sistemas'), userAffiliation(2, 'Civil')],
+      })
+
+      renderWithQueryClient(<UserDetails id={8} />)
+
+      expect(
+        await screen.findByRole('button', { name: 'UTN | FRRo | Sistemas' })
+      ).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'UTN | FRRo | Civil' })).toBeInTheDocument()
+      expect(keyWarnings()).toEqual([])
     })
   })
 })

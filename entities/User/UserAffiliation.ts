@@ -8,8 +8,8 @@ export enum UserAffiliationType {
   Other = 'Other',
 }
 
+// The API identifies an affiliation by its user and department; it sends no id
 interface UserAffiliation {
-  id?: number
   user?: User
   departmentalId?: string
   researchDepartment: ResearchDepartment

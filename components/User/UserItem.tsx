@@ -79,7 +79,7 @@ const UserItem = (props: UserItemProps) => {
               user.userAffiliations.length > 0 &&
               user.userAffiliations.map((affiliation: UserAffiliation) => (
                 <Badge
-                  key={affiliation.id}
+                  key={affiliation.researchDepartment.id}
                   color="pink.6"
                   variant="light"
                   component="button"
