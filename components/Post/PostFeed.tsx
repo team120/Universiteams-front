@@ -143,7 +143,11 @@ const PostFeed = ({
       {posts.map((post) => (
         <PostCard
           key={post.id}
+          projectId={projectId}
           post={post}
+          canComment={viewer === 'member'}
+          currentUserId={currentUserId}
+          canModerate={canModerate}
           canDelete={
             canModerate || (currentUserId !== undefined && post.author.id === currentUserId)
           }

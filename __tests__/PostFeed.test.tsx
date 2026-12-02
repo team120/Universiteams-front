@@ -92,9 +92,7 @@ describe('PostFeed', () => {
     renderWithQueryClient(<PostFeed projectId={1} viewer="visitor" />)
 
     const card = await screen.findByTestId('post-card')
-    expect(within(card).getByTestId('post-card-comment-count')).toHaveTextContent(
-      'Sin comentarios'
-    )
+    expect(within(card).getByTestId('post-card-comment-count')).toHaveTextContent('Sin comentarios')
   })
 
   it('AC6: should add the next 10 posts on "Ver más publicaciones", until all are shown', async () => {

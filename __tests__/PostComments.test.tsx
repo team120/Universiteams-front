@@ -161,7 +161,10 @@ describe('Post comments', () => {
     renderWithQueryClient(<PostFeed projectId={1} viewer="member" currentUserId={1} />)
     const card = await openComments()
 
-    await userEvent.type(within(card).getByRole('textbox', { name: 'Comentario' }), 'Con enter{enter}')
+    await userEvent.type(
+      within(card).getByRole('textbox', { name: 'Comentario' }),
+      'Con enter{enter}'
+    )
 
     await waitFor(() =>
       expect(mockedComments.createComment).toHaveBeenCalledWith(1, 2, 'Con enter')
