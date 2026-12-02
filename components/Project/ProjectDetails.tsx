@@ -34,7 +34,7 @@ import ApiErrors from 'utils/string/ApiErrors'
 import Dates from 'utils/string/Dates'
 import Theme from 'src/app/theme'
 
-import { CurrentUserQueryOptions, UserSystemRole } from '@/services/currentUser'
+import { CurrentUserQueryOptions } from '@/services/currentUser'
 import { Projects, ProjectsQueryKey } from '@/services/projects'
 import { RequestState } from '@/entities/Project/ProjectInList'
 
@@ -331,11 +331,7 @@ const ProjectDetails = (props: ProjectDetailsParams) => {
       projectId={project.id}
       viewer={viewer}
       currentUserId={currentUser?.id}
-      canModerate={
-        isAdmin ||
-        currentUser?.systemRole === UserSystemRole.ADMIN ||
-        currentUser?.systemRole === UserSystemRole.SUPER_ADMIN
-      }
+      canModerate={isAdmin}
       onRequestToJoin={canRequestToJoin ? handleRequestToJoinClick : undefined}
     />
   )
