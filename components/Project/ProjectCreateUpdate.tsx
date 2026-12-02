@@ -3,7 +3,6 @@ import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Box, Button, Flex, MultiSelect, Paper, Select, Text, TextInput } from '@mantine/core'
 import { DateInput } from '@mantine/dates'
-import dayjs from 'dayjs'
 import { useForm } from '@mantine/form'
 import { notifications } from '@mantine/notifications'
 import {
@@ -24,6 +23,7 @@ import {
   ResearchDepartments,
 } from '@/services/departments'
 import { InterestQueryKey, Interests } from '@/services/interests'
+import Dates from 'utils/string/Dates'
 import Localize from 'utils/string/Localize'
 import { Projects, ProjectsQueryKey } from '@/services/projects'
 
@@ -97,10 +97,10 @@ const ProjectCreateUpdate = (props?: ProjectCreateUpdateProps) => {
       // Set the project values
       const newProject: ProjectNewRequest = { ...values }
 
-      // Format the date correctly (if given)
+      // Send the end date as the picked calendar day (if given). DateInput gives 'YYYY-MM-DD';
+      // an unchanged edit keeps the API's value
       if (newProject.endDate) {
-        // DateInput gives 'YYYY-MM-DD' (local day); an unchanged edit keeps the server's ISO string
-        newProject.endDate = dayjs(newProject.endDate).toISOString()
+        newProject.endDate = Dates.toDateOnly(newProject.endDate)
       }
 
       // Validate IDs as integers
