@@ -3,7 +3,8 @@ import { notifications } from '@mantine/notifications'
 import { renderWithQueryClient, screen, userEvent, waitFor } from '../utils/tests'
 import { EnrollmentRequestAdmin } from '@/components/Enrollment/Request/EnrollmentRequestAdmin'
 import { EnrollmentRequestShow } from '@/entities/Enrollment/EnrollmentRequestShow'
-import { Projects } from '@/services/projects'
+import { QueryClient } from '@tanstack/react-query'
+import { Projects, ProjectsQueryKey } from '@/services/projects'
 
 jest.mock('@mantine/modals', () => ({ modals: { open: jest.fn(), closeAll: jest.fn() } }))
 jest.mock('@mantine/notifications', () => ({ notifications: { show: jest.fn() } }))
@@ -55,4 +56,25 @@ describe('EnrollmentRequestAdmin', () => {
       )
     )
   })
+
+  it.each([
+    ['approve', 'Aprobar solicitud', 'approveEnrollmentRequest'],
+    ['reject', 'Rechazar solicitud', 'rejectEnrollmentRequest'],
+  ] as const)(
+    'should refresh the project (tab counts) after a request is %sd',
+    async (action, buttonName, method) => {
+      mockedProjects[method].mockResolvedValue()
+      const invalidate = jest.spyOn(QueryClient.prototype, 'invalidateQueries')
+      renderWithQueryClient(
+        <EnrollmentRequestAdmin projectId={1} request={request} action={action} />
+      )
+
+      await userEvent.click(screen.getByRole('button', { name: buttonName }))
+
+      await waitFor(() =>
+        expect(invalidate).toHaveBeenCalledWith({ queryKey: [ProjectsQueryKey, 1] })
+      )
+      invalidate.mockRestore()
+    }
+  )
 })
