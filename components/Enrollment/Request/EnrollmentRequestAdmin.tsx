@@ -5,7 +5,7 @@ import { useForm } from '@mantine/form'
 import { notifications } from '@mantine/notifications'
 import { modals } from '@mantine/modals'
 
-import { EnrollmentRequestsQueryKey, Projects } from '@/services/projects'
+import { EnrollmentRequestsQueryKey, Projects, ProjectsQueryKey } from '@/services/projects'
 import { sanitizeRichText } from 'utils/string/sanitizeRichText'
 
 import { EnrollmentRequestInput } from '@/entities/Enrollment/EnrollmentRequestInput'
@@ -33,6 +33,7 @@ export const EnrollmentRequestAdmin = (props: EnrollmentRequestAdminProps): Reac
       Projects.approveEnrollmentRequest(props.projectId, params.userId, params.adminOptions),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [EnrollmentRequestsQueryKey, props.projectId] })
+      queryClient.invalidateQueries({ queryKey: [ProjectsQueryKey, props.projectId] })
       notifications.show({
         title: 'Solicitud de inscripción aprobada',
         message: 'El usuario ahora es miembro del proyecto',
@@ -55,6 +56,7 @@ export const EnrollmentRequestAdmin = (props: EnrollmentRequestAdminProps): Reac
       Projects.rejectEnrollmentRequest(props.projectId, params.userId, params.adminOptions),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [EnrollmentRequestsQueryKey, props.projectId] })
+      queryClient.invalidateQueries({ queryKey: [ProjectsQueryKey, props.projectId] })
       notifications.show({
         title: 'Solicitud de inscripción rechazada',
         message: 'El usuario será notificado de la decisión',
