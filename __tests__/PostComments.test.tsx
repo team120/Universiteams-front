@@ -284,4 +284,31 @@ describe('Post comments', () => {
     expect(await within(cards[0]).findAllByTestId('comment-item')).toHaveLength(2)
     expect(within(cards[0]).queryByText('No pudimos cargar los comentarios.')).toBeNull()
   })
+
+  it('AC7: should show no comment field until the comments load', async () => {
+    mockedComments.getComments.mockReturnValue(new Promise(() => {}))
+    renderWithQueryClient(<PostFeed projectId={1} viewer="member" currentUserId={1} />)
+    const cards = await screen.findAllByTestId('post-card')
+
+    await userEvent.click(within(cards[0]).getByRole('button', { name: '2 comentarios' }))
+
+    expect(await within(cards[0]).findByTestId('comment-list-loading')).toBeInTheDocument()
+    expect(within(cards[0]).queryByTestId('comment-form')).toBeNull()
+  })
+
+  it('AC7: should show no comment field when the comments fail to load, and keep the count', async () => {
+    mockedComments.getComments.mockRejectedValueOnce(new Error('Network Error'))
+    renderWithQueryClient(<PostFeed projectId={1} viewer="member" currentUserId={1} />)
+    const cards = await screen.findAllByTestId('post-card')
+
+    await userEvent.click(within(cards[0]).getByRole('button', { name: '2 comentarios' }))
+
+    expect(
+      await within(cards[0]).findByText('No pudimos cargar los comentarios.')
+    ).toBeInTheDocument()
+    expect(within(cards[0]).queryByTestId('comment-form')).toBeNull()
+    expect(within(cards[0]).getByTestId('post-card-comment-count')).toHaveTextContent(
+      '2 comentarios'
+    )
+  })
 })

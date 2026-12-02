@@ -135,8 +135,10 @@ const PostComments = ({
 
   const createMutation = useMutation({
     mutationFn: () => Comments.createComment(projectId, postId, body),
-    onSuccess: (created) => {
+    onSuccess: async (created) => {
       setBody('')
+      // A refetch in flight would overwrite the list without the new comment
+      await queryClient.cancelQueries({ queryKey })
       // The API lists comments oldest first, so the new one goes last
       queryClient.setQueryData<CommentsResult>(queryKey, (current) => ({
         comments: [...(current?.comments ?? []), created],
@@ -154,7 +156,9 @@ const PostComments = ({
 
   const deleteMutation = useMutation({
     mutationFn: (commentId: number) => Comments.deleteComment(projectId, postId, commentId),
-    onSuccess: (_result, commentId) => {
+    onSuccess: async (_result, commentId) => {
+      // A refetch in flight would bring the deleted comment back
+      await queryClient.cancelQueries({ queryKey })
       queryClient.setQueryData<CommentsResult>(queryKey, (current) =>
         current
           ? { comments: current.comments.filter((comment) => comment.id !== commentId) }
@@ -224,7 +228,8 @@ const PostComments = ({
         </Box>
       )}
 
-      {canComment && (
+      {/* Only over a loaded list: the new comment is added to it */}
+      {canComment && commentsQuery.isSuccess && (
         <form
           data-testid="comment-form"
           onSubmit={(event) => {
