@@ -78,6 +78,24 @@ export const extensions = [
   Placeholder.configure({ placeholder: 'Escribe aquí tu mensaje' }),
 ]
 
+// The defaults drop style (and rel on links), which would lose the alignment and link attributes the editor writes
+const sanitizeOptions: sanitizeHtml.IOptions = {
+  allowedAttributes: {
+    ...sanitizeHtml.defaults.allowedAttributes,
+    a: [...(sanitizeHtml.defaults.allowedAttributes.a ?? []), 'rel'],
+    p: ['style'],
+    h1: ['style'],
+    h2: ['style'],
+    h3: ['style'],
+    h4: ['style'],
+    h5: ['style'],
+    h6: ['style'],
+  },
+  allowedStyles: {
+    '*': { 'text-align': [/^(left|right|center|justify)$/] },
+  },
+}
+
 interface TextEditorProps {
   content?: string
   // Accessible name of the editable area, which has no visible label
@@ -86,7 +104,10 @@ interface TextEditorProps {
 }
 
 const TextEditor = (props: TextEditorProps) => {
-  const sanitizedContent = useMemo(() => sanitizeHtml(props.content ?? ''), [props.content])
+  const sanitizedContent = useMemo(
+    () => sanitizeHtml(props.content ?? '', sanitizeOptions),
+    [props.content]
+  )
 
   const editor = useEditor({
     extensions,
