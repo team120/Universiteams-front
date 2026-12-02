@@ -210,6 +210,27 @@ describe('Post comments', () => {
     expect(within(card).getAllByTestId('comment-item')).toHaveLength(2)
   })
 
+  it('AC4: should keep text typed while the comment was being sent', async () => {
+    let resolveCreate: (created: Comment) => void = () => {}
+    mockedComments.createComment.mockReturnValue(
+      new Promise((resolve) => {
+        resolveCreate = resolve
+      })
+    )
+    renderWithQueryClient(<PostFeed projectId={1} viewer="member" currentUserId={1} />)
+    const card = await openComments()
+    const field = within(card).getByRole('textbox', { name: 'Comentario' })
+
+    await userEvent.type(field, 'Primero{enter}')
+    await waitFor(() => expect(mockedComments.createComment).toHaveBeenCalledWith(1, 2, 'Primero'))
+    await userEvent.clear(field)
+    await userEvent.type(field, 'Segundo')
+    resolveCreate(comment(3, 1, 'Primero'))
+
+    await waitFor(() => expect(within(card).getAllByTestId('comment-item')).toHaveLength(3))
+    expect(field).toHaveValue('Segundo')
+  })
+
   it("AC6: should show the delete button only on the member's own comments", async () => {
     renderWithQueryClient(<PostFeed projectId={1} viewer="member" currentUserId={1} />)
     const card = await openComments()
@@ -256,6 +277,27 @@ describe('Post comments', () => {
     await waitFor(() => expect(mockedComments.deleteComment).toHaveBeenCalledWith(1, 2, 1))
     await waitFor(() => expect(within(card).getAllByTestId('comment-item')).toHaveLength(1))
     expect(within(card).getByTestId('post-card-comment-count')).toHaveTextContent('1 comentario')
+  })
+
+  it('AC6: should drop a comment that is already gone when deleting it', async () => {
+    mockedComments.deleteComment.mockRejectedValue({
+      isAxiosError: true,
+      response: { status: 404, data: { message: 'Comentario no encontrado' } },
+    })
+    renderWithQueryClient(<PostFeed projectId={1} viewer="member" currentUserId={1} />)
+    const card = await openComments()
+    mockedComments.getComments.mockResolvedValue({ comments: [twoComments[1]] })
+
+    const items = within(card).getAllByTestId('comment-item')
+    await userEvent.click(within(items[0]).getByRole('button', { name: 'Eliminar comentario' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Eliminar' }))
+
+    await waitFor(() => expect(within(card).getAllByTestId('comment-item')).toHaveLength(1))
+    expect(notifications.show).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'Comentario no encontrado', color: 'red' })
+    )
+    expect(within(card).getByTestId('post-card-comment-count')).toHaveTextContent('1 comentario')
+    await waitFor(() => expect(mockedComments.getComments).toHaveBeenCalledTimes(2))
   })
 
   it('AC7: should show a loader while the comments load', async () => {

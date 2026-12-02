@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import axios from 'axios'
 import Link from 'next/link'
 import { UseQueryResult, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
@@ -134,9 +135,10 @@ const PostComments = ({
   const [body, setBody] = useState('')
 
   const createMutation = useMutation({
-    mutationFn: () => Comments.createComment(projectId, postId, body),
-    onSuccess: async (created) => {
-      setBody('')
+    mutationFn: (text: string) => Comments.createComment(projectId, postId, text),
+    onSuccess: async (created, sent) => {
+      // Empty the field only if nothing was typed while the comment was sent
+      setBody((current) => (current === sent ? '' : current))
       // A refetch in flight would overwrite the list without the new comment
       await queryClient.cancelQueries({ queryKey })
       // The API lists comments oldest first, so the new one goes last
@@ -154,18 +156,25 @@ const PostComments = ({
     },
   })
 
+  const removeFromList = async (commentId: number) => {
+    // A refetch in flight would bring the deleted comment back
+    await queryClient.cancelQueries({ queryKey })
+    queryClient.setQueryData<CommentsResult>(queryKey, (current) =>
+      current
+        ? { comments: current.comments.filter((comment) => comment.id !== commentId) }
+        : current
+    )
+  }
+
   const deleteMutation = useMutation({
     mutationFn: (commentId: number) => Comments.deleteComment(projectId, postId, commentId),
-    onSuccess: async (_result, commentId) => {
-      // A refetch in flight would bring the deleted comment back
-      await queryClient.cancelQueries({ queryKey })
-      queryClient.setQueryData<CommentsResult>(queryKey, (current) =>
-        current
-          ? { comments: current.comments.filter((comment) => comment.id !== commentId) }
-          : current
-      )
-    },
-    onError: (error: Error) => {
+    onSuccess: (_result, commentId) => removeFromList(commentId),
+    onError: async (error: Error, commentId) => {
+      // The comment or its post is already gone: drop it, and reload the list to show what's left
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        await removeFromList(commentId)
+        void queryClient.invalidateQueries({ queryKey })
+      }
       notifications.show({
         title: 'Error',
         message: ApiErrors.message(error, 'No pudimos eliminar el comentario. Intenta de nuevo.'),
@@ -175,7 +184,7 @@ const PostComments = ({
   })
 
   const submit = () => {
-    if (!createMutation.isPending && body.trim() !== '') createMutation.mutate()
+    if (!createMutation.isPending && body.trim() !== '') createMutation.mutate(body)
   }
 
   return (
