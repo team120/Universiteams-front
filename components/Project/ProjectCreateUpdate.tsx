@@ -405,6 +405,7 @@ const ProjectForm = (props: ProjectFormProps) => {
 }
 
 const ProjectCreateUpdate = (props?: ProjectCreateUpdateProps) => {
+  const router = useRouter()
   const currentProjectQuery = useQuery({
     queryKey: [ProjectsQueryKey, props?.id],
     queryFn: () => Projects.getProject(props?.id),
@@ -412,6 +413,16 @@ const ProjectCreateUpdate = (props?: ProjectCreateUpdateProps) => {
   })
 
   if (props?.id && !currentProjectQuery.data) {
+    if (currentProjectQuery.isError || !currentProjectQuery.isPending) {
+      return (
+        <Box mx={'1.5rem'} pt={'1.5rem'}>
+          <InfoMessage text="No se pudo cargar el proyecto, inténtalo mas tarde" type={'error'} />
+          <Button mx={'1.5rem'} onClick={() => router.push('/projects')}>
+            Volver a Proyectos
+          </Button>
+        </Box>
+      )
+    }
     return (
       <Flex justify="center" my="4rem">
         <Loader data-testid="project-form-loader" aria-label="Cargando proyecto" />

@@ -148,4 +148,18 @@ describe('ProjectCreateUpdate endDate', () => {
     expect(screen.getByTestId('project-form-loader')).toBeInTheDocument()
     expect(await screen.findByRole('textbox', { name: /Nombre/ })).toHaveValue('Proyecto guardado')
   })
+
+  it('should show an error and a way back when the project fails to load', async () => {
+    mockedProjects.getProject.mockRejectedValue(new Error('Not found'))
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={queryClient}>
+        <ProjectCreateUpdate id={5} />
+      </QueryClientProvider>
+    )
+
+    expect(await screen.findByText(/No se pudo cargar el proyecto/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Volver a Proyectos' })).toBeInTheDocument()
+    expect(screen.queryByTestId('project-form-loader')).not.toBeInTheDocument()
+  })
 })
