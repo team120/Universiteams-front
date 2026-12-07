@@ -2,7 +2,7 @@
 import React from 'react'
 import axios from 'axios'
 
-import { MantineProvider, localStorageColorSchemeManager } from '@mantine/core'
+import { ColorSchemeScript, MantineProvider, localStorageColorSchemeManager } from '@mantine/core'
 import '@mantine/core/styles.css'
 import '@mantine/dates/styles.css'
 import '@mantine/notifications/styles.css'
@@ -29,6 +29,7 @@ const App = ({ children }: { children: React.ReactNode }) => {
   return (
     <html lang="es" className={`${inter.variable} ${sourceSerif.variable}`}>
       <head>
+        <ColorSchemeScript defaultColorScheme="light" localStorageKey="mantine-color-scheme" />
         <title>Universiteams</title>
         <meta name="description" content="Pro Scientific Dissemination & Volunteering" />
         <link rel="icon" href="/favicon.ico" />
