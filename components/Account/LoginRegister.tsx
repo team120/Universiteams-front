@@ -125,7 +125,6 @@ const LoginRegister = ({ initialType }: LoginRegisterProps) => {
         <Title
           style={{
             align: 'center',
-            fontWeight: 900,
           }}>
           ¡Bienvenido a Universiteams!
         </Title>
