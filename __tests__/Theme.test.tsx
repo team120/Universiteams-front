@@ -1,6 +1,5 @@
 import fs from 'fs'
 import path from 'path'
-import { render, screen } from '@testing-library/react'
 import {
   Button,
   MantineProvider,
@@ -9,6 +8,7 @@ import {
   DEFAULT_THEME,
 } from '@mantine/core'
 import Theme, { cssVariablesResolver } from '../src/app/theme'
+import { COLOR_SCHEME_STORAGE_KEY, DEFAULT_COLOR_SCHEME } from '../src/app/colorScheme'
 import { darkTokens, lightTokens } from '../src/app/tokens'
 
 const resolved = (): { light: Record<string, string>; dark: Record<string, string> } => {
@@ -32,7 +32,8 @@ const read = (file: string) => fs.readFileSync(path.join(__dirname, '..', file),
 
 describe('Theme foundations', () => {
   it('AC1: the app is light by default', () => {
-    expect(read('src/app/layout.tsx')).toContain('defaultColorScheme="light"')
+    expect(DEFAULT_COLOR_SCHEME).toBe('light')
+    expect(read('src/app/layout.tsx')).toContain('defaultColorScheme={DEFAULT_COLOR_SCHEME}')
     const { light } = resolved()
     expect(light['--ut-paper']).toBe('#F7F4EE')
     expect(light['--ut-ink']).toBe('#1D1A16')
@@ -45,7 +46,11 @@ describe('Theme foundations', () => {
     expect(dark['--ut-paper']).toBe('#16130F')
     expect(dark['--ut-ink']).toBe('#EEE8DD')
     expect(dark['--mantine-color-body']).toBe('var(--ut-paper)')
-    expect(read('src/app/layout.tsx')).toContain("key: 'mantine-color-scheme'")
+    expect(COLOR_SCHEME_STORAGE_KEY).toBe('mantine-color-scheme')
+    const layout = read('src/app/layout.tsx')
+    expect(layout).toContain('key: COLOR_SCHEME_STORAGE_KEY')
+    expect(layout).toContain('localStorageKey={COLOR_SCHEME_STORAGE_KEY}')
+    expect(layout).not.toContain("'mantine-color-scheme'")
   })
 
   it('AC3: the primary color is the ink scale, shade 7 in light and 6 in dark', () => {
@@ -68,13 +73,19 @@ describe('Theme foundations', () => {
     expect(dark['--mantine-color-ink-filled']).toBe('var(--mantine-color-ink-6)')
   })
 
-  it('AC3: a default button renders with the primary filled color', () => {
-    render(
-      <MantineProvider theme={Theme}>
-        <Button>Guardar</Button>
-      </MantineProvider>
-    )
-    expect(screen.getByRole('button', { name: 'Guardar' })).toBeTruthy()
+  it('AC3: a default filled button resolves to the ink filled color with white text', () => {
+    const theme = mergeMantineTheme(DEFAULT_THEME, Theme) as MantineTheme
+    const colors = theme.variantColorResolver({
+      color: theme.primaryColor,
+      theme,
+      variant: 'filled',
+    })
+    expect(colors.background).toBe('var(--mantine-color-ink-filled)')
+    expect(colors.hover).toBe('var(--mantine-color-ink-filled-hover)')
+    expect(colors.color).toBe('var(--mantine-color-white)')
+    // shade 7 (#1F3A68) in light, shade 6 (#33528A) in dark
+    expect(theme.colors.ink[7]).toBe('#1F3A68')
+    expect(theme.colors.ink[6]).toBe('#33528A')
   })
 
   it('AC4: every semantic token is a --ut-<name> variable in both modes', () => {

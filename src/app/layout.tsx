@@ -9,6 +9,7 @@ import '@mantine/notifications/styles.css'
 import '@mantine/tiptap/styles.css'
 import '@/styles/globals.scss'
 
+import { COLOR_SCHEME_STORAGE_KEY, DEFAULT_COLOR_SCHEME } from './colorScheme'
 import Theme, { cssVariablesResolver } from './theme'
 import { inter, sourceSerif } from './fonts'
 import Layout from '@/components/Layout/Layout'
@@ -21,7 +22,7 @@ import { Analytics } from '@vercel/analytics/react'
 
 const App = ({ children }: { children: React.ReactNode }) => {
   // Detect the user's theme preference (dark or light)
-  const colorSchemeManager = localStorageColorSchemeManager({ key: 'mantine-color-scheme' })
+  const colorSchemeManager = localStorageColorSchemeManager({ key: COLOR_SCHEME_STORAGE_KEY })
 
   // Global configs
   axios.defaults.withCredentials = true
@@ -29,7 +30,10 @@ const App = ({ children }: { children: React.ReactNode }) => {
   return (
     <html lang="es" className={`${inter.variable} ${sourceSerif.variable}`}>
       <head>
-        <ColorSchemeScript defaultColorScheme="light" localStorageKey="mantine-color-scheme" />
+        <ColorSchemeScript
+          defaultColorScheme={DEFAULT_COLOR_SCHEME}
+          localStorageKey={COLOR_SCHEME_STORAGE_KEY}
+        />
         <title>Universiteams</title>
         <meta name="description" content="Pro Scientific Dissemination & Volunteering" />
         <link rel="icon" href="/favicon.ico" />
@@ -40,7 +44,7 @@ const App = ({ children }: { children: React.ReactNode }) => {
             theme={Theme}
             cssVariablesResolver={cssVariablesResolver}
             colorSchemeManager={colorSchemeManager}
-            defaultColorScheme="light">
+            defaultColorScheme={DEFAULT_COLOR_SCHEME}>
             <ModalsProvider>
               <Layout>
                 {children}
