@@ -20,7 +20,7 @@ const Layout = (props: Layout) => {
 
   // Change between theme preferences
   const { setColorScheme } = useMantineColorScheme()
-  const computedColorScheme = useComputedColorScheme('dark')
+  const computedColorScheme = useComputedColorScheme('light')
   const toggleColorScheme = () => setColorScheme(computedColorScheme === 'dark' ? 'light' : 'dark')
 
   // Hotkeys
