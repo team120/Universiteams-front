@@ -2,18 +2,15 @@
 import React from 'react'
 import axios from 'axios'
 
-import {
-  MantineProvider,
-  localStorageColorSchemeManager,
-  v8CssVariablesResolver,
-} from '@mantine/core'
+import { MantineProvider, localStorageColorSchemeManager } from '@mantine/core'
 import '@mantine/core/styles.css'
 import '@mantine/dates/styles.css'
 import '@mantine/notifications/styles.css'
 import '@mantine/tiptap/styles.css'
 import '@/styles/globals.scss'
 
-import Theme from './theme'
+import Theme, { cssVariablesResolver } from './theme'
+import { inter, sourceSerif } from './fonts'
 import Layout from '@/components/Layout/Layout'
 import { Notifications } from '@mantine/notifications'
 import { QueryClientProvider } from '@tanstack/react-query'
@@ -30,7 +27,7 @@ const App = ({ children }: { children: React.ReactNode }) => {
   axios.defaults.withCredentials = true
 
   return (
-    <html>
+    <html lang="es" className={`${inter.variable} ${sourceSerif.variable}`}>
       <head>
         <title>Universiteams</title>
         <meta name="description" content="Pro Scientific Dissemination & Volunteering" />
@@ -40,9 +37,9 @@ const App = ({ children }: { children: React.ReactNode }) => {
         <QueryClientProvider client={queryClient}>
           <MantineProvider
             theme={Theme}
-            cssVariablesResolver={v8CssVariablesResolver}
+            cssVariablesResolver={cssVariablesResolver}
             colorSchemeManager={colorSchemeManager}
-            defaultColorScheme="dark">
+            defaultColorScheme="light">
             <ModalsProvider>
               <Layout>
                 {children}
