@@ -5,9 +5,13 @@ import mockRouter from 'next-router-mock'
 import { render, screen, userEvent } from '../utils/tests'
 import Header from '@/components/Layout/Header/Header'
 import SplashLogo from '@/components/Common/Loader/SplashLogo'
+import HeadIcons from '@/components/Layout/HeadIcons'
 
-jest.mock('next/navigation', () => require('next-router-mock'))
-jest.mock('@/components/Common/SearchBar/SearchBar', () => () => null)
+jest.mock('next/navigation', () => ({
+  ...jest.requireActual('next-router-mock'),
+  usePathname: () => '/projects',
+  useSearchParams: () => new URLSearchParams(),
+}))
 
 const file = (name: string) => path.join(__dirname, '..', name)
 const read = (name: string) => fs.readFileSync(file(name), 'utf8')
@@ -15,8 +19,8 @@ const read = (name: string) => fs.readFileSync(file(name), 'utf8')
 // Width and height of a PNG, from its IHDR chunk
 const pngSize = (buffer: Buffer) => [buffer.readUInt32BE(16), buffer.readUInt32BE(20)]
 
-const renderHeader = () =>
-  render(<Header showNavAndSearch={false} toggleColorScheme={() => undefined} />)
+const renderHeader = (showNavAndSearch = false) =>
+  render(<Header showNavAndSearch={showNavAndSearch} toggleColorScheme={() => undefined} />)
 
 describe('Logo', () => {
   it('AC1: public/logo.svg is the flat U with the cap on an azul tinta rounded square', () => {
@@ -51,7 +55,20 @@ describe('Logo', () => {
     const manifest = JSON.parse(read('public/site.webmanifest'))
     expect(manifest.theme_color).toBe('#1F3A68')
     expect(manifest.background_color).toBe('#F7F4EE')
-    expect(read('src/app/layout.tsx')).toContain('href="/logo.svg"')
+
+    // The root layout and the global error page link them through HeadIcons
+    // React hoists <link> elements to the document head
+    render(<HeadIcons />)
+    const links = Array.from(document.head.querySelectorAll('link')).map((link) => [
+      link.getAttribute('rel'),
+      link.getAttribute('href'),
+    ])
+    expect(links).toEqual([
+      ['icon', '/favicon.ico'],
+      ['icon', '/logo.svg'],
+      ['apple-touch-icon', '/apple-touch-icon.png'],
+      ['manifest', '/site.webmanifest'],
+    ])
   })
 
   it('AC3: the header shows the 28 px mark and the serif wordmark, and goes to /', async () => {
@@ -80,22 +97,31 @@ describe('Logo', () => {
     const mark = (container as HTMLElement).querySelector('img')
     expect(mark).toHaveAttribute('src', '/logo.svg')
     expect(mark).toHaveAttribute('width', '96')
-    expect(screen.getByText('Universiteams')).toHaveStyle({ color: 'var(--ut-ink)' })
-    expect(container.firstChild).toHaveStyle({ background: 'var(--ut-paper)' })
+    expect(mark).not.toHaveStyle({ borderRadius: '50%' })
 
-    const source = read('components/Common/Loader/SplashLogo.tsx')
-    expect(source).not.toMatch(/radial-gradient|borderRadius|Roboto|#00063f/)
+    const wordmark = screen.getByRole('heading', { level: 1, name: 'Universiteams' })
+    expect(wordmark).toHaveStyle({ color: 'var(--ut-ink)', fontWeight: '700' })
+    expect(wordmark.style.fontFamily).toContain('var(--font-source-serif)')
+    expect(wordmark.style.fontFamily).not.toContain('Roboto')
+
+    const splash = container.firstChild as HTMLElement
+    expect(splash).toHaveStyle({ background: 'var(--ut-paper)' })
+    expect(splash.style.background).not.toContain('radial-gradient')
   })
 
   it('AC5: at 390 px the wordmark fits on one line, and it hides below 360 px', () => {
-    renderHeader()
+    // jsdom has no layout: check what keeps the row on one line, not the measured widths
+    renderHeader(true)
+    const home = screen.getByRole('button', { name: 'Universiteams Icon' })
+    expect(home).toHaveStyle({ flexShrink: '0' })
+    // The header row doesn't wrap: the search box shrinks instead
+    expect(home.parentElement?.style.getPropertyValue('--group-wrap')).toBe('nowrap')
+    const search = screen.getByPlaceholderText('Buscar proyectos')
+    expect(search.closest('.mantine-TextInput-root')).toHaveStyle({ maxWidth: '100%' })
+
     const wordmark = screen.getByText('Universiteams')
     expect(wordmark).toHaveStyle({ whiteSpace: 'nowrap' })
-
-    // The header row doesn't wrap: the search box shrinks instead
-    expect(read('components/Layout/Header/Header.tsx')).toContain('wrap="nowrap"')
-    expect(read('components/Common/SearchBar/SearchBar.tsx')).toContain("maxWidth: '100%'")
-
+    expect(wordmark).toHaveClass('wordmark')
     const css = read('components/Common/Logo/Logo.module.css')
     expect(css).toMatch(/@media \(max-width: 359px\)\s*{\s*\.wordmark\s*{\s*display: none;/)
   })
