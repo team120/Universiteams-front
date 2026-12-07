@@ -13,7 +13,7 @@ const SplashLogo = () => {
         alignItems: 'center',
         background: 'var(--ut-paper)',
       }}>
-      <Logo size={96} fontSize={40} />
+      <Logo size={96} fontSize={40} wordmarkAs="h1" />
     </div>
   )
 }
