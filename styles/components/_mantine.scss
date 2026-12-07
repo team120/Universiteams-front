@@ -8,12 +8,17 @@
 .mantine-Tabs-tab,
 .mantine-SegmentedControl-label,
 .mantine-Checkbox-input,
-.mantine-Switch-input,
 .mantine-Menu-item {
   &:focus-visible {
     outline: none;
     box-shadow: var(--ut-focus);
   }
+}
+
+// Switch: the input is hidden, the ring goes on the track
+.mantine-Switch-input:focus-visible + .mantine-Switch-track {
+  outline: none;
+  box-shadow: var(--ut-focus);
 }
 
 .mantine-Input-input:focus,

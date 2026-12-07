@@ -74,12 +74,15 @@ export const themeComponents = {
   Badge: Badge.extend({
     // gray + outline resolves to the muted, line-2 look of the design's default badge
     defaultProps: { variant: 'outline', color: 'gray', radius: 'sm' },
+    // 10.5 px only for the default size, so size="lg" badges keep their size
+    vars: (_theme, props) => ({
+      root: props.size === undefined || props.size === 'md' ? { '--badge-fz': '10.5px' } : {},
+    }),
     styles: {
       root: {
         textTransform: 'uppercase',
         letterSpacing: '.08em',
         fontWeight: 600,
-        fontSize: '10.5px',
       },
     },
   }),

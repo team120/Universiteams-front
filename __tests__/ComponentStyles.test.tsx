@@ -172,6 +172,23 @@ describe('Component styles', () => {
     expect(style).toContain('--badge-bd: 1px solid var(--ut-line-2)')
   })
 
+  it('AC4: the badge text size applies only to the default size', () => {
+    renderThemed(
+      <>
+        <Badge>Chico</Badge>
+        <Badge size="lg">Grande</Badge>
+      </>
+    )
+    const styleOf = (t: string) =>
+      screen.getByText(t).closest('.mantine-Badge-root')?.getAttribute('style') ?? ''
+    expect(styleOf('Chico')).toContain('--badge-fz: 10.5px')
+    expect(styleOf('Grande')).not.toContain('--badge-fz: 10.5px')
+  })
+
+  it('AC2: the Switch focus ring is drawn on its track', () => {
+    expect(scss).toContain('.mantine-Switch-input:focus-visible + .mantine-Switch-track')
+  })
+
   it('AC5: Paper and Card are a surface with a 1 px line border, radius lg and no shadow', () => {
     const c = themeComponents as unknown as Record<
       string,
