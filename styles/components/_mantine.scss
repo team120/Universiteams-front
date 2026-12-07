@@ -50,6 +50,9 @@
 }
 
 .mantine-Tabs-tab {
+  color: var(--ut-muted);
+  font-weight: 500;
+
   &[data-active] {
     color: var(--ut-ink);
     font-weight: 600;
@@ -60,6 +63,17 @@
     background-color: transparent;
     color: var(--ut-ink);
   }
+}
+
+// Unchecked box only: checked and indeterminate keep Mantine's colored fill
+.mantine-Checkbox-input:not(:checked):not([data-indeterminate]) {
+  background-color: var(--ut-surface);
+  border-color: var(--ut-line-2);
+}
+
+// Modal overlay on the design token, also for modals that pass their own overlayProps
+.mantine-Modal-overlay {
+  background-color: var(--ut-overlay);
 }
 
 .mantine-Table-tr:hover .mantine-Table-td {
@@ -86,11 +100,17 @@
   color: var(--mantine-color-white);
 }
 
-// SegmentedControl: 26 px for xs, 32 px for the default size, 38 px for lg
+// SegmentedControl: 26 px for xs, 32 px for the default size, 38 px for lg.
+// Height = 1 px border x 2 + root padding x 2 + label line height + label padding-y x 2.
 .mantine-SegmentedControl-root {
-  --sc-padding-xs: 2px 8px;
-  --sc-padding-sm: 5px 12px;
-  --sc-padding-md: 7px 14px;
-  --sc-padding-lg: 9px 16px;
-  --sc-padding-xl: 11px 18px;
+  padding: 2px;
+  --sc-padding-xs: 0 8px;
+  --sc-padding-sm: 3px 12px;
+  --sc-padding-md: 5px 14px;
+  --sc-padding-lg: 6px 16px;
+  --sc-padding-xl: 8px 18px;
+}
+
+.mantine-SegmentedControl-label {
+  line-height: 20px;
 }

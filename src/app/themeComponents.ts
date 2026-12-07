@@ -34,9 +34,8 @@ export const CONTROL_HEIGHTS = {
   md: ['26px', '28px', '32px', '38px', '44px'],
 } satisfies Record<string, [string, string, string, string, string]>
 
-const fieldGap = { gap: 4 }
-
 export const themeComponents = {
+  // Mantine 8 shows a dot in the Switch thumb by default
   Switch: Switch.extend({ defaultProps: { withThumbIndicator: false } }),
   Button: Button.extend({
     vars: () => ({
@@ -54,7 +53,6 @@ export const themeComponents = {
   }),
   InputWrapper: InputWrapper.extend({
     styles: {
-      root: fieldGap,
       label: { fontSize: 'var(--mantine-font-size-sm)', fontWeight: 600 },
       description: { fontSize: 'var(--mantine-font-size-xs)', color: 'var(--ut-muted)' },
       error: { fontSize: 'var(--mantine-font-size-xs)', color: 'var(--ut-danger)' },
@@ -88,7 +86,7 @@ export const themeComponents = {
   }),
   Tabs: Tabs.extend({
     styles: {
-      tab: { fontSize: 'var(--mantine-font-size-sm)', fontWeight: 500, color: 'var(--ut-muted)' },
+      tab: { fontSize: 'var(--mantine-font-size-sm)' },
       list: { borderColor: 'var(--ut-line)' },
     },
   }),
@@ -103,7 +101,6 @@ export const themeComponents = {
   }),
   Checkbox: Checkbox.extend({
     defaultProps: { radius: 'sm' },
-    styles: { input: { backgroundColor: 'var(--ut-surface)', borderColor: 'var(--ut-line-2)' } },
   }),
   Table: Table.extend({
     styles: {

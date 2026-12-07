@@ -68,7 +68,18 @@ describe('Component styles', () => {
       '--pagination-control-size-lg': '38px',
     })
     expect(scss).toContain('.mantine-SegmentedControl-root')
-    expect(scss).toContain('--sc-padding-sm: 5px 12px')
+    // border 1 + root padding 2 + label 20 + padding-y: 26 / 32 / 38 px
+    const rootPadding = Number(
+      /\.mantine-SegmentedControl-root \{\s*padding: (\d+)px/.exec(scss)?.[1]
+    )
+    const labelLine = Number(
+      /\.mantine-SegmentedControl-label \{\s*line-height: (\d+)px/.exec(scss)?.[1]
+    )
+    const heightOf = (size: string) => {
+      const y = Number(new RegExp(`--sc-padding-${size}: (\\d+)(?:px)? `).exec(scss)?.[1])
+      return 2 + rootPadding * 2 + labelLine + y * 2
+    }
+    expect([heightOf('xs'), heightOf('sm'), heightOf('lg')]).toEqual([26, 32, 38])
     expect(theme.fontSizes.sm).toBe('13px')
     expect(theme.radius.md).toBe('6px')
     expect(theme.defaultRadius).toBe('md')
@@ -159,6 +170,10 @@ describe('Component styles', () => {
     expect(c.Menu.styles?.dropdown).toMatchObject({ boxShadow: 'var(--ut-shadow-pop)' })
     expect(c.Modal.styles?.content).toMatchObject({ boxShadow: 'var(--ut-shadow-pop)' })
     expect(c.Modal.defaultProps).toMatchObject({ radius: 'xl' })
+    expect(scss).toMatch(/\.mantine-Modal-overlay \{\s*background-color: var\(--ut-overlay\)/)
+    expect(scss).toContain(':not(:checked):not([data-indeterminate])')
+    expect(c.Tabs.styles?.tab).not.toHaveProperty('color')
+    expect(c.Checkbox.styles).toBeUndefined()
     expect(c.Notification.styles?.root).toMatchObject({ boxShadow: 'var(--ut-shadow-pop)' })
     expect(c.Checkbox.defaultProps).toMatchObject({ radius: 'sm' })
     expect(scss).toContain('.mantine-Skeleton-root')

@@ -65,8 +65,11 @@ export const cssVariablesResolver: CSSVariablesResolver = (theme) => {
   }
 }
 
-// Mantine 9 paints the light variant of a shaded color (color="pink.6") as a solid fill, which hides
-// the text. Keep the Mantine 7 look: a 10% tint of the shade, in the shade's color.
+// Variant colors:
+// - filled red: the danger token; subtle on the primary color: accent-text on accent-soft;
+//   outline gray (the default Badge): muted text and a line-2 border.
+// - light on a shaded color (color="pink.6"): Mantine 9 paints it as a solid fill, which hides the
+//   text. Keep the Mantine 7 look: a 10% tint of the shade, in the shade's color.
 const variantColorResolver: VariantColorsResolver = (input) => {
   const parsed = parseThemeColor({
     color: input.color || input.theme.primaryColor,
@@ -119,7 +122,6 @@ const Theme = createTheme({
   variantColorResolver,
   // Mantine 9 raised 'medium' (input labels) from 500 to 600
   fontWeights: { regular: '400', medium: '500', bold: '700' },
-  // Mantine 8 shows a dot in the Switch thumb by default
   components: themeComponents,
   shadows: {
     md: '1px 1px 3px rgba(0, 0, 0, .25)',
