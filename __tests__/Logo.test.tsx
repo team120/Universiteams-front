@@ -1,0 +1,98 @@
+import fs from 'fs'
+import path from 'path'
+import '@testing-library/jest-dom/extend-expect'
+import mockRouter from 'next-router-mock'
+import { render, screen, userEvent } from '../utils/tests'
+import Header from '@/components/Layout/Header/Header'
+import SplashLogo from '@/components/Common/Loader/SplashLogo'
+
+jest.mock('next/navigation', () => require('next-router-mock'))
+jest.mock('@/components/Common/SearchBar/SearchBar', () => () => null)
+
+const file = (name: string) => path.join(__dirname, '..', name)
+const read = (name: string) => fs.readFileSync(file(name), 'utf8')
+
+// Width and height of a PNG, from its IHDR chunk
+const pngSize = (buffer: Buffer) => [buffer.readUInt32BE(16), buffer.readUInt32BE(20)]
+
+const renderHeader = () =>
+  render(<Header showNavAndSearch={false} toggleColorScheme={() => undefined} />)
+
+describe('Logo', () => {
+  it('AC1: public/logo.svg is the flat U with the cap on an azul tinta rounded square', () => {
+    const svg = read('public/logo.svg')
+    expect(svg).toContain('viewBox="0 0 64 64"')
+    expect(svg).toMatch(/<rect width="64" height="64" rx="\d+" fill="#1F3A68"\s*\/>/)
+    // The U, the board of the cap and the tassel
+    expect(svg).toContain('#F7F4EE')
+    expect(svg).toContain('#A9B9D6')
+    expect(svg).toContain('<circle')
+    // Flat: no gradients, filters or shadows
+    expect(svg).not.toMatch(/Gradient|filter|shadow/i)
+  })
+
+  it('AC2: the favicons are regenerated at their sizes and the manifest uses the brand colors', () => {
+    const sizes: Record<string, number> = {
+      'favicon-16x16.png': 16,
+      'favicon-32x32.png': 32,
+      'apple-touch-icon.png': 180,
+      'android-chrome-192x192.png': 192,
+      'android-chrome-512x512.png': 512,
+    }
+    for (const [name, size] of Object.entries(sizes)) {
+      expect(pngSize(fs.readFileSync(file(`public/${name}`)))).toEqual([size, size])
+    }
+    // favicon.ico holds a 16 px and a 32 px image
+    const ico = fs.readFileSync(file('public/favicon.ico'))
+    const count = ico.readUInt16LE(4)
+    const widths = Array.from({ length: count }, (_, i) => ico[6 + i * 16] || 256)
+    expect(widths).toEqual(expect.arrayContaining([16, 32]))
+
+    const manifest = JSON.parse(read('public/site.webmanifest'))
+    expect(manifest.theme_color).toBe('#1F3A68')
+    expect(manifest.background_color).toBe('#F7F4EE')
+    expect(read('src/app/layout.tsx')).toContain('href="/logo.svg"')
+  })
+
+  it('AC3: the header shows the 28 px mark and the serif wordmark, and goes to /', async () => {
+    mockRouter.setCurrentUrl('/projects')
+    renderHeader()
+
+    const home = screen.getByRole('button', { name: 'Universiteams Icon' })
+    const mark = home.querySelector('img')
+    expect(mark).toHaveAttribute('src', '/logo.svg')
+    expect(mark).toHaveAttribute('width', '28')
+    expect(mark).toHaveAttribute('height', '28')
+
+    const wordmark = screen.getByText('Universiteams')
+    expect(home).toContainElement(wordmark)
+    expect(wordmark).toHaveStyle({ fontWeight: '700', color: 'var(--ut-ink)' })
+    expect(wordmark.style.fontFamily).toContain('var(--font-source-serif)')
+    expect(read('src/app/fonts.ts')).toMatch(/weight: \[[^\]]*'700'/)
+
+    await userEvent.click(home)
+    expect(mockRouter).toMatchObject({ asPath: '/' })
+  })
+
+  it('AC4: the splash screen shows the 96 px mark and the wordmark on the paper of the mode', () => {
+    const { container } = render(<SplashLogo />)
+
+    const mark = screen.getByRole('img', { name: 'Universiteams' })
+    expect(mark).toHaveAttribute('src', '/logo.svg')
+    expect(mark).toHaveAttribute('width', '96')
+    expect(screen.getByText('Universiteams')).toHaveStyle({ color: 'var(--ut-ink)' })
+    expect(container.firstChild).toHaveStyle({ background: 'var(--ut-paper)' })
+
+    const source = read('components/Common/Loader/SplashLogo.tsx')
+    expect(source).not.toMatch(/radial-gradient|borderRadius|Roboto|#00063f/)
+  })
+
+  it('AC5: at 390 px the wordmark fits on one line, and it hides below 360 px', () => {
+    renderHeader()
+    const wordmark = screen.getByText('Universiteams')
+    expect(wordmark).toHaveStyle({ whiteSpace: 'nowrap' })
+
+    const css = read('components/Common/Logo/Logo.module.css')
+    expect(css).toMatch(/@media \(max-width: 359px\)\s*{\s*\.wordmark\s*{\s*display: none;/)
+  })
+})
