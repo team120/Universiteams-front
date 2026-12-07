@@ -1,8 +1,8 @@
 import React from 'react'
-import Image from 'next/image'
-import { ActionIcon, Burger, Center, Container, Group } from '@mantine/core'
+import { ActionIcon, Burger, Center, Container, Group, UnstyledButton } from '@mantine/core'
 import { IconSunMoon } from '@tabler/icons-react'
 
+import Logo from '@/components/Common/Logo/Logo'
 import SearchBar from '@/components/Common/SearchBar/SearchBar'
 import { useRouter } from 'next/navigation'
 import useSidebarStore from '../useSidebarStore'
@@ -21,17 +21,16 @@ const Header = (props: HeaderProps) => {
 
   return (
     <>
-      <Group ml={15} h="100%" gap="xs">
+      <Group ml={15} h="100%" gap="xs" wrap="nowrap">
         {props.showNavAndSearch && (
           <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
         )}
-        <ActionIcon
-          variant="transparent"
-          color="blue.4"
+        <UnstyledButton
           onClick={() => router.push('/')}
-          aria-label="Universiteams Icon">
-          <Image src="/favicon.ico" alt="Project favicon" width={32} height={32} />
-        </ActionIcon>
+          aria-label="Universiteams Icon"
+          style={{ display: 'flex', flexShrink: 0 }}>
+          <Logo size={28} fontSize={18} compact />
+        </UnstyledButton>
         <ActionIcon
           variant="filled"
           color="orange.4"
@@ -40,7 +39,7 @@ const Header = (props: HeaderProps) => {
           <IconSunMoon style={{ width: '70%', height: '70%' }} stroke={1.5} />
         </ActionIcon>
         {props.showNavAndSearch && (
-          <Container fluid>
+          <Container fluid style={{ flex: 1, minWidth: 0 }}>
             <Center>
               <SearchBar />
             </Center>

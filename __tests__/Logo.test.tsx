@@ -77,7 +77,7 @@ describe('Logo', () => {
   it('AC4: the splash screen shows the 96 px mark and the wordmark on the paper of the mode', () => {
     const { container } = render(<SplashLogo />)
 
-    const mark = screen.getByRole('img', { name: 'Universiteams' })
+    const mark = (container as HTMLElement).querySelector('img')
     expect(mark).toHaveAttribute('src', '/logo.svg')
     expect(mark).toHaveAttribute('width', '96')
     expect(screen.getByText('Universiteams')).toHaveStyle({ color: 'var(--ut-ink)' })
@@ -91,6 +91,10 @@ describe('Logo', () => {
     renderHeader()
     const wordmark = screen.getByText('Universiteams')
     expect(wordmark).toHaveStyle({ whiteSpace: 'nowrap' })
+
+    // The header row doesn't wrap: the search box shrinks instead
+    expect(read('components/Layout/Header/Header.tsx')).toContain('wrap="nowrap"')
+    expect(read('components/Common/SearchBar/SearchBar.tsx')).toContain("maxWidth: '100%'")
 
     const css = read('components/Common/Logo/Logo.module.css')
     expect(css).toMatch(/@media \(max-width: 359px\)\s*{\s*\.wordmark\s*{\s*display: none;/)

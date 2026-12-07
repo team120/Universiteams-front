@@ -59,6 +59,8 @@ const SearchBar = () => {
         placeholder={`Buscar ${pathname === '/users' ? 'usuarios' : 'proyectos'}`}
         style={{
           width: isMobile ? '55vw' : '55vw',
+          // Shrinks with the header on phones, so the logo keeps its room
+          maxWidth: '100%',
         }}
         value={generalSearch}
         onChange={(event) => setGeneralSearch(event.currentTarget.value)}

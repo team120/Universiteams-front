@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Universiteams">
+  <rect width="64" height="64" rx="14" fill="#1F3A68"/>
+  <path d="M21 31v9.5a11 11 0 0 0 22 0V31" fill="none" stroke="#F7F4EE" stroke-width="8"/>
+  <path d="M20 25.5V31c3.5 3 20.5 3 24 0v-5.5L32 30.5z" fill="#A9B9D6"/>
+  <path d="M10 22 32 13l22 9-22 9z" fill="#F7F4EE"/>
+  <path d="M32 22l13 4.5V35" fill="none" stroke="#A9B9D6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="45" cy="37" r="3" fill="#A9B9D6"/>
+</svg>
