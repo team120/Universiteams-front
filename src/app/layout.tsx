@@ -13,6 +13,7 @@ import { COLOR_SCHEME_STORAGE_KEY, DEFAULT_COLOR_SCHEME } from './colorScheme'
 import Theme, { cssVariablesResolver } from './theme'
 import { inter, sourceSerif } from './fonts'
 import Layout from '@/components/Layout/Layout'
+import HeadIcons from '@/components/Layout/HeadIcons'
 import { Notifications } from '@mantine/notifications'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClient } from '../../utils/query/queryClient'
@@ -36,10 +37,7 @@ const App = ({ children }: { children: React.ReactNode }) => {
         />
         <title>Universiteams</title>
         <meta name="description" content="Pro Scientific Dissemination & Volunteering" />
-        <link rel="icon" href="/favicon.ico" sizes="32x32" />
-        <link rel="icon" href="/logo.svg" type="image/svg+xml" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <link rel="manifest" href="/site.webmanifest" />
+        <HeadIcons />
       </head>
       <body>
         <QueryClientProvider client={queryClient}>
