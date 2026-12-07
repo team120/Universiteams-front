@@ -1,0 +1,91 @@
+// Mantine component states of the design system (docs/design/design-system.html).
+// Sizes, colors and typography are in src/app/themeComponents.ts; this file holds what the
+// theme can't express: focus ring, hover and pseudo elements.
+
+.mantine-Button-root,
+.mantine-ActionIcon-root,
+.mantine-Pagination-control,
+.mantine-Tabs-tab,
+.mantine-SegmentedControl-label,
+.mantine-Checkbox-input,
+.mantine-Switch-input,
+.mantine-Menu-item {
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ut-focus);
+  }
+}
+
+.mantine-Input-input:focus,
+.mantine-Input-input:focus-within {
+  outline: none;
+  border-color: var(--ut-accent-text);
+  box-shadow: var(--ut-focus);
+}
+
+.mantine-Input-input[data-error] {
+  border-color: var(--ut-danger);
+}
+
+// Field error: an alert icon before the text
+.mantine-InputWrapper-error {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  &::before {
+    content: '';
+    flex: none;
+    width: 14px;
+    height: 14px;
+    background-color: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 8v4M12 16h.01'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+}
+
+.mantine-Tabs-tab {
+  &[data-active] {
+    color: var(--ut-ink);
+    font-weight: 600;
+    border-bottom: 2px solid var(--ut-accent);
+  }
+
+  &:hover:not([data-active]) {
+    background-color: transparent;
+    color: var(--ut-ink);
+  }
+}
+
+.mantine-Table-tr:hover .mantine-Table-td {
+  background-color: var(--ut-sunken);
+}
+
+.mantine-Skeleton-root {
+  &::before {
+    background-color: var(--ut-sunken);
+  }
+
+  &::after {
+    background-color: var(--ut-line);
+  }
+}
+
+.mantine-Menu-item:hover,
+.mantine-Menu-item[data-hovered] {
+  background-color: var(--ut-sunken);
+}
+
+.mantine-Pagination-control[data-active] {
+  background-color: var(--ut-accent);
+  color: var(--mantine-color-white);
+}
+
+// SegmentedControl: 26 px for xs, 32 px for the default size, 38 px for lg
+.mantine-SegmentedControl-root {
+  --sc-padding-xs: 2px 8px;
+  --sc-padding-sm: 5px 12px;
+  --sc-padding-md: 7px 14px;
+  --sc-padding-lg: 9px 16px;
+  --sc-padding-xl: 11px 18px;
+}

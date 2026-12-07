@@ -1,0 +1,230 @@
+import '@testing-library/jest-dom/extend-expect'
+import fs from 'fs'
+import path from 'path'
+import React from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import {
+  ActionIcon,
+  Button,
+  DEFAULT_THEME,
+  MantineProvider,
+  MantineTheme,
+  TextInput,
+  mergeMantineTheme,
+} from '@mantine/core'
+import Theme, { cssVariablesResolver } from '../src/app/theme'
+import { CONTROL_HEIGHTS, themeComponents } from '../src/app/themeComponents'
+import EmptyState from '../components/Common/EmptyState/EmptyState'
+import ErrorState from '../components/Common/ErrorState/ErrorState'
+
+const theme = mergeMantineTheme(DEFAULT_THEME, Theme) as MantineTheme
+const read = (file: string) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8')
+const scss = read('styles/components/_mantine.scss')
+
+const renderThemed = (ui: React.ReactElement) =>
+  render(
+    <MantineProvider theme={Theme} cssVariablesResolver={cssVariablesResolver}>
+      {ui}
+    </MantineProvider>
+  )
+
+const varsOf = (name: keyof typeof themeComponents, part: string) => {
+  const vars = (
+    themeComponents[name] as unknown as { vars: (t: unknown, p: unknown) => unknown }
+  ).vars(theme, {}) as Record<string, Record<string, string>>
+  return vars[part]
+}
+
+describe('Component styles', () => {
+  it('AC1: compact sizes: 32 px by default, 26 px for xs and 38 px for lg, 13 px text, radius md', () => {
+    expect(CONTROL_HEIGHTS.sm[0]).toBe('26px')
+    expect(CONTROL_HEIGHTS.sm[1]).toBe('32px')
+    expect(CONTROL_HEIGHTS.sm[3]).toBe('38px')
+    expect(CONTROL_HEIGHTS.md[0]).toBe('26px')
+    expect(CONTROL_HEIGHTS.md[2]).toBe('32px')
+    expect(CONTROL_HEIGHTS.md[3]).toBe('38px')
+    // Button, Input (TextInput, Textarea, Select, MultiSelect, PasswordInput, DateInput): default size sm
+    expect(varsOf('Button', 'root')).toMatchObject({
+      '--button-height-xs': '26px',
+      '--button-height-sm': '32px',
+      '--button-height-lg': '38px',
+    })
+    expect(varsOf('Input', 'wrapper')).toMatchObject({
+      '--input-height-xs': '26px',
+      '--input-height-sm': '32px',
+      '--input-height-lg': '38px',
+    })
+    // ActionIcon and Pagination: default size md
+    expect(varsOf('ActionIcon', 'root')).toMatchObject({
+      '--ai-size-xs': '26px',
+      '--ai-size-md': '32px',
+      '--ai-size-lg': '38px',
+    })
+    expect(varsOf('Pagination', 'root')).toMatchObject({
+      '--pagination-control-size-xs': '26px',
+      '--pagination-control-size-md': '32px',
+      '--pagination-control-size-lg': '38px',
+    })
+    expect(scss).toContain('.mantine-SegmentedControl-root')
+    expect(scss).toContain('--sc-padding-sm: 5px 12px')
+    expect(theme.fontSizes.sm).toBe('13px')
+    expect(theme.radius.md).toBe('6px')
+    expect(theme.defaultRadius).toBe('md')
+  })
+
+  it('AC1: a rendered button and input carry the compact height variables', () => {
+    renderThemed(
+      <>
+        <Button>Guardar</Button>
+        <TextInput label="Nombre" />
+        <ActionIcon aria-label="Cerrar" />
+      </>
+    )
+    expect(screen.getByRole('button', { name: 'Guardar' }).getAttribute('style')).toContain(
+      '--button-height-sm: 32px'
+    )
+    expect(
+      screen.getByRole('textbox', { name: 'Nombre' }).parentElement?.getAttribute('style')
+    ).toContain('--input-height-sm: 32px')
+    expect(screen.getByRole('button', { name: 'Cerrar' }).getAttribute('style')).toContain(
+      '--ai-size-md: 32px'
+    )
+  })
+
+  it('AC2: button variants use the design tokens and the focus ring', () => {
+    const resolve = (variant: string, color?: string) =>
+      theme.variantColorResolver({ theme, variant, color: color ?? theme.primaryColor })
+    expect(resolve('subtle')).toMatchObject({
+      color: 'var(--ut-accent-text)',
+      hover: 'var(--ut-accent-soft)',
+    })
+    expect(resolve('filled', 'red')).toMatchObject({
+      background: 'var(--ut-danger)',
+      hover: 'var(--ut-danger-hover)',
+      color: 'var(--ut-on-danger)',
+    })
+    const vars = cssVariablesResolver(theme)
+    expect((vars.light as Record<string, string>)['--ut-on-danger']).toBe('#FFFFFF')
+    expect((vars.dark as Record<string, string>)['--ut-on-danger']).toBe('#1D1A16')
+    expect(theme.colors.ink[7]).toBe('#1F3A68')
+    expect((vars.light as Record<string, string>)['--mantine-color-default-border']).toBe(
+      'var(--ut-line-2)'
+    )
+    expect(scss).toMatch(/\.mantine-Button-root[\s\S]*&:focus-visible[\s\S]*var\(--ut-focus\)/)
+    expect(scss).toContain('.mantine-Input-input:focus')
+  })
+
+  it('AC3: field label, description and error follow the design', () => {
+    const styles = themeComponents.InputWrapper.styles as unknown as Record<
+      string,
+      Record<string, unknown>
+    >
+    expect(styles.label).toMatchObject({ fontSize: 'var(--mantine-font-size-sm)', fontWeight: 600 })
+    expect(styles.description).toMatchObject({
+      fontSize: 'var(--mantine-font-size-xs)',
+      color: 'var(--ut-muted)',
+    })
+    expect(styles.error).toMatchObject({
+      fontSize: 'var(--mantine-font-size-xs)',
+      color: 'var(--ut-danger)',
+    })
+    expect(scss).toContain('.mantine-InputWrapper-error')
+    expect(scss).toContain('&::before')
+    expect(scss).toContain('border-color: var(--ut-danger)')
+    const vars = cssVariablesResolver(theme)
+    expect((vars.light as Record<string, string>)['--mantine-color-error']).toBe('var(--ut-danger)')
+  })
+
+  it('AC3: a field with an error renders it next to the input', () => {
+    renderThemed(<TextInput label="Correo" description="Tu correo" error="Correo inválido" />)
+    expect(screen.getByText('Correo inválido')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Correo' })).toBeInvalid()
+  })
+
+  it('AC4: badges, tabs, avatars, tables, menus, modals and notifications follow the design', () => {
+    const c = themeComponents as unknown as Record<
+      string,
+      { styles?: Record<string, Record<string, unknown>>; defaultProps?: Record<string, unknown> }
+    >
+    expect(c.Badge.defaultProps).toMatchObject({ variant: 'outline' })
+    expect(c.Badge.styles?.root).toMatchObject({ textTransform: 'uppercase' })
+    expect(scss).toContain('border-bottom: 2px solid var(--ut-accent)')
+    expect(c.Avatar.styles?.placeholder).toMatchObject({
+      backgroundColor: 'var(--ut-accent-soft)',
+      color: 'var(--ut-accent-soft-ink)',
+    })
+    expect(c.Table.styles?.th).toMatchObject({ backgroundColor: 'var(--ut-sunken)' })
+    expect(c.Menu.styles?.dropdown).toMatchObject({ boxShadow: 'var(--ut-shadow-pop)' })
+    expect(c.Modal.styles?.content).toMatchObject({ boxShadow: 'var(--ut-shadow-pop)' })
+    expect(c.Modal.defaultProps).toMatchObject({ radius: 'xl' })
+    expect(c.Notification.styles?.root).toMatchObject({ boxShadow: 'var(--ut-shadow-pop)' })
+    expect(c.Checkbox.defaultProps).toMatchObject({ radius: 'sm' })
+    expect(scss).toContain('.mantine-Skeleton-root')
+  })
+
+  it('AC5: Paper and Card are a surface with a 1 px line border, radius lg and no shadow', () => {
+    const c = themeComponents as unknown as Record<
+      string,
+      { styles: { root: Record<string, unknown> }; defaultProps: Record<string, unknown> }
+    >
+    for (const name of ['Paper', 'Card']) {
+      expect(c[name].defaultProps).toMatchObject({ radius: 'lg', withBorder: true })
+      expect(c[name].defaultProps.shadow).toBeUndefined()
+      expect(c[name].styles.root).toMatchObject({
+        backgroundColor: 'var(--ut-surface)',
+        borderColor: 'var(--ut-line)',
+      })
+    }
+  })
+
+  it('AC6: EmptyState renders the icon, an h2 title, the description and the action', () => {
+    renderThemed(
+      <EmptyState
+        icon={<svg data-testid="icon" />}
+        title="Sin resultados"
+        description="Probá con otros filtros"
+        action={<Button>Limpiar filtros</Button>}
+      />
+    )
+    expect(screen.getByTestId('empty-state')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Sin resultados' })).toBeInTheDocument()
+    expect(screen.getByText('Probá con otros filtros')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Limpiar filtros' })).toBeInTheDocument()
+    expect(screen.getByTestId('icon')).toBeInTheDocument()
+  })
+
+  it('AC6: EmptyState takes a heading level and an optional action', () => {
+    renderThemed(<EmptyState icon={null} title="Vacío" description="Nada" titleOrder={3} />)
+    expect(screen.getByRole('heading', { level: 3, name: 'Vacío' })).toBeInTheDocument()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('AC7: ErrorState shows the default title and calls onRetry from "Reintentar"', async () => {
+    const onRetry = jest.fn()
+    renderThemed(<ErrorState description="No pudimos cargar los proyectos" onRetry={onRetry} />)
+    expect(screen.getByTestId('error-state')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Algo salió mal' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+    expect(onRetry).toHaveBeenCalledTimes(1)
+  })
+
+  it('AC7: ErrorState accepts a custom title', () => {
+    renderThemed(<ErrorState title="Falló" description="x" onRetry={jest.fn()} />)
+    expect(screen.getByRole('heading', { name: 'Falló' })).toBeInTheDocument()
+  })
+
+  it('AC8: both states wrap inside the viewport with no fixed width', () => {
+    renderThemed(
+      <>
+        <EmptyState icon={null} title="Vacío" description="Nada" />
+        <ErrorState description="Error" onRetry={jest.fn()} />
+      </>
+    )
+    for (const id of ['empty-state', 'error-state']) {
+      const style = screen.getByTestId(id).getAttribute('style') ?? ''
+      expect(style).not.toMatch(/(^|;)\s*width:/)
+      expect(style).toContain('max-width: 100%')
+    }
+  })
+})
