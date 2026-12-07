@@ -18,6 +18,10 @@ Then install Make with the following command:
 $ choco install make
 ```
 
+## Fonts
+
+Inter and Source Serif 4 are self-hosted with `next/font/google` (`src/app/fonts.ts`). `next build` and `next dev` download them from Google Fonts at build time, so the build needs network access; at runtime nothing is requested from Google.
+
 ## Environment variables
 
 Copy [`.env.example`](.env.example) to `.env.local`:
@@ -105,6 +109,7 @@ Each post's `post-card-comment-count` is a button with `aria-expanded` ("N comen
 The UI is automated by a separate Playwright framework, so the DOM is part of the contract (accessible names, `data-testid`s, UI texts).
 
 - Since Mantine 9, the input of every `Select` and `MultiSelect` has the ARIA role `combobox` (it was `textbox`); accessible names are unchanged. Use `getByRole('combobox', { name })`. Date inputs are still `textbox`. The affected inputs are listed in [Universiteams-QA-Automation#40](https://github.com/JAcciarri/Universiteams-QA-Automation/issues/40).
+- The app is in light mode by default, whatever the system setting. Dark is only used when the user picks it (header theme button or `mod+J`); the choice is saved in `localStorage` under `mantine-color-scheme`. A browser with no saved choice therefore renders the light theme (page background `#F7F4EE`).
 
 ## Technologies used
 
