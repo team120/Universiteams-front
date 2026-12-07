@@ -22,6 +22,15 @@ $ choco install make
 
 Inter and Source Serif 4 are self-hosted with `next/font/google` (`src/app/fonts.ts`). `next build` and `next dev` download them from Google Fonts at build time, so the build needs network access; at runtime nothing is requested from Google.
 
+## Component styles
+
+The design system's component defaults live in `src/app/themeComponents.ts` (sizes, variants, fields, badges, tabs, tables, menus, modals, notifications, `Paper` and `Card`) and `styles/components/_mantine.scss` (focus ring, hover, field error icon). They apply to every Mantine component, so don't restyle them per use.
+
+- Controls are compact: 32 px high by default, 26 px for `size="xs"` and 38 px for `size="lg"`, with 13 px text.
+- `Badge` is an outlined, uppercase, muted badge by default (`variant="outline"`, `color="gray"`).
+- `Paper` and `Card` are a surface with a 1 px border, radius lg and no shadow.
+- `components/Common/EmptyState` and `ErrorState` are the shared empty and error states (`data-testid` `empty-state` and `error-state`). `ErrorState` shows "Algo salió mal" and a "Reintentar" button that calls `onRetry`.
+
 ## Environment variables
 
 Copy [`.env.example`](.env.example) to `.env.local`:

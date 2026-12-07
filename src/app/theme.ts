@@ -9,6 +9,7 @@ import {
   MantineColorsTuple,
 } from '@mantine/core'
 import { darkVariables, lightVariables } from './tokens'
+import { themeComponents } from './themeComponents'
 
 const ink: MantineColorsTuple = [
   '#EEF2F8',
@@ -41,6 +42,9 @@ export const cssVariablesResolver: CSSVariablesResolver = (theme) => {
       '--mantine-color-default-color': 'var(--ut-ink)',
       '--mantine-color-placeholder': 'var(--ut-faint)',
       '--mantine-color-anchor': 'var(--ut-accent-text)',
+      '--mantine-color-error': 'var(--ut-danger)',
+      '--ut-on-danger': '#FFFFFF',
+      '--ut-focus': '0 0 0 3px rgba(31, 58, 104, 0.35)',
     },
     dark: {
       ...v8.dark,
@@ -54,17 +58,46 @@ export const cssVariablesResolver: CSSVariablesResolver = (theme) => {
       '--mantine-color-default-color': 'var(--ut-ink)',
       '--mantine-color-placeholder': 'var(--ut-faint)',
       '--mantine-color-anchor': 'var(--ut-accent-text)',
+      '--mantine-color-error': 'var(--ut-danger)',
+      '--ut-on-danger': '#1D1A16',
+      '--ut-focus': '0 0 0 3px rgba(157, 182, 227, 0.45)',
     },
   }
 }
 
-// Mantine 9 paints the light variant of a shaded color (color="pink.6") as a solid fill, which hides
-// the text. Keep the Mantine 7 look: a 10% tint of the shade, in the shade's color.
+// Variant colors:
+// - filled red: the danger token; subtle on the primary color: accent-text on accent-soft;
+//   outline gray (the default Badge): muted text and a line-2 border.
+// - light on a shaded color (color="pink.6"): Mantine 9 paints it as a solid fill, which hides the
+//   text. Keep the Mantine 7 look: a 10% tint of the shade, in the shade's color.
 const variantColorResolver: VariantColorsResolver = (input) => {
   const parsed = parseThemeColor({
     color: input.color || input.theme.primaryColor,
     theme: input.theme,
   })
+  const isPrimary = !input.color || input.color === input.theme.primaryColor
+  if (input.variant === 'filled' && input.color === 'red') {
+    return {
+      ...defaultVariantColorsResolver(input),
+      background: 'var(--ut-danger)',
+      hover: 'var(--ut-danger-hover)',
+      color: 'var(--ut-on-danger)',
+    }
+  }
+  if (input.variant === 'subtle' && isPrimary) {
+    return {
+      ...defaultVariantColorsResolver(input),
+      color: 'var(--ut-accent-text)',
+      hover: 'var(--ut-accent-soft)',
+    }
+  }
+  if (input.variant === 'outline' && input.color === 'gray') {
+    return {
+      ...defaultVariantColorsResolver(input),
+      color: 'var(--ut-muted)',
+      border: '1px solid var(--ut-line-2)',
+    }
+  }
   if (input.variant === 'light' && parsed.isThemeColor && parsed.shade !== undefined) {
     const shade = input.theme.colors[parsed.color][parsed.shade]
     return {
@@ -89,8 +122,7 @@ const Theme = createTheme({
   variantColorResolver,
   // Mantine 9 raised 'medium' (input labels) from 500 to 600
   fontWeights: { regular: '400', medium: '500', bold: '700' },
-  // Mantine 8 shows a dot in the Switch thumb by default
-  components: { Switch: { defaultProps: { withThumbIndicator: false } } },
+  components: themeComponents,
   shadows: {
     md: '1px 1px 3px rgba(0, 0, 0, .25)',
     xl: '5px 5px 3px rgba(0, 0, 0, .25)',
