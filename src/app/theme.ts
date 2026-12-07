@@ -88,7 +88,7 @@ const variantColorResolver: VariantColorsResolver = (input) => {
       hover: 'var(--ut-accent-soft)',
     }
   }
-  if (input.variant === 'outline' && !input.color) {
+  if (input.variant === 'outline' && input.color === 'gray') {
     return {
       ...defaultVariantColorsResolver(input),
       color: 'var(--ut-muted)',

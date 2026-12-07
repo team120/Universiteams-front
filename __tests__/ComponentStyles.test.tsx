@@ -6,6 +6,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {
   ActionIcon,
+  Badge,
   Button,
   DEFAULT_THEME,
   MantineProvider,
@@ -161,6 +162,14 @@ describe('Component styles', () => {
     expect(c.Notification.styles?.root).toMatchObject({ boxShadow: 'var(--ut-shadow-pop)' })
     expect(c.Checkbox.defaultProps).toMatchObject({ radius: 'sm' })
     expect(scss).toContain('.mantine-Skeleton-root')
+  })
+
+  it('AC4: a Badge with no props renders muted with a line-2 border', () => {
+    renderThemed(<Badge>Formal</Badge>)
+    const style =
+      screen.getByText('Formal').closest('.mantine-Badge-root')?.getAttribute('style') ?? ''
+    expect(style).toContain('--badge-color: var(--ut-muted)')
+    expect(style).toContain('--badge-bd: 1px solid var(--ut-line-2)')
   })
 
   it('AC5: Paper and Card are a surface with a 1 px line border, radius lg and no shadow', () => {

@@ -72,7 +72,8 @@ export const themeComponents = {
     styles: { control: { fontSize: 'var(--mantine-font-size-sm)', fontWeight: 500 } },
   }),
   Badge: Badge.extend({
-    defaultProps: { variant: 'outline', radius: 'sm' },
+    // gray + outline resolves to the muted, line-2 look of the design's default badge
+    defaultProps: { variant: 'outline', color: 'gray', radius: 'sm' },
     styles: {
       root: {
         textTransform: 'uppercase',
