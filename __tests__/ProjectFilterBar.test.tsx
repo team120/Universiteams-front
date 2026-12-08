@@ -164,6 +164,8 @@ describe('ProjectFilterBar on a desktop width', () => {
     expect(chip('Ordenar: nombre ↑')).toBeInTheDocument()
   })
 
+  // Mantine's Menu.RadioItem doesn't report a pick of the checked item, so this pins the outcome;
+  // the bar's own guard behind it isn't reachable from here
   it('AC2: keeps the order when the current sort field is picked again', async () => {
     renderBar()
 
@@ -174,15 +176,26 @@ describe('ProjectFilterBar on a desktop width', () => {
     expect(chip('Ordenar: fecha creación ↓')).toBeInTheDocument()
   })
 
-  it("AC2: shows the default sort for a field this visitor can't sort by", async () => {
+  it("AC2: reads as the default sort for a field this visitor can't sort by, and lets them pick it", async () => {
     mockSearchParams = new URLSearchParams('sortBy=requestEnrollmentCount&order=DESC')
     renderBar()
 
     await userEvent.click(chip('Ordenar: fecha creación ↓'))
-    expect(await screen.findByRole('menuitemradio', { name: 'fecha creación' })).toHaveAttribute(
-      'aria-checked',
-      'true'
-    )
+    const items = await screen.findAllByRole('menuitemradio', { name: /nombre|fecha creación/ })
+    items.forEach((item) => expect(item).toHaveAttribute('aria-checked', 'false'))
+    await userEvent.click(screen.getByRole('menuitemradio', { name: 'fecha creación' }))
+
+    expect(lastUrl().searchParams.get('sortBy')).toBe('creationDate')
+  })
+
+  it('AC2: keeps every interest checked in a row before the URL catches up', async () => {
+    renderBar()
+
+    await userEvent.click(chip('Intereses'))
+    await userEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'Robótica' }))
+    await userEvent.click(screen.getByRole('menuitemcheckbox', { name: 'IoT' }))
+
+    expect(lastUrl().searchParams.getAll('interest')).toEqual(['1', '2'])
   })
 
   it('AC2: checks several interests without closing the menu', async () => {

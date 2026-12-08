@@ -327,4 +327,37 @@ describe('ProjectsPage', () => {
 
     expect(mockPush).toHaveBeenLastCalledWith('/projects?isFavorite=true&sortBy=name')
   })
+
+  it('AC5: gives the bar no count while the new filters load, not the previous ones', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const Harness = () => {
+      const [, setTick] = React.useState(0)
+      return (
+        <>
+          <button
+            onClick={() => {
+              mockSearch = 'type=Formal'
+              setTick(1)
+            }}>
+            filter
+          </button>
+          <ProjectsPage />
+        </>
+      )
+    }
+    render(
+      <QueryClientProvider client={queryClient}>
+        <Harness />
+      </QueryClientProvider>
+    )
+    await waitFor(() => expect(screen.getByTestId('project-filter-bar')).toHaveTextContent('2'))
+
+    mockedGet.mockImplementation((url: string) =>
+      url.includes('/projects') ? new Promise(() => undefined) : Promise.resolve({ data: [] })
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'filter' }))
+
+    expect(await screen.findByText('2 proyectos en la lista')).toBeInTheDocument()
+    expect(screen.getByTestId('project-filter-bar')).toHaveTextContent('undefined')
+  })
 })

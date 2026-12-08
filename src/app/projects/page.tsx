@@ -195,7 +195,8 @@ const ProjectsPage: NextPage = () => {
         facilities={facilities}
         departments={departments}
         interests={interests}
-        count={projects?.projectCount}
+        // The previous filters' count is no answer for the new ones
+        count={projectsQuery.isPlaceholderData ? undefined : projects?.projectCount}
       />
       {projectsQuery.isError ? (
         <ErrorState

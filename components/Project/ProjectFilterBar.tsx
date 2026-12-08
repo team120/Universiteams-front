@@ -96,6 +96,9 @@ const ProjectFilterBar = (props: ProjectFilterBarProps) => {
   const searchQuery = useSearchParams()
   const isPhone = useMediaQuery(phoneQuery, false, { getInitialValueInEffect: false })
   const [sheetOpened, setSheetOpened] = useState(false)
+  // The interests checked while their menu is open: the URL may not have caught up with the last
+  // check yet, and the next one must add to it, not to the URL's older list
+  const [checkedInterests, setCheckedInterests] = useState<string[] | null>(null)
 
   const setParam = (name: string, value: string | null) =>
     Url.setUrlParam(router, pathname, searchQuery, name, value, dependentFilterParams[name])
@@ -213,10 +216,10 @@ const ProjectFilterBar = (props: ProjectFilterBarProps) => {
   }
 
   // A field this visitor can't sort by (a shared link with "solicitudes", logged out) reads as the
-  // default sort, which is what they can pick
+  // default sort, but checks no item: picking any field, the default too, replaces it in the URL
   const sortLabel = labelOf(props.sortAttributes, sortBy)
-  const shownSortBy = sortLabel ? sortBy : ProjectSortAttribute.CreationDate
-  const shownSortLabel = sortLabel ?? labelOf(props.sortAttributes, shownSortBy)
+  const shownSortLabel =
+    sortLabel ?? labelOf(props.sortAttributes, ProjectSortAttribute.CreationDate)
   const arrow = order === Order.ASC ? '↑' : '↓'
   const moreCount = (isDown ? 1 : 0) + (dateFrom ? 1 : 0)
 
@@ -231,9 +234,9 @@ const ProjectFilterBar = (props: ProjectFilterBarProps) => {
         </Menu.Target>
         <Menu.Dropdown className={styles.dropdown}>
           <Menu.RadioGroup
-            value={shownSortBy}
-            // Picking the field already shown keeps the URL, so its order doesn't change
-            onChange={(value) => value !== shownSortBy && setParam('sortBy', value)}>
+            value={sortLabel ? sortBy : null}
+            // Picking the field already applied keeps the URL, so its order doesn't change
+            onChange={(value) => !(sortLabel && value === sortBy) && setParam('sortBy', value)}>
             {props.sortAttributes.map((attribute) => (
               <Menu.RadioItem key={attribute.value} value={attribute.value} closeMenuOnClick>
                 {attribute.label}
@@ -278,7 +281,11 @@ const ProjectFilterBar = (props: ProjectFilterBarProps) => {
         onChange={(value) => setParam('department', value)}
       />
 
-      <Menu position="bottom-start" shadow="md" closeOnItemClick={false}>
+      <Menu
+        position="bottom-start"
+        shadow="md"
+        closeOnItemClick={false}
+        onClose={() => setCheckedInterests(null)}>
         <Menu.Target>
           <FilterChip active={interests.length > 0}>
             {interests.length > 0 ? `Intereses · ${interests.length}` : 'Intereses'}
@@ -290,10 +297,11 @@ const ProjectFilterBar = (props: ProjectFilterBarProps) => {
             <Menu.Item disabled>No hay intereses</Menu.Item>
           ) : (
             <Menu.CheckboxGroup
-              value={interests}
-              onChange={(value) =>
+              value={checkedInterests ?? interests}
+              onChange={(value) => {
+                setCheckedInterests(value)
                 Url.replaceArrayInUrl(router, pathname, searchQuery, 'interest', value)
-              }>
+              }}>
               {props.interests.map((interest) => (
                 <Menu.CheckboxItem key={interest.value} value={interest.value}>
                   {interest.label}
