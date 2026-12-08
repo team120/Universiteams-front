@@ -11,7 +11,7 @@ import SelectItem from '@/entities/HelpTypes/SelectItem'
 import { Url } from '@/services/url'
 import { phoneQuery } from '@/components/Layout/phoneQuery'
 import ProjectFilterContent from './ProjectFilterContent'
-import { effectiveSort, projectBarFilterParams } from './projectFilters'
+import { dependentFilterParams, effectiveSort, projectBarFilterParams } from './projectFilters'
 import styles from './ProjectFilterBar.module.css'
 
 const typeOptions: SelectItem[] = [
@@ -97,7 +97,7 @@ const ProjectFilterBar = (props: ProjectFilterBarProps) => {
   const [sheetOpened, setSheetOpened] = useState(false)
 
   const setParam = (name: string, value: string | null) =>
-    Url.setUrlParam(router, pathname, searchQuery, name, value)
+    Url.setUrlParam(router, pathname, searchQuery, name, value, dependentFilterParams[name])
   const removeParams = (names: string[]) =>
     Url.removeUrlParams(router, pathname, searchQuery, names)
   const clearFilters = () => removeParams(projectBarFilterParams)
@@ -121,7 +121,7 @@ const ProjectFilterBar = (props: ProjectFilterBarProps) => {
       ? [
           {
             label: withValue('Universidad', labelOf(props.institutions, university)),
-            params: ['university'],
+            params: ['university', ...dependentFilterParams.university],
           },
         ]
       : []),
@@ -129,7 +129,7 @@ const ProjectFilterBar = (props: ProjectFilterBarProps) => {
       ? [
           {
             label: withValue('Regional', labelOf(props.facilities, facility)),
-            params: ['facility'],
+            params: ['facility', ...dependentFilterParams.facility],
           },
         ]
       : []),

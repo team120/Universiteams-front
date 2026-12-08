@@ -22,3 +22,10 @@ export const effectiveSort = (searchQuery: Pick<URLSearchParams, 'get'>) => {
     order: order || (sortBy ? Order.ASC : Order.DESC),
   }
 }
+
+// A regional belongs to a university, and a department to a regional:
+// changing or removing one drops the filters below it
+export const dependentFilterParams: Record<string, string[]> = {
+  university: ['facility', 'department'],
+  facility: ['department'],
+}

@@ -12,7 +12,7 @@ import Theme from 'src/app/theme'
 import { Order } from '@/entities/HelpTypes/Order'
 import SelectItem from '@/entities/HelpTypes/SelectItem'
 import { Url } from '@/services/url'
-import { effectiveSort } from './projectFilters'
+import { dependentFilterParams, effectiveSort } from './projectFilters'
 
 interface ProjectFilterContentProps {
   sortAttributes: SelectItem[]
@@ -63,11 +63,25 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
   }
 
   const handleUniversityChange = (value: string | null) => {
-    Url.setUrlParam(router, pathname, searchQuery, 'university', value)
+    Url.setUrlParam(
+      router,
+      pathname,
+      searchQuery,
+      'university',
+      value,
+      dependentFilterParams.university
+    )
   }
 
   const handleFacilityChange = (value: string | null) => {
-    Url.setUrlParam(router, pathname, searchQuery, 'facility', value)
+    Url.setUrlParam(
+      router,
+      pathname,
+      searchQuery,
+      'facility',
+      value,
+      dependentFilterParams.facility
+    )
   }
 
   const handleDepartmentChange = (value: string | null) => {

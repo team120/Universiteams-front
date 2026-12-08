@@ -81,4 +81,13 @@ describe('ProjectFilterContent selects', () => {
     expect(mockPush.mock.lastCall[0]).not.toContain('university')
     expect(mockPush.mock.lastCall[0]).toContain('type=Formal')
   })
+
+  it('should drop the regional and the department when the university is cleared', async () => {
+    mockSearchParams = new URLSearchParams('university=1&facility=5&department=3&type=Formal')
+    renderFilter()
+
+    await userEvent.click(clearButton('Universidad') as Element)
+
+    expect(mockPush.mock.lastCall[0]).toBe('/projects?type=Formal')
+  })
 })

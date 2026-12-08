@@ -7,9 +7,12 @@ export const Url = {
     pathname: string,
     searchQuery: ReadonlyURLSearchParams,
     paramName: string,
-    value: string | null
+    value: string | null,
+    // Parameters that depend on this one, removed in the same navigation
+    alsoRemove: string[] = []
   ): ReadonlyURLSearchParams => {
     const currentUrlParams = new URLSearchParams(searchQuery.toString())
+    alsoRemove.forEach((name) => currentUrlParams.delete(name))
 
     if (value === null || value === undefined || value === '') {
       currentUrlParams.delete(paramName)

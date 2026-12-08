@@ -82,6 +82,35 @@ describe('ProjectFilterBar on a desktop width', () => {
     expect(lastUrl().searchParams.get('university')).toBe('1')
   })
 
+  it.each([
+    ['UBA', '1'],
+    ['Todas', null],
+  ])(
+    'AC2: drops the regional and the department when the university changes to %s',
+    async (option, university) => {
+      mockSearchParams = new URLSearchParams('university=1&facility=5&department=3&type=Formal')
+      renderBar()
+
+      await userEvent.click(chip('Universidad: UTN'))
+      await userEvent.click(await screen.findByRole('menuitemradio', { name: option }))
+
+      expect(lastUrl().searchParams.get('university')).toBe(option === 'UBA' ? '2' : university)
+      expect(lastUrl().searchParams.has('facility')).toBe(false)
+      expect(lastUrl().searchParams.has('department')).toBe(false)
+      expect(lastUrl().searchParams.get('type')).toBe('Formal')
+    }
+  )
+
+  it('AC2: drops the department when the regional changes', async () => {
+    mockSearchParams = new URLSearchParams('university=1&facility=5&department=3')
+    renderBar()
+
+    await userEvent.click(chip('Regional: Regional Rosario'))
+    await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Todas' }))
+
+    expect(lastUrl().search).toBe('?university=1')
+  })
+
   it('AC2: removes the university with "Todas"', async () => {
     mockSearchParams = new URLSearchParams('university=2&generalSearch=redes')
     renderBar()
@@ -248,6 +277,15 @@ describe('ProjectFilterBar on a phone', () => {
     await userEvent.click(within(bar).getByRole('button', { name: 'Quitar filtro Tipo: Formal' }))
 
     expect(lastUrl().search).toBe('?university=1&generalSearch=redes')
+  })
+
+  it('AC5: removing the university chip drops the regional and the department too', async () => {
+    mockSearchParams = new URLSearchParams('university=1&facility=5&department=3&type=Formal')
+    renderBar()
+
+    await userEvent.click(chip('Quitar filtro Universidad: UTN'))
+
+    expect(lastUrl().search).toBe('?type=Formal')
   })
 
   it('AC5: shows a plain "Filtros" chip when no filter is applied', () => {
