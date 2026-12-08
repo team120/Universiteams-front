@@ -1,9 +1,9 @@
 'use client'
-import React, { useState, useMemo, useEffect } from 'react'
+import React, { useState, useMemo, useEffect, useRef } from 'react'
 import { NextPage } from 'next'
 import { useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
-import { Alert, Center, Pagination } from '@mantine/core'
+import { Group, Pagination, Text } from '@mantine/core'
 
 import { CurrentUserQueryOptions } from '@/services/currentUser'
 import { DepartmentsQueryKey, ResearchDepartments } from '@/services/departments'
@@ -15,11 +15,14 @@ import { ProjectQueryOptions } from '@/services/projects'
 import Filter from '@/components/Common/Filter/Filter'
 import { Order } from '@/entities/HelpTypes/Order'
 import ProjectFilterContent from '@/components/Project/ProjectFilterContent'
+import ProjectsHeader from '@/components/Project/ProjectsHeader'
 import ProjectsList from '@/components/Project/ProjectsList'
+import ErrorState from '@/components/Common/ErrorState/ErrorState'
+import { projectsView } from '@/components/Layout/Navbar/navigation'
 import { ProjectSortAttribute, RequestState } from '@/entities/Project/ProjectInList'
 
 const ProjectsPage: NextPage = () => {
-  const projectsPerPage = 5
+  const projectsPerPage = 10
   const [currentPage, setCurrentPage] = useState(1)
 
   const { data: currentUser, error: errorCurrentUser } = useQuery(
@@ -142,18 +145,47 @@ const ProjectsPage: NextPage = () => {
   }, [interestsQuery.data])
 
   // A failed request must not leave the previous results on screen
-  const projects = projectsQuery.isError ? undefined : projectsQuery.data
+  // Nor the previous view's results (kept as placeholder) under the new view's heading
+  const view = projectsView(searchQuery)
+  const loadedView = useRef(view)
+  if (!projectsQuery.isPlaceholderData) loadedView.current = view
+  const isStale = projectsQuery.isPlaceholderData && loadedView.current !== view
+  const projects = projectsQuery.isError || isStale ? undefined : projectsQuery.data
 
   const generalSearch = searchQuery.get('generalSearch') ?? ''
   const searchTooShort = generalSearch.length > 0 && generalSearch.length < 3
 
   const totalPages = projects?.projectCount ? Math.ceil(projects.projectCount / projectsPerPage) : 1
+  const canCreate = errorCurrentUser === null && currentUser?.isEmailVerified === true
+  // Filters beyond the view's own parameters (the view itself and the sort aren't filters).
+  // On the plain list (no recognized view) requestState and isFavorite do filter.
+  const filterParams = [
+    'generalSearch',
+    'university',
+    'facility',
+    'department',
+    'interest',
+    'user',
+    'type',
+    'isDown',
+    'dateFrom',
+    ...(view === 'all' ? ['requestState', 'isFavorite'] : []),
+  ]
+  const hasFilters = filterParams.some((name) => searchQuery.has(name))
+
+  const firstShown = (currentPage - 1) * projectsPerPage + 1
+  const lastShown = Math.min(currentPage * projectsPerPage, projects?.projectCount ?? 0)
 
   return (
     <>
+      <ProjectsHeader
+        view={view}
+        count={projects?.projectCount}
+        isLoading={projectsQuery.isPending || isStale}
+        hasFilters={hasFilters}
+        canCreate={canCreate}
+      />
       <Filter
-        counter={projects?.projectCount ?? 0}
-        newButtonDirection="/projects/new"
         content={
           <ProjectFilterContent
             sortAttributes={sortAttributes}
@@ -164,14 +196,23 @@ const ProjectsPage: NextPage = () => {
           />
         }>
         {projectsQuery.isError ? (
-          <Alert color="red" title="No se pudieron cargar los proyectos">
-            {searchTooShort && 'La búsqueda debe tener al menos 3 caracteres.'}
-          </Alert>
+          <ErrorState
+            title="No se pudieron cargar los proyectos"
+            description={
+              searchTooShort
+                ? 'La búsqueda debe tener al menos 3 caracteres.'
+                : 'Revisa tu conexión y vuelve a intentarlo.'
+            }
+            onRetry={searchTooShort ? undefined : () => projectsQuery.refetch()}
+          />
         ) : (
-          <ProjectsList projects={projects?.projects} />
+          <ProjectsList projects={projects?.projects} view={view} hasFilters={hasFilters} />
         )}
         {totalPages > 1 && (
-          <Center>
+          <Group justify="space-between" mt="md" gap="sm">
+            <Text c="dimmed" size="sm">
+              Mostrando {firstShown}–{lastShown} de {projects?.projectCount}
+            </Text>
             <Pagination
               value={currentPage}
               total={totalPages}
@@ -184,7 +225,7 @@ const ProjectsPage: NextPage = () => {
                 setCurrentPage(page)
               }}
             />
-          </Center>
+          </Group>
         )}
       </Filter>
     </>

@@ -26,6 +26,10 @@ export interface NavGroup {
   links: NavLink[]
 }
 
+const myProjectsLink = `/projects?requestState=${RequestState.Accepted}&requestState=${RequestState.Kicked}&sortBy=${ProjectSortAttribute.RequestEnrollmentCount}&inAscendingOrder=false`
+const myRequestsLink = `/projects?requestState=${RequestState.Pending}&requestState=${RequestState.Rejected}`
+const favoritesLink = '/projects?isFavorite=true'
+
 // The sidebar's groups, with the links each user sees (visitors, users, and admins)
 export const navGroups = (currentUser: CurrentUserInfo | null | undefined): NavGroup[] => {
   const groups: NavGroup[] = []
@@ -35,15 +39,15 @@ export const navGroups = (currentUser: CurrentUserInfo | null | undefined): NavG
       links: [
         {
           text: 'Mis Proyectos',
-          link: `/projects?requestState=${RequestState.Accepted}&requestState=${RequestState.Kicked}&sortBy=${ProjectSortAttribute.RequestEnrollmentCount}&inAscendingOrder=false`,
+          link: myProjectsLink,
           icon: IconBulb,
         },
         {
           text: 'Mis Solicitudes',
-          link: `/projects?requestState=${RequestState.Pending}&requestState=${RequestState.Rejected}`,
+          link: myRequestsLink,
           icon: IconSend,
         },
-        { text: 'Proyectos Favoritos', link: '/projects?isFavorite=true', icon: IconFolderHeart },
+        { text: 'Proyectos Favoritos', link: favoritesLink, icon: IconFolderHeart },
       ],
     })
   }
@@ -89,4 +93,14 @@ export const isCurrentLink = (link: string, pathname: string, params: Params) =>
   if (pathname !== path && !pathname.startsWith(`${path}/`)) return false
   const linkParams = new URLSearchParams(query)
   return filterParams.every((name) => sortedValues(linkParams, name) === sortedValues(params, name))
+}
+
+export type ProjectsView = 'all' | 'mine' | 'requests' | 'favorites'
+
+// The project list's view, recognized like the sidebar marks its links
+export const projectsView = (params: Params): ProjectsView => {
+  if (isCurrentLink(myProjectsLink, '/projects', params)) return 'mine'
+  if (isCurrentLink(myRequestsLink, '/projects', params)) return 'requests'
+  if (isCurrentLink(favoritesLink, '/projects', params)) return 'favorites'
+  return 'all'
 }
