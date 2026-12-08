@@ -80,9 +80,20 @@ describe('Cómoda density', () => {
     expect(scss).toMatch(/\.mantine-Paper-root \{\s*padding: var\(--ut-card-padding\)/)
   })
 
-  it('AC3: the main content area has the main padding', () => {
-    expect(scss).toContain('.mantine-AppShell-main')
-    expect(scss).toContain('padding: var(--ut-main-padding)')
+  it('AC3: the main padding is added to the AppShell offsets, not instead of them', () => {
+    const block = /\.mantine-AppShell-main\.mantine-AppShell-main \{([^}]*)\}/.exec(scss)?.[1] ?? ''
+    expect(block).toContain(
+      'padding-inline-start: calc(var(--app-shell-navbar-offset, 0rem) + var(--ut-main-padding-x))'
+    )
+    expect(block).toContain(
+      'padding-top: calc(var(--app-shell-header-offset, 0rem) + var(--ut-main-padding-y))'
+    )
+    expect(block).not.toMatch(/^\s*padding:/m)
+    const { variables } = cssVariablesResolver(theme)
+    expect(variables).toMatchObject({
+      '--ut-main-padding-x': '36px',
+      '--ut-main-padding-y': '28px',
+    })
   })
 })
 

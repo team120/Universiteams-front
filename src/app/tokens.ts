@@ -67,6 +67,8 @@ export const density = {
 export const densityVariables: Record<string, string> = {
   '--ut-card-padding': density.cardPadding,
   '--ut-main-padding': density.mainPadding,
+  '--ut-main-padding-y': '28px',
+  '--ut-main-padding-x': '36px',
   '--ut-gap': density.gap,
   '--ut-nav-item-py': density.navItemPaddingY,
 }
