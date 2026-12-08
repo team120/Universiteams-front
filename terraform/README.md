@@ -77,7 +77,13 @@ terraform apply
 terraform plan # No changes.
 ```
 
-Creating the project doesn't deploy anything. The first production deployment comes with the first release (step 7).
+Creating the project doesn't deploy anything.
+
+**Don't push to any pull request's branch until production has a deployment.** Vercel always makes a new project's first deployment production, whatever its branch. That's how a release branch's build took `www` on 2026-12-08. Deploy production first:
+- For a new project, that's the first release (step 7).
+- For a recreated one, run CD on the latest tag: **Actions** → **CD** → **Run workflow**, with the tag under **Use workflow from**.
+
+If it happens anyway, the next release replaces that deployment, and later pushes build previews again.
 
 ## 5. DNS at Porkbun
 
@@ -98,6 +104,20 @@ Check that both answer with the values on the card. Vercel then marks the domain
 ```bash
 dig +short universiteams.com A
 dig +short www.universiteams.com CNAME
+```
+
+If a card asks for a TXT record on `_vercel.universiteams.com` instead, another Vercel account still holds the domain. On 2026-12-08 the older account still held it, and until verification Vercel served that account's expired certificate. To verify:
+
+1. In Porkbun, add each `vc-domain-verify=…` value from the cards as its own TXT record with **Host** `_vercel`. Keep both records afterwards.
+2. Check that both values answer, then ask Vercel to verify, from `terraform/` with `.env` loaded:
+
+```bash
+dig +short _vercel.universiteams.com TXT
+for d in universiteams.com www.universiteams.com; do
+  curl -s -X POST -H "Authorization: Bearer $VERCEL_API_TOKEN" \
+    "https://api.vercel.com/v9/projects/$(terraform output -raw project_id)/domains/$d/verify?teamId=$(terraform output -raw team_id)" |
+    jq -c '{name, verified}'
+done
 ```
 
 Then add both values to [team120/Universiteams#301](https://github.com/team120/Universiteams/issues/301) (AC5) as `frontend_apex_ipv4` and `frontend_www_cname`.
@@ -170,5 +190,10 @@ To roll back, open **Actions** → **CD** → **Run workflow** and pick the prev
   1. Before a token expires, create a new one.
   2. Put it in `.env` or `production.env`. For the CD token, upload it again with `gh secret set --env production -R team120/Universiteams-front -f production.env`.
   3. Delete the old token.
+- **Recreating the project**, for example after it's deleted in the dashboard and applied again:
+  - Update the `www` CNAME at Porkbun and in #301: its target belongs to each project.
+  - If the domains needed TXT verification, replace the `_vercel` codes: new ones are issued too.
+  - Set `VERCEL_PROJECT_ID` again (step 6).
+  - Run CD on the latest tag before pushing to any pull request's branch (step 4).
 - **Tests:** `terraform test` runs the configuration against a mocked provider. It checks the project, the protection, the domains and the variables of each environment, and needs no credentials. CI runs it with `fmt -check` and `validate`.
 - **Leaving Vercel:** the app uses no Vercel-only runtime feature. Only `<Analytics />` and `<SpeedInsights />` in `src/app/layout.tsx` would need replacing.
