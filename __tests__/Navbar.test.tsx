@@ -4,6 +4,7 @@ import { act, render, screen, userEvent, waitFor, within } from '../utils/tests'
 import Layout from '@/components/Layout/Layout'
 import Navbar from '@/components/Layout/Navbar/Navbar'
 import { isCurrentLink } from '@/components/Layout/Navbar/navigation'
+import { phoneQuery } from '@/components/Layout/phoneQuery'
 import useSidebarStore from '@/components/Layout/useSidebarStore'
 import { CurrentUserInfo, UserSystemRole } from '@/services/currentUser'
 
@@ -195,6 +196,10 @@ describe('Navbar', () => {
     })
   })
 
+  it('treats widths below 576 px as a phone, so at 576 px the sidebar shows (the menu button hides from 576 px)', () => {
+    expect(phoneQuery).toBe('(max-width: 575.9px)')
+  })
+
   describe('AC4 and AC5: on a 390 px wide screen', () => {
     beforeEach(() => {
       mockIsPhone = true
@@ -216,7 +221,7 @@ describe('Navbar', () => {
 
       await userEvent.click(menuButton)
 
-      const drawer = await screen.findByRole('dialog')
+      const drawer = await screen.findByRole('dialog', { name: 'Menú' })
       expect(within(drawer).getByText('Universiteams')).toBeInTheDocument()
       expect(within(drawer).getByRole('button', { name: 'Cerrar menú' })).toBeInTheDocument()
       const nav = within(drawer).getByRole('navigation', { name: 'Principal' })

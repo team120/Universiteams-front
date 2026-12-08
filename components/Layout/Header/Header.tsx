@@ -9,7 +9,7 @@ import { useQuery } from '@tanstack/react-query'
 import { CurrentUserQueryOptions } from '@/services/currentUser'
 import Logo from '@/components/Common/Logo/Logo'
 import SearchBar from '@/components/Common/SearchBar/SearchBar'
-import Theme from 'src/app/theme'
+import { phoneQuery } from '../phoneQuery'
 import useSidebarStore from '../useSidebarStore'
 import AccountMenu from './AccountMenu'
 
@@ -22,7 +22,7 @@ const Header = (props: HeaderProps) => {
     opened: state.opened,
     open: state.open,
   }))
-  const isPhone = useMediaQuery(`(max-width: ${Theme.breakpoints?.sm})`, false, {
+  const isPhone = useMediaQuery(phoneQuery, false, {
     getInitialValueInEffect: false,
   })
   const { data: currentUser } = useQuery({

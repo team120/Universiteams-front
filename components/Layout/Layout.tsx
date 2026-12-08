@@ -4,7 +4,7 @@ import { AppShell, Drawer, useComputedColorScheme, useMantineColorScheme } from 
 import { useHotkeys, useMediaQuery } from '@mantine/hooks'
 
 import Constants from 'utils/string/Constants'
-import Theme from 'src/app/theme'
+import { phoneQuery } from './phoneQuery'
 import Header from './Header/Header'
 import Logo from '../Common/Logo/Logo'
 import SplashLogo from '../Common/Loader/SplashLogo'
@@ -21,7 +21,7 @@ const Layout = (props: Layout) => {
     close: state.close,
   }))
   const pathName = usePathname()
-  const isPhone = useMediaQuery(`(max-width: ${Theme.breakpoints?.sm})`, false, {
+  const isPhone = useMediaQuery(phoneQuery, false, {
     getInitialValueInEffect: false,
   })
   const [unloaded, setUnloaded] = useState(true)
@@ -72,16 +72,19 @@ const Layout = (props: Layout) => {
             <Navbar />
           </AppShell.Navbar>
         )}
-        <Drawer
-          opened={opened}
-          onClose={close}
-          position="left"
-          size={260}
-          hiddenFrom="sm"
-          title={<Logo size={28} fontSize={18} compact />}
-          closeButtonProps={{ 'aria-label': 'Cerrar menú' }}>
-          <Navbar onNavigate={close} />
-        </Drawer>
+        {/* Composed by hand so the dialog is named "Menú" (a Drawer title would name it after the logo) */}
+        <Drawer.Root opened={opened} onClose={close} position="left" size={260} hiddenFrom="sm">
+          <Drawer.Overlay />
+          <Drawer.Content aria-label="Menú">
+            <Drawer.Header>
+              <Logo size={28} fontSize={18} compact />
+              <Drawer.CloseButton aria-label="Cerrar menú" />
+            </Drawer.Header>
+            <Drawer.Body>
+              <Navbar onNavigate={close} />
+            </Drawer.Body>
+          </Drawer.Content>
+        </Drawer.Root>
         <AppShell.Main>{props.children}</AppShell.Main>
       </AppShell>
     )
