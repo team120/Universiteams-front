@@ -9,7 +9,7 @@ import { useQuery } from '@tanstack/react-query'
 import { CurrentUserQueryOptions } from '@/services/currentUser'
 import Logo from '@/components/Common/Logo/Logo'
 import SearchBar from '@/components/Common/SearchBar/SearchBar'
-import Theme from 'src/app/theme'
+import { phoneQuery } from '../phoneQuery'
 import useSidebarStore from '../useSidebarStore'
 import AccountMenu from './AccountMenu'
 
@@ -18,11 +18,11 @@ interface HeaderProps {
 }
 
 const Header = (props: HeaderProps) => {
-  const { opened, toggle } = useSidebarStore((state) => ({
+  const { opened, open } = useSidebarStore((state) => ({
     opened: state.opened,
-    toggle: state.toggle,
+    open: state.open,
   }))
-  const isPhone = useMediaQuery(`(max-width: ${Theme.breakpoints?.sm})`, false, {
+  const isPhone = useMediaQuery(phoneQuery, false, {
     getInitialValueInEffect: false,
   })
   const { data: currentUser } = useQuery({
@@ -87,7 +87,15 @@ const Header = (props: HeaderProps) => {
   return (
     <Group mx={15} h="100%" gap="xs" wrap="nowrap">
       <div style={{ display: hideBar ? 'none' : 'contents' }}>
-        <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
+        {/* Opens the navigation drawer, which has its own "Cerrar menú" */}
+        <Burger
+          opened={false}
+          onClick={open}
+          hiddenFrom="sm"
+          size="sm"
+          aria-label="Abrir menú"
+          aria-expanded={opened}
+        />
         {logo}
         {!isPhone && (
           <Container

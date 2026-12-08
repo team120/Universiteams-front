@@ -126,7 +126,13 @@ The UI is automated by a separate Playwright framework, so the DOM is part of th
 
 ## Top bar
 
-The top bar (`components/Layout/Header/`) shows the logo link (to `/`), the search and, at the right end, the account area (`AccountMenu.tsx`). A logged-in user gets a "Cuenta de <name>" button (initials and name) that opens a menu: "Editar Perfil", "Apariencia" (Claro / Oscuro, applied and saved at once) and "Cerrar Sesión". A visitor gets "Iniciar Sesión", "Crear cuenta" and a "Modo oscuro" on/off button (`aria-pressed`). The sidebar no longer has the user card or the login link. Below the `sm` breakpoint (576 px) the bar shows the burger, the logo, a "Buscar" button that opens the search at full width ("Cerrar búsqueda" or Escape closes it; what was typed is kept) and the avatar alone, or for a visitor the "Modo oscuro" button and "Iniciar Sesión". Pages without navigation show only the logo.
+The top bar (`components/Layout/Header/`) shows the logo link (to `/`), the search and, at the right end, the account area (`AccountMenu.tsx`). A logged-in user gets a "Cuenta de <name>" button (initials and name) that opens a menu: "Editar Perfil", "Apariencia" (Claro / Oscuro, applied and saved at once) and "Cerrar Sesión". A visitor gets "Iniciar Sesión", "Crear cuenta" and a "Modo oscuro" on/off button (`aria-pressed`). The sidebar no longer has the user card or the login link. Below the `sm` breakpoint (576 px) the bar shows the menu button ("Abrir menú"), the logo, a "Buscar" button that opens the search at full width ("Cerrar búsqueda" or Escape closes it; what was typed is kept) and the avatar alone, or for a visitor the "Modo oscuro" button and "Iniciar Sesión". Pages without navigation show only the logo.
+
+## Sidebar
+
+The sidebar (`components/Layout/Navbar/`) is a `nav` landmark named "Principal", 220 px wide, with the links in groups under small uppercase headings (`h2`): "Mi espacio" (Mis Proyectos, Mis Solicitudes, Proyectos Favoritos; logged-in users), "Explorar" (Proyectos, and Usuarios for logged-in users), "Catálogo" (Instituciones, Regionales, Departamentos; admins only) and "Información" (Sobre Nosotros, Ayuda). The groups and their links are defined in `navigation.ts`. The current link has `aria-current="page"`: it matches the path, or a page under it (a project's page marks "Proyectos"), and the `requestState` and `isFavorite` filters; search and sort don't count. Test ids: `navbar-group` on each group, `navbar-item` on each link.
+
+Below the `sm` breakpoint (576 px) the sidebar isn't rendered: "Abrir menú" in the top bar opens it as a drawer from the left (a dialog named "Menú", with the logo and "Cerrar menú"). It closes on "Cerrar menú", Escape, a click on the dimmed area, following a link, or when the screen grows to the desktop width; the focus stays in it while open and returns to "Abrir menú".
 
 ## Technologies used
 
