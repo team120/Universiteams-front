@@ -65,11 +65,15 @@ const SingleFilterMenu = (props: SingleFilterMenuProps) => {
           <Menu.RadioGroup
             value={props.value ?? ''}
             onChange={(value) => props.onChange(value || null)}>
-            <Menu.RadioItem value="" closeMenuOnClick>
+            <Menu.RadioItem data-testid="project-filter-option" value="" closeMenuOnClick>
               {props.allLabel}
             </Menu.RadioItem>
             {props.options.map((option) => (
-              <Menu.RadioItem key={option.value} value={option.value} closeMenuOnClick>
+              <Menu.RadioItem
+                data-testid="project-filter-option"
+                key={option.value}
+                value={option.value}
+                closeMenuOnClick>
                 {option.label}
               </Menu.RadioItem>
             ))}
@@ -238,17 +242,21 @@ const ProjectFilterBar = (props: ProjectFilterBarProps) => {
             // Picking the field already applied keeps the URL, so its order doesn't change
             onChange={(value) => !(sortLabel && value === sortBy) && setParam('sortBy', value)}>
             {props.sortAttributes.map((attribute) => (
-              <Menu.RadioItem key={attribute.value} value={attribute.value} closeMenuOnClick>
+              <Menu.RadioItem
+                data-testid="project-filter-option"
+                key={attribute.value}
+                value={attribute.value}
+                closeMenuOnClick>
                 {attribute.label}
               </Menu.RadioItem>
             ))}
           </Menu.RadioGroup>
           <Menu.Divider />
           <Menu.RadioGroup value={order} onChange={(value) => setParam('order', value)}>
-            <Menu.RadioItem value={Order.ASC} closeMenuOnClick>
+            <Menu.RadioItem data-testid="project-filter-option" value={Order.ASC} closeMenuOnClick>
               Ascendente
             </Menu.RadioItem>
-            <Menu.RadioItem value={Order.DESC} closeMenuOnClick>
+            <Menu.RadioItem data-testid="project-filter-option" value={Order.DESC} closeMenuOnClick>
               Descendente
             </Menu.RadioItem>
           </Menu.RadioGroup>
@@ -303,7 +311,10 @@ const ProjectFilterBar = (props: ProjectFilterBarProps) => {
                 Url.replaceArrayInUrl(router, pathname, searchQuery, 'interest', value)
               }}>
               {props.interests.map((interest) => (
-                <Menu.CheckboxItem key={interest.value} value={interest.value}>
+                <Menu.CheckboxItem
+                  data-testid="project-filter-option"
+                  key={interest.value}
+                  value={interest.value}>
                   {interest.label}
                 </Menu.CheckboxItem>
               ))}

@@ -91,3 +91,24 @@ describe('ProjectFilterContent selects', () => {
     expect(mockPush.mock.lastCall[0]).toBe('/projects?type=Formal')
   })
 })
+
+describe('ProjectFilterContent order', () => {
+  beforeEach(() => {
+    mockSearchParams = new URLSearchParams('')
+    mockPush.mockClear()
+  })
+
+  it.each([
+    ['', 'Orden descendente', 'ASC'],
+    // A sort field with no order is ascending in the API, so the toggle turns it descending
+    ['sortBy=name', 'Orden ascendente', 'DESC'],
+  ])('should show the order the API applies for "%s" and toggle it', async (search, name, next) => {
+    mockSearchParams = new URLSearchParams(search)
+    renderFilter()
+
+    await userEvent.click(screen.getByRole('button', { name }))
+
+    const params = new URL(mockPush.mock.lastCall[0], 'http://localhost').searchParams
+    expect(params.get('order')).toBe(next)
+  })
+})

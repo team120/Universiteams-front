@@ -77,6 +77,9 @@ describe('ProjectFilterBar on a desktop width', () => {
       'aria-checked',
       'true'
     )
+    expect(
+      screen.getAllByTestId('project-filter-option').map((option) => option.textContent)
+    ).toEqual(['Todas', 'UTN', 'UBA'])
     await userEvent.click(screen.getByRole('menuitemradio', { name: 'UTN' }))
 
     expect(lastUrl().searchParams.get('university')).toBe('1')
