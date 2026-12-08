@@ -25,7 +25,9 @@ module.exports = (phase) =>
     },
     // Proxies /api to the backend, so the browser sees it as the same site as the frontend and
     // keeps its cookies (WebKit drops cookies from api.localhost). Active only when
-    // BACKEND_PROXY_TARGET is set: leave it unset in production.
+    // BACKEND_PROXY_TARGET is set: in dev, and in Vercel previews (terraform/env.tf), whose
+    // *.vercel.app hosts aren't the API's site. Production leaves it unset and calls the API
+    // directly.
     // Rewrites run after files, so a route handler under src/app/api/ would shadow a backend path.
     async rewrites() {
       const target = process.env.BACKEND_PROXY_TARGET?.replace(/\/+$/, '')
