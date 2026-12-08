@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [v1.0.0] - 2026-12-08
 
-The frontend's first tagged release. It's hosted on Vercel at [www.universiteams.com](https://www.universiteams.com), and from now on CD deploys each release tag. This entry lists the changes since September 2024, when the API's v1.8.1 was released.
+The frontend's first tagged release. It's hosted on Vercel at [www.universiteams.com](https://www.universiteams.com), and from now on CD deploys each stable release tag (`vX.Y.Z`); a prerelease tag such as `v1.1.0-rc.1` doesn't deploy. This entry lists the changes since September 2024, when the API's v1.8.1 was released.
 
 ### Features
 
