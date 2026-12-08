@@ -15,7 +15,8 @@ const ProjectsList = ({ projects }: ProjectsListProps) => {
 
   return (
     <Suspense fallback={<SkeletonFull />}>
-      <ul className={styles.list}>
+      {/* Safari drops the list role from a ul with list-style: none */}
+      <ul role="list" className={styles.list}>
         {projects.map((project) => (
           <li key={project.id}>
             <ProjectItem project={project} />
