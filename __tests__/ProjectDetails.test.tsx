@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/extend-expect'
 import React from 'react'
-import { renderWithQueryClient, screen, userEvent, waitFor, within } from '../utils/tests'
+import { focusManager } from '@tanstack/react-query'
+import { act, renderWithQueryClient, screen, userEvent, waitFor, within } from '../utils/tests'
 import ProjectDetails, { ProjectDetailsTabs } from '@/components/Project/ProjectDetails'
 import { EnrollmentInvitationList } from '@/components/Enrollment/Invitation/EnrollmentInvitationList'
 import { Projects } from '@/services/projects'
@@ -922,6 +923,23 @@ describe('ProjectDetails editorial page', () => {
         'href',
         '/projects'
       )
+    })
+
+    it('should show the empty state when a refetch answers 404 after a load', async () => {
+      mockedProjects.getProject.mockResolvedValueOnce(editorialProject())
+      renderWithQueryClient(<ProjectDetails id={1} />)
+      await screen.findByTestId('project-detail-header')
+
+      // Someone else deleted it: the refetch on focus answers 404
+      mockedProjects.getProject.mockRejectedValue(axiosError(404))
+      act(() => {
+        focusManager.setFocused(false)
+        focusManager.setFocused(true)
+      })
+
+      expect(await screen.findByTestId('empty-state')).toBeInTheDocument()
+      expect(screen.queryByTestId('project-detail-header')).toBeNull()
+      focusManager.setFocused(undefined)
     })
 
     it('should show the error state with a retry on any other error', async () => {

@@ -235,7 +235,8 @@ const ProjectDetails = (props: ProjectDetailsParams) => {
         onRetry={() => refetch()}
       />
     )
-  if (!project)
+  // Also when a refetch answers 404 after a load: the cached project was deleted
+  if (!project || (error && isNotFound(error)))
     return (
       <EmptyState
         icon={<IconFolderOff size={28} stroke={1.5} />}
