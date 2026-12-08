@@ -8,6 +8,7 @@ import dayjs from 'dayjs'
 
 import { Order } from '@/entities/HelpTypes/Order'
 import SelectItem from '@/entities/HelpTypes/SelectItem'
+import { ProjectSortAttribute } from '@/entities/Project/ProjectInList'
 import { Url } from '@/services/url'
 import { phoneQuery } from '@/components/Layout/phoneQuery'
 import ProjectFilterContent from './ProjectFilterContent'
@@ -211,7 +212,11 @@ const ProjectFilterBar = (props: ProjectFilterBarProps) => {
     )
   }
 
+  // A field this visitor can't sort by (a shared link with "solicitudes", logged out) reads as the
+  // default sort, which is what they can pick
   const sortLabel = labelOf(props.sortAttributes, sortBy)
+  const shownSortBy = sortLabel ? sortBy : ProjectSortAttribute.CreationDate
+  const shownSortLabel = sortLabel ?? labelOf(props.sortAttributes, shownSortBy)
   const arrow = order === Order.ASC ? '↑' : '↓'
   const moreCount = (isDown ? 1 : 0) + (dateFrom ? 1 : 0)
 
@@ -220,12 +225,15 @@ const ProjectFilterBar = (props: ProjectFilterBarProps) => {
       <Menu position="bottom-start" shadow="md">
         <Menu.Target>
           <FilterChip>
-            {sortLabel ? `Ordenar: ${sortLabel} ${arrow}` : `Ordenar ${arrow}`}
+            {shownSortLabel ? `Ordenar: ${shownSortLabel} ${arrow}` : `Ordenar ${arrow}`}
             <Chevron />
           </FilterChip>
         </Menu.Target>
         <Menu.Dropdown className={styles.dropdown}>
-          <Menu.RadioGroup value={sortBy} onChange={(value) => setParam('sortBy', value)}>
+          <Menu.RadioGroup
+            value={shownSortBy}
+            // Picking the field already shown keeps the URL, so its order doesn't change
+            onChange={(value) => value !== shownSortBy && setParam('sortBy', value)}>
             {props.sortAttributes.map((attribute) => (
               <Menu.RadioItem key={attribute.value} value={attribute.value} closeMenuOnClick>
                 {attribute.label}

@@ -164,6 +164,27 @@ describe('ProjectFilterBar on a desktop width', () => {
     expect(chip('Ordenar: nombre ↑')).toBeInTheDocument()
   })
 
+  it('AC2: keeps the order when the current sort field is picked again', async () => {
+    renderBar()
+
+    await userEvent.click(chip('Ordenar: fecha creación ↓'))
+    await userEvent.click(await screen.findByRole('menuitemradio', { name: 'fecha creación' }))
+
+    expect(mockPush).not.toHaveBeenCalled()
+    expect(chip('Ordenar: fecha creación ↓')).toBeInTheDocument()
+  })
+
+  it("AC2: shows the default sort for a field this visitor can't sort by", async () => {
+    mockSearchParams = new URLSearchParams('sortBy=requestEnrollmentCount&order=DESC')
+    renderBar()
+
+    await userEvent.click(chip('Ordenar: fecha creación ↓'))
+    expect(await screen.findByRole('menuitemradio', { name: 'fecha creación' })).toHaveAttribute(
+      'aria-checked',
+      'true'
+    )
+  })
+
   it('AC2: checks several interests without closing the menu', async () => {
     mockSearchParams = new URLSearchParams('interest=1')
     renderBar()
