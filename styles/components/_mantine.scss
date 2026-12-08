@@ -100,17 +100,22 @@
   color: var(--mantine-color-white);
 }
 
-// SegmentedControl: 26 px for xs, 32 px for the default size, 38 px for lg.
+// SegmentedControl: 30 px for xs, 36 px for the default size, 42 px for lg.
 // Height = 1 px border x 2 + root padding x 2 + label line height + label padding-y x 2.
 .mantine-SegmentedControl-root {
   padding: 2px;
-  --sc-padding-xs: 0 8px;
-  --sc-padding-sm: 3px 12px;
-  --sc-padding-md: 5px 14px;
-  --sc-padding-lg: 6px 16px;
-  --sc-padding-xl: 8px 18px;
+  --sc-padding-xs: 2px 8px;
+  --sc-padding-sm: 5px 12px;
+  --sc-padding-md: 7px 14px;
+  --sc-padding-lg: 8px 16px;
+  --sc-padding-xl: 11px 18px;
 }
 
 .mantine-SegmentedControl-label {
   line-height: 20px;
+}
+
+// Main content area: Cómoda padding
+.mantine-AppShell-main {
+  padding: var(--ut-main-padding);
 }

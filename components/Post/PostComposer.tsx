@@ -32,7 +32,7 @@ const PostComposer = ({ projectId }: PostComposerProps) => {
   })
 
   return (
-    <Card p="md" withBorder data-testid="post-composer">
+    <Card withBorder data-testid="post-composer">
       <form
         onSubmit={(event) => {
           event.preventDefault()

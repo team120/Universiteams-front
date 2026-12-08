@@ -62,7 +62,7 @@ const PostCard = ({
   }
 
   return (
-    <Card component="article" p="md" withBorder data-testid="post-card">
+    <Card component="article" withBorder data-testid="post-card">
       <Group justify="space-between" gap="xs">
         <Group gap="xs" data-testid="post-card-author">
           <Anchor component={Link} href={`/users/${author.id}`} fw={500}>

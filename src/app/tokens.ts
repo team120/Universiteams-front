@@ -56,6 +56,21 @@ export const darkTokens: typeof lightTokens = {
   'shadow-pop': '0 8px 24px rgba(0,0,0,.5)',
 }
 
+// Cómoda density (docs/design/design-system.html in the workspace repo). Exposed as --ut-* variables.
+export const density = {
+  cardPadding: '20px 22px',
+  mainPadding: '28px 36px',
+  gap: '12px',
+  navItemPaddingY: '7px',
+}
+
+export const densityVariables: Record<string, string> = {
+  '--ut-card-padding': density.cardPadding,
+  '--ut-main-padding': density.mainPadding,
+  '--ut-gap': density.gap,
+  '--ut-nav-item-py': density.navItemPaddingY,
+}
+
 const toVariables = (tokens: ColorTokens): Record<string, string> =>
   Object.fromEntries(Object.entries(tokens).map(([name, value]) => [`--ut-${name}`, value]))
 
