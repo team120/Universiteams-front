@@ -340,7 +340,8 @@ describe('ProjectDetails layout', () => {
     renderWithQueryClient(<ProjectDetails id={1} />)
 
     const header = await screen.findByTestId('project-detail-header')
-    expect(within(header).queryByText(/2020/)).toBeNull()
+    // Only the year stays in the header's meta line ("desde 2020")
+    expect(within(header).queryByText(/16 de marzo/)).toBeNull()
     expect(within(header).queryByText('Un proyecto sobre robots.')).toBeNull()
 
     expect(screen.getByText('Un proyecto sobre robots.')).toBeInTheDocument()

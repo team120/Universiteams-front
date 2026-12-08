@@ -1,18 +1,20 @@
 import React, { useState } from 'react'
+import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import axios from 'axios'
 import { PDFDownloadLink } from '@react-pdf/renderer'
 import {
-  ActionIcon,
-  Alert,
-  Badge,
+  Anchor,
   Box,
+  Breadcrumbs,
   Button,
   Card,
   Container,
   Drawer,
-  Flex,
   Group,
+  Modal,
+  Skeleton,
   Stack,
   Text,
   Title,
@@ -26,11 +28,11 @@ import {
   IconUsersGroup,
   IconEdit,
   IconTrash,
-  IconPdf,
+  IconDownload,
   IconInfoCircle,
+  IconFolderOff,
 } from '@tabler/icons-react'
 
-import ApiErrors from 'utils/string/ApiErrors'
 import Dates from 'utils/string/Dates'
 import Enrollments from 'utils/enrollment/Enrollments'
 import Theme from 'src/app/theme'
@@ -46,8 +48,10 @@ import PostFeed, { PostFeedViewer } from '@/components/Post/PostFeed'
 import ProjectAbout from '@/components/Project/ProjectAbout'
 import ProjectPDF from '@/components/Project/ProjectPDF'
 import ProjectTeamTabs from '@/components/Project/ProjectTeamTabs'
-import SkeletonFull from '@/components/Common/Loader/SkeletonFull'
+import EmptyState from '@/components/Common/EmptyState/EmptyState'
+import ErrorState from '@/components/Common/ErrorState/ErrorState'
 import { verifyEmailNotification } from '@/components/Account/VerifyEmailNotification'
+import styles from './ProjectDetails.module.css'
 
 export { ProjectDetailsTabs } from '@/components/Project/ProjectTeamTabs'
 
@@ -58,11 +62,39 @@ interface ProjectDetailsParams {
 // The enrollment states from which a user can ask to join again
 const joinableStates = [RequestState.Unenrolled, RequestState.Declined]
 
+const isNotFound = (error: Error) => axios.isAxiosError(error) && error.response?.status === 404
+
+// Breadcrumb, title, meta and actions, then two posts
+const ProjectDetailsSkeleton = () => (
+  <Container size={1800} px="md" mb="md" data-testid="project-detail-skeleton">
+    <Stack gap="md" className={styles.header}>
+      <Skeleton height={12} width={160} />
+      <Skeleton height={32} width="60%" />
+      <Skeleton height={14} width="45%" />
+      <Group gap="sm">
+        <Skeleton height={36} width={170} />
+        <Skeleton height={36} width={64} />
+      </Group>
+    </Stack>
+    <Stack gap="md" mt="xl">
+      {[0, 1].map((index) => (
+        <Card key={index} data-testid="post-skeleton">
+          <Skeleton height={12} width="40%" />
+          <Skeleton height={8} mt="md" />
+          <Skeleton height={8} mt={6} />
+          <Skeleton height={8} mt={6} width="70%" />
+        </Card>
+      ))}
+    </Stack>
+  </Container>
+)
+
 const ProjectDetails = (props: ProjectDetailsParams) => {
   const {
     data: project,
     error,
     isLoading,
+    refetch,
   } = useQuery({
     queryKey: [ProjectsQueryKey, props.id],
     queryFn: () => Projects.getProject(props.id),
@@ -152,28 +184,11 @@ const ProjectDetails = (props: ProjectDetailsParams) => {
     router.push(`/projects/${project?.id}/edit`)
   }
 
-  const handleDeleteClick = () => {
-    modals.open({
-      title: 'Eliminar proyecto',
-      centered: true,
-      children: (
-        <Group mt={'1rem'}>
-          <Group>
-            <Text>{`El proyecto '${project?.name}' será eliminado permanentemente.`}</Text>
-            <Text>{'¿Estás seguro?'}</Text>
-          </Group>
-          <Group>
-            <Button
-              onClick={() => {
-                deleteMutation.mutate()
-                modals.closeAll()
-              }}>
-              Eliminar
-            </Button>
-          </Group>
-        </Group>
-      ),
-    })
+  const [deleteOpened, setDeleteOpened] = useState(false)
+
+  const handleDeleteConfirm = () => {
+    deleteMutation.mutate()
+    setDeleteOpened(false)
   }
 
   const router = useRouter()
@@ -187,20 +202,6 @@ const ProjectDetails = (props: ProjectDetailsParams) => {
   const [aboutOpened, setAboutOpened] = useState(false)
   // A link to a tab (e.g. the requests, from the projects list) opens the members on mobile
   const [teamOpened, setTeamOpened] = useState(() => searchParams.has('activeTab'))
-
-  const handleInterestTagClick = (interestId: number) => {
-    router.push(`/projects?interest=${interestId}`)
-  }
-
-  const handleDepartmentBadgeClick = (
-    institutionId: number,
-    facilityId: number,
-    departmentId: number
-  ) => {
-    router.push(
-      `/projects?university=${institutionId}&facility=${facilityId}&department=${departmentId}`
-    )
-  }
 
   // Same checks as the header's request button, which stays the only "Solicitar inscripción"
   const handleRequestToJoinClick = () => {
@@ -216,10 +217,30 @@ const ProjectDetails = (props: ProjectDetailsParams) => {
     })
   }
 
-  if (isLoading) return <SkeletonFull />
-  if (error)
-    return <Alert color="red">{ApiErrors.message(error, 'No se pudo cargar el proyecto')}</Alert>
-  if (!project) return <Alert color="red">No se encontró el proyecto</Alert>
+  if (isLoading) return <ProjectDetailsSkeleton />
+  if (error && !isNotFound(error))
+    return (
+      <ErrorState
+        title="No se pudo cargar el proyecto"
+        description="Revisa tu conexión y vuelve a intentarlo."
+        titleOrder={1}
+        onRetry={() => refetch()}
+      />
+    )
+  if (!project)
+    return (
+      <EmptyState
+        icon={<IconFolderOff size={28} stroke={1.5} />}
+        title="No se encontró el proyecto"
+        description="Puede que lo hayan eliminado o que el enlace esté incompleto."
+        titleOrder={1}
+        action={
+          <Button component={Link} href="/projects" variant="default">
+            Ver proyectos
+          </Button>
+        }
+      />
+    )
 
   const viewer: PostFeedViewer | undefined = isLoadingCurrentUser
     ? undefined
@@ -232,102 +253,145 @@ const ProjectDetails = (props: ProjectDetailsParams) => {
   const leader = Enrollments.projectLeader(project.enrollments)
   const isLeader = leader !== undefined && currentUser?.id === leader.id
 
+  const [department, ...otherDepartments] = project.researchDepartments
+  // The API's dates are date-only, parsed as UTC midnight: read the year in UTC too
+  const creationYear = new Date(project.creationDate).getUTCFullYear()
+
   const header = (
-    <Card p="md" withBorder data-testid="project-detail-header">
-      <Title order={1} size="h2">
+    <Box component="header" className={styles.header} data-testid="project-detail-header">
+      <nav aria-label="Ruta">
+        <Breadcrumbs separator="›" separatorMargin={6} className={styles.breadcrumb}>
+          <Anchor component={Link} href="/projects" size="xs">
+            Proyectos
+          </Anchor>
+          {department && (
+            <Text span size="xs">
+              {department.facility.institution.abbreviation} · {department.facility.abbreviation}
+            </Text>
+          )}
+        </Breadcrumbs>
+      </nav>
+
+      <Title order={1} className={styles.title}>
         {project.name}
       </Title>
-      <Group gap="xs" mt="xs">
-        <Badge color="gray" variant="outline">
+
+      <div className={styles.meta} data-testid="project-detail-meta">
+        <span className={`${styles.badge} ${project.type === 'Formal' ? styles.formal : ''}`}>
           {project.type}
-        </Badge>
-        {project.researchDepartments.map((department) => (
-          <Badge
-            key={department.id}
-            color="pink.6"
-            variant="light"
-            component="button"
-            style={{ cursor: 'pointer' }}
-            onClick={() =>
-              handleDepartmentBadgeClick(
-                department.facility.institution.id,
-                department.facility.id,
-                department.id
-              )
-            }>
-            {department.facility.institution.abbreviation} | {department.facility.abbreviation} |{' '}
-            {department.name}
-          </Badge>
-        ))}
-      </Group>
-
-      <Group gap={'0.5rem'} mt={'1rem'}>
-        {project.interests.map((interest) => (
-          <Badge
-            variant="dot"
-            key={interest.id}
-            color="blue.6"
-            size="lg"
-            style={{ cursor: 'pointer' }}
-            onClick={() => handleInterestTagClick(interest.id)}>
-            {interest.name}
-          </Badge>
-        ))}
-      </Group>
-
-      <Flex justify="flex-end" align="center" gap={'1rem'} wrap="wrap">
-        <EnrollmentButtonRequest
-          projectId={project.id}
-          requestState={project.requestState}
-          requesterMessage={project.requesterMessage}
-          adminMessage={project.adminMessage}
-          senderName={project.senderName}
-          isLeader={isLeader}
-        />
-        <Group gap={'0.25rem'}>
-          <ActionIcon
-            variant="transparent"
-            aria-label="Guardar en marcadores"
-            onClick={handleFavoriteClick}
-            size="lg"
-            color={project.isFavorite ? 'blue' : 'gray'}>
-            {project.isFavorite ? <IconHeartFilled /> : <IconHeart />}
-          </ActionIcon>
-          <Text size="sm">{project.favoriteCount}</Text>
-        </Group>
-        <PDFDownloadLink
-          document={<ProjectPDF project={project} />}
-          fileName={`project_document_${Dates.getDateTimeShort()}.pdf`}>
-          {() => (
-            <ActionIcon variant="transparent" aria-label="Exportar a PDF" size="lg" color="blue">
-              <IconPdf />
-            </ActionIcon>
-          )}
-        </PDFDownloadLink>
-
-        {/* Admin */}
-        {isAdmin && (
+        </span>
+        {project.isDown && (
+          <span className={`${styles.badge} ${styles.discontinued}`}>Descontinuado</span>
+        )}
+        {department && (
           <>
-            <ActionIcon
-              variant="transparent"
-              aria-label="Editar"
-              onClick={handleEditClick}
-              size="lg"
-              color={'orange.6'}>
-              <IconEdit />
-            </ActionIcon>
-            <ActionIcon
-              variant="transparent"
-              aria-label="Eliminar"
-              onClick={handleDeleteClick}
-              size="lg"
-              color={'red.6'}>
-              <IconTrash />
-            </ActionIcon>
+            <span>
+              {department.name}
+              {otherDepartments.length > 0 ? ` +${otherDepartments.length}` : ''}
+            </span>
+            <span className={styles.dot}>
+              {department.facility.institution.name} · {department.facility.name}
+            </span>
           </>
         )}
-      </Flex>
-    </Card>
+        <span className={styles.dot}>
+          {project.userCount === 1 ? '1 miembro' : `${project.userCount} miembros`}
+        </span>
+        <span className={styles.dot}>desde {creationYear}</span>
+      </div>
+
+      {project.interests.length > 0 && (
+        <div className={styles.tags}>
+          {project.interests.map((interest) => (
+            <Link
+              key={interest.id}
+              href={`/projects?interest=${interest.id}`}
+              className={styles.tag}>
+              {interest.name}
+            </Link>
+          ))}
+        </div>
+      )}
+
+      <div className={styles.actions} data-testid="project-detail-actions">
+        <div className={styles.actionGroup}>
+          <EnrollmentButtonRequest
+            projectId={project.id}
+            requestState={project.requestState}
+            requesterMessage={project.requesterMessage}
+            adminMessage={project.adminMessage}
+            senderName={project.senderName}
+            isLeader={isLeader}
+          />
+          <Button
+            variant="default"
+            aria-label="Guardar en marcadores"
+            aria-pressed={project.isFavorite === true}
+            leftSection={
+              project.isFavorite ? (
+                <IconHeartFilled size={16} color="var(--ut-danger)" aria-hidden="true" />
+              ) : (
+                <IconHeart size={16} aria-hidden="true" />
+              )
+            }
+            onClick={handleFavoriteClick}>
+            {project.favoriteCount}
+          </Button>
+        </div>
+
+        <div className={styles.actionGroup}>
+          <PDFDownloadLink
+            document={<ProjectPDF project={project} />}
+            fileName={`project_document_${Dates.getDateTimeShort()}.pdf`}>
+            {() => (
+              <Button
+                variant="default"
+                aria-label="Exportar a PDF"
+                leftSection={<IconDownload size={16} aria-hidden="true" />}>
+                <span className={styles.longLabel}>Exportar PDF</span>
+                <span className={styles.shortLabel}>PDF</span>
+              </Button>
+            )}
+          </PDFDownloadLink>
+
+          {/* Leaders and admins */}
+          {isAdmin && (
+            <>
+              <Button
+                variant="default"
+                leftSection={<IconEdit size={16} aria-hidden="true" />}
+                onClick={handleEditClick}>
+                Editar
+              </Button>
+              <Button
+                variant="subtle"
+                className={styles.danger}
+                leftSection={<IconTrash size={16} aria-hidden="true" />}
+                onClick={() => setDeleteOpened(true)}>
+                Eliminar
+              </Button>
+            </>
+          )}
+        </div>
+      </div>
+
+      <Modal
+        opened={deleteOpened}
+        onClose={() => setDeleteOpened(false)}
+        title="Eliminar proyecto"
+        centered>
+        <Text>{`El proyecto '${project.name}' será eliminado permanentemente, con sus publicaciones y comentarios.`}</Text>
+        <Text mt="xs">¿Estás seguro?</Text>
+        <Group justify="flex-end" gap="sm" mt="lg">
+          <Button variant="default" onClick={() => setDeleteOpened(false)}>
+            Cancelar
+          </Button>
+          <Button color="red" onClick={handleDeleteConfirm}>
+            Eliminar
+          </Button>
+        </Group>
+      </Modal>
+    </Box>
   )
 
   const feed = (
@@ -355,13 +419,8 @@ const ProjectDetails = (props: ProjectDetailsParams) => {
             <Button
               variant="default"
               leftSection={<IconUsersGroup />}
-              rightSection={
-                <Badge color="blue" variant="filled">
-                  {project.userCount}
-                </Badge>
-              }
               onClick={() => setTeamOpened(true)}>
-              Miembros
+              Miembros {project.userCount}
             </Button>
           </Group>
           {feed}
@@ -389,17 +448,15 @@ const ProjectDetails = (props: ProjectDetailsParams) => {
 
   return (
     <Container size={1800} px="md" mb="md">
-      <Stack gap="md">
+      <Stack gap="xl">
         {header}
-        <Box h="xs" aria-hidden />
-        {/* Without outer gutters, so the side cards line up with the header's edges */}
-        <Flex gap="md" align="flex-start">
-          <Box style={{ flex: 2, minWidth: 0 }}>{feed}</Box>
-          <Stack gap="md" style={{ flex: 1, minWidth: 0 }}>
+        <div className={styles.columns}>
+          <div className={styles.feed}>{feed}</div>
+          <Stack gap="md" className={styles.side}>
             <ProjectAbout project={project} />
             <ProjectTeamTabs project={project} isAdmin={isAdmin} />
           </Stack>
-        </Flex>
+        </div>
       </Stack>
     </Container>
   )

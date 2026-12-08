@@ -1,17 +1,11 @@
 import React from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
-import { ActionIcon, Badge, Card, Group, Loader, Tabs, Text } from '@mantine/core'
+import { Avatar, Button, Card, Group, Loader, Tabs, Text } from '@mantine/core'
 import { modals } from '@mantine/modals'
-import {
-  IconUsersGroup,
-  IconSend,
-  IconX,
-  IconCheck,
-  IconBubbleText,
-  IconMail,
-} from '@tabler/icons-react'
-import { sanitizeRichText } from 'utils/string/sanitizeRichText'
+import { IconUsersGroup, IconSend, IconX, IconCheck, IconMail } from '@tabler/icons-react'
+import Names from 'utils/string/Names'
+import { richTextToPlainText, sanitizeRichText } from 'utils/string/sanitizeRichText'
 
 import { EnrollmentRequestsQueryKey, Projects } from '@/services/projects'
 import { EnrollmentRequestShow } from '@/entities/Enrollment/EnrollmentRequestShow'
@@ -20,6 +14,7 @@ import Project from '@/entities/Project/Project'
 import { EnrollmentInvitationList } from '@/components/Enrollment/Invitation/EnrollmentInvitationList'
 import { EnrollmentList } from '@/components/Enrollment/List/EnrollmentList'
 import { EnrollmentRequestAdmin } from '@/components/Enrollment/Request/EnrollmentRequestAdmin'
+import styles from '@/components/Enrollment/List/EnrollmentList.module.css'
 
 export enum ProjectDetailsTabs {
   Members = 'members',
@@ -50,20 +45,6 @@ const ProjectTeamTabs = ({ project, isAdmin }: ProjectTeamTabsProps) => {
   const adminOnlyTabs: string[] = [ProjectDetailsTabs.Requests, ProjectDetailsTabs.Invitations]
   const activeTab =
     !isAdmin && adminOnlyTabs.includes(requestedTab) ? ProjectDetailsTabs.Members : requestedTab
-
-  const handleInterestTagClick = (interestId: number) => {
-    router.push(`/projects?interest=${interestId}`)
-  }
-
-  const handleDepartmentBadgeClick = (
-    institutionId: number,
-    facilityId: number,
-    departmentId: number
-  ) => {
-    router.push(
-      `/projects?university=${institutionId}&facility=${facilityId}&department=${departmentId}`
-    )
-  }
 
   const handleViewRequestClick = (request: EnrollmentRequestShow) => {
     modals.open({
@@ -106,11 +87,7 @@ const ProjectTeamTabs = ({ project, isAdmin }: ProjectTeamTabsProps) => {
           <Tabs.Tab
             value={ProjectDetailsTabs.Members}
             leftSection={<IconUsersGroup />}
-            rightSection={
-              <Badge color="blue" variant="filled">
-                {project.userCount}
-              </Badge>
-            }>
+            rightSection={<span className={styles.count}>{project.userCount}</span>}>
             Miembros
           </Tabs.Tab>
 
@@ -118,11 +95,7 @@ const ProjectTeamTabs = ({ project, isAdmin }: ProjectTeamTabsProps) => {
             <Tabs.Tab
               value={ProjectDetailsTabs.Requests}
               leftSection={<IconSend />}
-              rightSection={
-                <Badge color="blue" variant="filled">
-                  {project.requestEnrollmentCount}
-                </Badge>
-              }>
+              rightSection={<span className={styles.count}>{project.requestEnrollmentCount}</span>}>
               Solicitudes
             </Tabs.Tab>
           )}
@@ -163,74 +136,55 @@ const ProjectTeamTabs = ({ project, isAdmin }: ProjectTeamTabsProps) => {
                   mt="md"
                   withBorder
                   data-testid="enrollment-request-card">
-                  <Text size="lg" w={500}>
-                    {request.user.firstName} {request.user.lastName}
-                  </Text>
+                  <div className={styles.person}>
+                    <Avatar size={32} aria-hidden="true">
+                      {Names.initials(request.user.firstName, request.user.lastName)}
+                    </Avatar>
+                    <div className={styles.personText}>
+                      <Text fw={600} size="sm">
+                        {request.user.firstName} {request.user.lastName}
+                      </Text>
+                      {request.user.userAffiliations.length > 0 && (
+                        <div className={styles.personMeta}>
+                          {request.user.userAffiliations
+                            .map((affiliation) => affiliation.researchDepartment.name)
+                            .join(', ')}
+                        </div>
+                      )}
+                    </div>
+                  </div>
 
-                  <Group mt="xs" gap="xs">
-                    {request.user.userAffiliations.map((affiliation) => (
-                      <Badge
-                        key={`${request.user.id}:${affiliation.researchDepartment.id}`}
-                        color="pink.6"
-                        variant="light"
-                        component="button"
-                        style={{ cursor: 'pointer' }}
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          handleDepartmentBadgeClick(
-                            affiliation.researchDepartment.facility.institution.id,
-                            affiliation.researchDepartment.facility.id,
-                            affiliation.researchDepartment.id
-                          )
-                        }}>
-                        {affiliation.researchDepartment.facility.institution.abbreviation} |{' '}
-                        {affiliation.researchDepartment.facility.abbreviation} |{' '}
-                        {affiliation.researchDepartment.name}
-                      </Badge>
-                    ))}
-                  </Group>
+                  {/* Plain text, so the requester's name stays the card's only paragraph */}
+                  {request.requesterMessage && (
+                    <Text component="div" size="sm" mt="sm" lineClamp={3} c="var(--ut-ink-2)">
+                      {richTextToPlainText(request.requesterMessage)}
+                    </Text>
+                  )}
 
-                  <Group mt="xs" gap="xs">
-                    {request.user.interests.map((interest) => (
-                      <Badge
-                        variant="dot"
-                        key={interest.id}
-                        color="blue.6"
-                        size="lg"
-                        style={{ cursor: 'pointer' }}
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          handleInterestTagClick(interest.id)
-                        }}>
-                        {interest.name}
-                      </Badge>
-                    ))}
-                  </Group>
-
-                  <Group justify="flex-end" mt="xs">
-                    <ActionIcon
-                      aria-label="Rechazar solicitud"
-                      size="lg"
-                      color="red"
-                      onClick={() => handleRejectRequestClick(request)}>
-                      <IconX />
-                    </ActionIcon>
-                    <ActionIcon
-                      aria-label="Aceptar solicitud"
-                      size="lg"
-                      color="green"
-                      onClick={() => handleAcceptRequestClick(request)}>
-                      <IconCheck />
-                    </ActionIcon>
+                  <Group justify="flex-end" gap="sm" mt="sm">
                     {request.requesterMessage && (
-                      <ActionIcon
-                        aria-label="Ver solicitud"
-                        size="lg"
-                        color="gray"
+                      <Button
+                        variant="subtle"
+                        size="xs"
                         onClick={() => handleViewRequestClick(request)}>
-                        <IconBubbleText />
-                      </ActionIcon>
+                        Ver solicitud
+                      </Button>
                     )}
+                    <Button
+                      variant="default"
+                      size="xs"
+                      aria-label="Rechazar solicitud"
+                      leftSection={<IconX size={14} aria-hidden="true" />}
+                      onClick={() => handleRejectRequestClick(request)}>
+                      Rechazar
+                    </Button>
+                    <Button
+                      size="xs"
+                      aria-label="Aceptar solicitud"
+                      leftSection={<IconCheck size={14} aria-hidden="true" />}
+                      onClick={() => handleAcceptRequestClick(request)}>
+                      Aceptar
+                    </Button>
                   </Group>
                 </Card>
               ))}

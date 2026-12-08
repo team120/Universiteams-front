@@ -1,12 +1,13 @@
 import React from 'react'
 import { useRouter } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
-import { ActionIcon, Badge, Card, Group, Menu, Text, useMantineColorScheme } from '@mantine/core'
+import { ActionIcon, Avatar, Card, Menu, Text, useMantineColorScheme } from '@mantine/core'
 import { modals } from '@mantine/modals'
 import { IconDots, IconHierarchy3, IconTrash } from '@tabler/icons-react'
 
 import { CurrentUserQueryOptions } from '@/services/currentUser'
 import Localize from 'utils/string/Localize'
+import Names from 'utils/string/Names'
 import styles from './EnrollmentList.module.css'
 
 import Enrollment, { ProjectRole } from '@/entities/Enrollment/Enrollment'
@@ -31,20 +32,6 @@ export const EnrollmentList: React.FC<EnrollmentListProps> = ({
 
   const handleMemberClick = (userId: number) => {
     router.push(`/users/${userId}`)
-  }
-
-  const handleDepartmentBadgeClick = (
-    institutionId: number,
-    facilityId: number,
-    departmentId: number
-  ) => {
-    router.push(
-      `/projects?university=${institutionId}&facility=${facilityId}&department=${departmentId}`
-    )
-  }
-
-  const handleInterestTagClick = (interestId: number) => {
-    router.push(`/projects?interest=${interestId}`)
   }
 
   const handleRevokeEnrollment = (enrollment: Enrollment) => {
@@ -82,58 +69,33 @@ export const EnrollmentList: React.FC<EnrollmentListProps> = ({
             colorScheme == 'dark' ? styles.memberCardDark : styles.memberCardLight
           }`}
           onClick={() => handleMemberClick(enrollment.user.id)}>
-          <Group justify="space-between" gap="xs">
-            <Text size="lg" w={500}>
-              {enrollment.user.firstName} {enrollment.user.lastName}
-            </Text>
-            <Badge variant="outline" color="blue.6" size="sm" radius="xs">
-              {Localize.projectRole(enrollment.role)}
-            </Badge>
-          </Group>
-          <Group mt="xs" gap="xs">
-            {enrollment.user.userAffiliations.map((affiliation) => (
-              <Badge
-                key={`${enrollment.user.id}:${affiliation.researchDepartment.id}`}
-                color="pink.6"
-                variant="light"
-                component="button"
-                style={{ cursor: 'pointer' }}
-                onClick={(event) => {
-                  event.stopPropagation()
-                  handleDepartmentBadgeClick(
-                    affiliation.researchDepartment.facility.institution.id,
-                    affiliation.researchDepartment.facility.id,
-                    affiliation.researchDepartment.id
-                  )
-                }}>
-                {affiliation.researchDepartment.facility.institution.abbreviation} |{' '}
-                {affiliation.researchDepartment.facility.abbreviation} |{' '}
-                {affiliation.researchDepartment.name}
-              </Badge>
-            ))}
-          </Group>
-
-          <Group mt="xs" gap="xs">
-            {enrollment.user.interests.map((interest) => (
-              <Badge
-                variant="dot"
-                key={interest.id}
-                color="blue.6"
-                size="lg"
-                style={{ cursor: 'pointer' }}
-                onClick={(event) => {
-                  event.stopPropagation()
-                  handleInterestTagClick(interest.id)
-                }}>
-                {interest.name}
-              </Badge>
-            ))}
-          </Group>
-
-          {isAdmin &&
-            currentUser?.id !== enrollment.user.id &&
-            enrollment.role !== ProjectRole.Leader && (
-              <Group mt="sm" justify="flex-end">
+          <div className={styles.person}>
+            <Avatar size={32} aria-hidden="true">
+              {Names.initials(enrollment.user.firstName, enrollment.user.lastName)}
+            </Avatar>
+            <div className={styles.personText}>
+              <Text fw={600} size="sm">
+                {enrollment.user.firstName} {enrollment.user.lastName}
+              </Text>
+              <div className={styles.personMeta}>
+                <span
+                  className={
+                    enrollment.role === ProjectRole.Member ? undefined : styles.roleManager
+                  }>
+                  {Localize.projectRole(enrollment.role)}
+                </span>
+                {enrollment.user.userAffiliations.length > 0 && (
+                  <span className={styles.dot}>
+                    {enrollment.user.userAffiliations
+                      .map((affiliation) => affiliation.researchDepartment.name)
+                      .join(', ')}
+                  </span>
+                )}
+              </div>
+            </div>
+            {isAdmin &&
+              currentUser?.id !== enrollment.user.id &&
+              enrollment.role !== ProjectRole.Leader && (
                 <Menu shadow="md" width={200}>
                   <Menu.Target>
                     <ActionIcon
@@ -153,7 +115,7 @@ export const EnrollmentList: React.FC<EnrollmentListProps> = ({
                         event.stopPropagation()
                         handleRevokeEnrollment(enrollment)
                       }}
-                      leftSection={<IconTrash color="red" />}>
+                      leftSection={<IconTrash color="var(--ut-danger)" />}>
                       Revocar inscripción
                     </Menu.Item>
                     <Menu.Item
@@ -161,13 +123,13 @@ export const EnrollmentList: React.FC<EnrollmentListProps> = ({
                         event.stopPropagation()
                         handleChangeRole(enrollment)
                       }}
-                      leftSection={<IconHierarchy3 color="gray" />}>
+                      leftSection={<IconHierarchy3 color="var(--ut-muted)" />}>
                       Cambiar rol
                     </Menu.Item>
                   </Menu.Dropdown>
                 </Menu>
-              </Group>
-            )}
+              )}
+          </div>
         </Card>
       ))}
     </>
