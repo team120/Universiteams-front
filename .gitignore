@@ -36,3 +36,12 @@ yarn-error.log*
 # typescript
 next-env.d.ts
 *.tsbuildinfo
+
+# terraform
+.terraform
+*.tfstate
+*.tfstate.*
+*.tfvars
+terraform/backend.hcl
+terraform/.env
+terraform/production.env

@@ -46,7 +46,7 @@ cp .env.example .env.local
 | Variable                   | Description                                                      |
 | :------------------------- | :--------------------------------------------------------------- |
 | `NEXT_PUBLIC_BACKEND_HOST` | Backend API base URL. `http://localhost:3000/api` for the local stack (through the dev proxy) |
-| `BACKEND_PROXY_TARGET`     | Dev only. Where the dev server proxies `/api`: `http://api.localhost`. Unset in production |
+| `BACKEND_PROXY_TARGET`     | Where the server proxies `/api`: `http://api.localhost` in dev. Vercel previews set it too; unset in production |
 | `NEXT_PUBLIC_CONTACT`      | Contact email shown in the Help and About pages |
 
 Locally, the browser only talks to `http://localhost:3000`: the dev server forwards `/api/*` to the backend. The login cookies are then first-party, which WebKit (Safari) requires. The backend's dev env must use `SAME_SITE_POLICY=lax` and `SECURE_COOKIE=false` with this setup (see the backend README). If the dev server runs on another port, change the port in `NEXT_PUBLIC_BACKEND_HOST` too, or the API is a different origin again and login breaks in Safari.
@@ -88,7 +88,24 @@ npm run prettier-check      # format (npm run prettier rewrites the files)
 npm run typecheck           # next typegen, then tsc --noEmit
 ```
 
+Changes under `terraform/` also need, run in `terraform/`:
+
+```bash
+terraform init -backend=false   # once; no credentials needed
+terraform fmt -check -recursive
+terraform validate
+terraform test                  # against a mocked Vercel provider
+```
+
 `next-env.d.ts` isn't committed: Next.js generates it, along with the route types in `.next/types`. `next dev`, `next build` and `next typegen` all write it, so `npm run typecheck` works on a fresh clone. A plain `npx tsc --noEmit` only works once one of them has run.
+
+## Deployment
+
+Production is [www.universiteams.com](https://www.universiteams.com), on Vercel; `universiteams.com` redirects there. Terraform manages the Vercel project, in [`terraform/`](terraform/README.md), whose runbook covers the setup.
+
+- **Production** deploys only from a stable release tag (`vX.Y.Z`): CD (`.github/workflows/cd.yml`) builds and deploys it. A merge to `main` doesn't deploy.
+- **Rolling back:** run CD by hand on the previous tag.
+- **Previews:** each pull request gets one, behind a Vercel login. Previews proxy `/api` to the production API, so what you do there changes production data.
 
 ## Repository edit
 
@@ -154,6 +171,7 @@ Below the `sm` breakpoint (576 px) the sidebar isn't rendered: "Abrir menú" in 
 | :package: TurboPack               | JavaScript very fast bundler                   |
 | :page_with_curl: GitHub Actions   | CI/CD automation                               |
 | :arrow_up_small: Deploy in Vercel | Deployment is very important!                  |
+| :cloud: Terraform                 | The Vercel project as code                     |
 
 ### Backend
 

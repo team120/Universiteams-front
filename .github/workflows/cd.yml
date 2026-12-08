@@ -1,0 +1,67 @@
+name: CD
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  # Allows you to run this workflow manually from the Actions tab. Run it on a release tag to
+  # deploy that tag again: on an older one, that's how to roll back.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # The only way to production: vercel.json turns off the Git integration's deployments of main.
+  # The runner builds, and Vercel serves exactly what was built here.
+  deploy:
+    # Stable release tags only: a prerelease (v1.1.0-rc.1) or a branch doesn't deploy.
+    if: ${{ startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://www.universiteams.com
+    # One deploy at a time: a newer one waits for the running one instead of cancelling it.
+    # GitHub keeps one waiting run per group, so of several waiting tags only the newest deploys.
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    # The token goes only to the steps that call Vercel: npm ci and the build run dependency code,
+    # and a Hobby token can change the whole account.
+    env:
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_CLI: vercel@68.7.0
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - name: Check the settings
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          : "${VERCEL_TOKEN:?Set the VERCEL_TOKEN secret of the production environment}"
+          : "${VERCEL_ORG_ID:?Set the VERCEL_ORG_ID variable of the production environment}"
+          : "${VERCEL_PROJECT_ID:?Set the VERCEL_PROJECT_ID variable of the production environment}"
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci
+      # The project settings and production variables, which terraform/ manages. The CLI reads
+      # the token from its environment, so it never appears in a command line.
+      - name: Pull the production settings
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: npx --yes "$VERCEL_CLI" pull --yes --environment=production
+      - name: Build
+        run: npx --yes "$VERCEL_CLI" build --prod
+      - name: Deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: npx --yes "$VERCEL_CLI" deploy --prebuilt --prod
+      - name: Check the site
+        run: |
+          curl --fail --silent --show-error --location --output /dev/null \
+            --retry 5 --retry-all-errors --retry-delay 5 \
+            https://www.universiteams.com/projects
