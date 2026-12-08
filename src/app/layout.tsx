@@ -2,7 +2,12 @@
 import React from 'react'
 import axios from 'axios'
 
-import { ColorSchemeScript, MantineProvider, localStorageColorSchemeManager } from '@mantine/core'
+import {
+  ColorSchemeScript,
+  MantineProvider,
+  localStorageColorSchemeManager,
+  mantineHtmlProps,
+} from '@mantine/core'
 import '@mantine/core/styles.css'
 import '@mantine/dates/styles.css'
 import '@mantine/notifications/styles.css'
@@ -29,7 +34,13 @@ const App = ({ children }: { children: React.ReactNode }) => {
   axios.defaults.withCredentials = true
 
   return (
-    <html lang="es" className={`${inter.variable} ${sourceSerif.variable}`}>
+    // mantineHtmlProps: ColorSchemeScript sets the scheme on <html> before hydration,
+    // so the server markup must not be compared against it (Mantine's Next.js setup)
+    <html
+      lang="es"
+      className={`${inter.variable} ${sourceSerif.variable}`}
+      {...mantineHtmlProps}
+      data-mantine-color-scheme={DEFAULT_COLOR_SCHEME}>
       <head>
         <ColorSchemeScript
           defaultColorScheme={DEFAULT_COLOR_SCHEME}
