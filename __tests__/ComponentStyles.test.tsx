@@ -7,6 +7,7 @@ import userEvent from '@testing-library/user-event'
 import {
   ActionIcon,
   Badge,
+  Card,
   Button,
   DEFAULT_THEME,
   MantineProvider,
@@ -55,12 +56,28 @@ describe('Cómoda density', () => {
     })
   })
 
-  it('AC3: Paper and Card use the card padding', () => {
-    for (const name of ['Paper', 'Card'] as const) {
-      const styles = (themeComponents[name] as unknown as { styles: Record<string, unknown> })
-        .styles
-      expect(styles).toMatchObject({ root: { padding: 'var(--ut-card-padding)' } })
-    }
+  it('AC3: a Card without a padding prop gets 22 px sideways and 20 px up and down', () => {
+    renderThemed(<Card data-testid="plain">x</Card>)
+    const style = screen.getByTestId('plain').getAttribute('style')
+    expect(style).toContain('--card-padding: 22px')
+    expect(style).toContain('--ut-card-pad-y: 20px')
+    expect(style).not.toMatch(/(^|;\s*)padding:/)
+  })
+
+  it('AC3: an explicit Card padding prop is kept, and Card.Section follows it', () => {
+    renderThemed(
+      <Card padding="xl" data-testid="explicit">
+        <Card.Section>s</Card.Section>
+      </Card>
+    )
+    const style = screen.getByTestId('explicit').getAttribute('style')
+    expect(style).toContain('--card-padding: var(--mantine-spacing-xl)')
+    expect(style).not.toContain('--ut-card-pad-y')
+    expect(style).not.toMatch(/(^|;\s*)padding:/)
+  })
+
+  it('AC3: Paper uses the card padding from the stylesheet', () => {
+    expect(scss).toMatch(/\.mantine-Paper-root \{\s*padding: var\(--ut-card-padding\)/)
   })
 
   it('AC3: the main content area has the main padding', () => {

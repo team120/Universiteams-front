@@ -119,3 +119,12 @@
 .mantine-AppShell-main {
   padding: var(--ut-main-padding);
 }
+
+// Paper: Cómoda card padding (the p style prop still wins). Card: see themeComponents.ts.
+.mantine-Paper-root {
+  padding: var(--ut-card-padding);
+}
+
+.mantine-Card-root.mantine-Card-root {
+  padding-block: var(--ut-card-pad-y, var(--card-padding));
+}

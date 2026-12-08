@@ -160,22 +160,16 @@ export const themeComponents = {
   }),
   Paper: Paper.extend({
     defaultProps: { radius: 'lg', withBorder: true, shadow: undefined },
-    styles: {
-      root: {
-        backgroundColor: 'var(--ut-surface)',
-        borderColor: 'var(--ut-line)',
-        padding: 'var(--ut-card-padding)',
-      },
-    },
+    styles: { root: { backgroundColor: 'var(--ut-surface)', borderColor: 'var(--ut-line)' } },
   }),
   Card: Card.extend({
     defaultProps: { radius: 'lg', withBorder: true, shadow: undefined },
-    styles: {
-      root: {
-        backgroundColor: 'var(--ut-surface)',
-        borderColor: 'var(--ut-line)',
-        padding: 'var(--ut-card-padding)',
-      },
-    },
+    // Without a padding prop: 22 px sideways (so Card.Section margins fit) and 20 px up and down
+    // (--ut-card-pad-y, read in styles/components/_mantine.scss). An explicit prop keeps working.
+    vars: (_theme, props) => ({
+      root:
+        props.padding === undefined ? { '--card-padding': '22px', '--ut-card-pad-y': '20px' } : {},
+    }),
+    styles: { root: { backgroundColor: 'var(--ut-surface)', borderColor: 'var(--ut-line)' } },
   }),
 }
