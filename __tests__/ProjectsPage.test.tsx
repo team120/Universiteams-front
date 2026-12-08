@@ -5,10 +5,19 @@ import { render, screen, userEvent, waitFor, within } from '../utils/tests'
 import ProjectsPage from 'src/app/projects/page'
 
 let mockSearch = ''
+let mockParamsKey = ''
+let mockParams = new URLSearchParams('')
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: jest.fn() }),
   usePathname: () => '/projects',
-  useSearchParams: () => new URLSearchParams(mockSearch),
+  useSearchParams: () => {
+    // Stable per search string, like the real hook: a new object each render resets the page
+    if (mockParamsKey !== mockSearch) {
+      mockParamsKey = mockSearch
+      mockParams = new URLSearchParams(mockSearch)
+    }
+    return mockParams
+  },
 }))
 jest.mock('axios')
 jest.mock('@/components/Common/Filter/Filter', () => ({
@@ -105,8 +114,9 @@ describe('ProjectsPage', () => {
     })
     renderPage()
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Reintentar' }))
+    const retry = await screen.findByRole('button', { name: 'Reintentar' })
     fail = false
+    await userEvent.click(retry)
 
     expect(await screen.findByText('1 proyectos en la lista')).toBeInTheDocument()
   })
