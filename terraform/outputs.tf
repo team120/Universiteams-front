@@ -5,5 +5,5 @@ output "project_id" {
 
 output "team_id" {
   description = "ID of the team that owns the project: the VERCEL_ORG_ID variable of the GitHub production environment."
-  value       = vercel_project.web.team_id
+  value       = local.vercel_team_id
 }

@@ -1,3 +1,7 @@
 # The token comes from the VERCEL_API_TOKEN environment variable: load terraform/.env, see README.
-# Without a team, resources go to the token's own account: the Hobby team.
-provider "vercel" {}
+provider "vercel" {
+  # Set even though the token has only this team: without it, the provider stores the project
+  # with no team and then reads it back with one, and every later refresh fails with
+  # "Unexpected Identity Change".
+  team = local.vercel_team_id
+}

@@ -6,7 +6,7 @@ The frontend is hosted on Vercel's Hobby plan. Terraform manages the Vercel proj
 - Standard Protection, so previews need a Vercel login while the production domains stay public;
 - the domains: `www.universiteams.com` serves the app, and `universiteams.com` redirects to it with a 308. `www` is the API's only CORS origin;
 - the environment variables of production and previews (`env.tf`);
-- Web Analytics and Speed Insights.
+- Web Analytics. Speed Insights isn't included: Vercel's API only turns it on for Pro and Enterprise.
 
 The state lives in the API's OCI bucket, `universiteams-tfstate`, under its own key.
 
@@ -55,6 +55,8 @@ terraform init -backend-config=backend.hcl
 
 `backend.hcl` and `.env` are gitignored. No `terraform.tfvars` is needed: the variables default to production's values.
 
+`vercel_team_id` in `locals.tf` is the Hobby team that owns the project. A different account must change it to its own team ID (**Settings** → **General** in Vercel).
+
 In every new shell, load `.env` again with `set -a && . ./.env && set +a` before running Terraform.
 
 ## 4. Plan and apply
@@ -63,12 +65,12 @@ In every new shell, load `.env` again with `set -a && . ./.env && set +a` before
 terraform plan
 ```
 
-A correct first plan says `Plan: 6 to add, 0 to change, 0 to destroy.` and creates only:
+A correct first plan says `Plan: 5 to add, 0 to change, 0 to destroy.` and creates only:
 
 - `vercel_project.web`;
 - `vercel_project_domain.www` and `vercel_project_domain.apex`;
 - `vercel_project_environment_variables.web`;
-- `vercel_project_web_analytics.web` and `vercel_project_speed_insights.web`.
+- `vercel_project_web_analytics.web`.
 
 ```bash
 terraform apply
@@ -115,8 +117,6 @@ gh secret set --env production -R "$repo" -f production.env
 gh variable set VERCEL_ORG_ID --env production -R "$repo" --body "$(terraform output -raw team_id)"
 gh variable set VERCEL_PROJECT_ID --env production -R "$repo" --body "$(terraform output -raw project_id)"
 ```
-
-If `terraform output -raw team_id` is empty, set `VERCEL_ORG_ID` to the team ID from the team's **Settings** → **General** in Vercel.
 
 A tag runs the `cd.yml` of the commit it points at, with the token. Anyone who can push could tag a commit whose `cd.yml` they changed, so only admins may create, move or delete `v*` tags (5 is the admin role):
 

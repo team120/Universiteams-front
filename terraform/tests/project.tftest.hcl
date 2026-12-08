@@ -1,5 +1,5 @@
-# The project: built from this repository, previews behind a Vercel login, and
-# analytics on, because the app ships <Analytics /> and <SpeedInsights />.
+# The project: built from this repository, owned by the Hobby team, previews behind a
+# Vercel login, and Web Analytics on, because the app ships <Analytics />.
 
 mock_provider "vercel" {}
 
@@ -43,9 +43,13 @@ run "analytics_are_on" {
     condition     = vercel_project_web_analytics.web.project_id == vercel_project.web.id
     error_message = "Web Analytics must be on for the project."
   }
+}
+
+run "team_id_output_is_the_hobby_team" {
+  command = apply
 
   assert {
-    condition     = vercel_project_speed_insights.web.project_id == vercel_project.web.id
-    error_message = "Speed Insights must be on for the project."
+    condition     = output.team_id == "team_JrDXgmJtvwAz51VN0a0g9W85"
+    error_message = "team_id (VERCEL_ORG_ID in CD) must be the Hobby team the provider is pinned to."
   }
 }

@@ -22,11 +22,8 @@ resource "vercel_project" "web" {
   }
 }
 
-# Both need their packages too: <Analytics /> and <SpeedInsights /> in src/app/layout.tsx.
+# Collects what <Analytics /> sends (src/app/layout.tsx). Speed Insights isn't here: Vercel's API
+# only turns it on for Pro and Enterprise ("payment_required" on Hobby).
 resource "vercel_project_web_analytics" "web" {
-  project_id = vercel_project.web.id
-}
-
-resource "vercel_project_speed_insights" "web" {
   project_id = vercel_project.web.id
 }
