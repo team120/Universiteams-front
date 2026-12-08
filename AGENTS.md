@@ -16,6 +16,7 @@ Local setup is in `README.md`; env variables are documented in `.env.example`. D
 ## Conventions
 
 - Commits and PR titles follow Conventional Commits. PRs are squash-merged.
+- Each `feat` and `fix` PR title becomes a `CHANGELOG.md` entry, so write it for someone reading the changelog. release-please writes `CHANGELOG.md` in its release PR; don't edit it by hand. See step 7 of `terraform/README.md`.
 - Code, comments, commits, and docs are in English. UI text is in Spanish.
 - The UI is tested by a separate Playwright framework, so the DOM is part of the contract.
 

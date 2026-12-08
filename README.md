@@ -103,7 +103,7 @@ terraform test                  # against a mocked Vercel provider
 
 Production is [www.universiteams.com](https://www.universiteams.com), on Vercel; `universiteams.com` redirects there. Terraform manages the Vercel project, in [`terraform/`](terraform/README.md), whose runbook covers the setup.
 
-- **Production** deploys only from a stable release tag (`vX.Y.Z`): CD (`.github/workflows/cd.yml`) builds and deploys it. A merge to `main` doesn't deploy.
+- **Production** deploys only from a stable release tag (`vX.Y.Z`), which merging the release PR creates: CD (`.github/workflows/cd.yml`) builds and deploys it. A merge to `main` doesn't deploy.
 - **Rolling back:** run CD by hand on the previous tag.
 - **Previews:** each pull request gets one, behind a Vercel login. Previews proxy `/api` to the production API, so what you do there changes production data.
 
