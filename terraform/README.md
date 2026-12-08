@@ -14,14 +14,15 @@ Outside Terraform:
 
 - the Vercel account and its tokens;
 - the DNS records, at Porkbun until [team120/Universiteams#301](https://github.com/team120/Universiteams/issues/301) moves them to Cloudflare;
-- the GitHub `production` environment.
+- the GitHub `production` environment, the `release tags` ruleset and the release App (step 6).
 
 How each change reaches Vercel:
 
 | Event | Result |
 | :---- | :----- |
 | Push to a pull request's branch | A preview, built by Vercel's Git integration, behind a Vercel login |
-| Merge to `main` | Nothing: `vercel.json` turns off Git deployments of `main` |
+| Merge to `main` | No deployment: `vercel.json` turns off Git deployments of `main`. The Release workflow opens or updates the release PR |
+| Merge of the release PR | The Release workflow creates the stable tag `vX.Y.Z` (next row) |
 | Stable tag `vX.Y.Z` | CD (`.github/workflows/cd.yml`) builds and deploys production |
 | Prerelease tag (`v1.1.0-rc.1`) | Nothing |
 
@@ -138,7 +139,7 @@ gh variable set VERCEL_ORG_ID --env production -R "$repo" --body "$(terraform ou
 gh variable set VERCEL_PROJECT_ID --env production -R "$repo" --body "$(terraform output -raw project_id)"
 ```
 
-A tag runs the `cd.yml` of the commit it points at, with the token. Anyone who can push could tag a commit whose `cd.yml` they changed, so only admins may create, move or delete `v*` tags (5 is the admin role):
+A tag runs the `cd.yml` of the commit it points at, with the token. Anyone who can push could tag a commit whose `cd.yml` they changed, so only admins and the release App (below) may create, move or delete `v*` tags. 5 is the admin role, and 6110939 is the App's ID:
 
 ```bash
 gh api -X POST "repos/$repo/rulesets" --input - <<'EOF'
@@ -148,27 +149,47 @@ gh api -X POST "repos/$repo/rulesets" --input - <<'EOF'
   "enforcement": "active",
   "conditions": { "ref_name": { "include": ["refs/tags/v*"], "exclude": [] } },
   "rules": [{ "type": "creation" }, { "type": "update" }, { "type": "deletion" }],
-  "bypass_actors": [{ "actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always" }]
+  "bypass_actors": [
+    { "actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always" },
+    { "actor_id": 6110939, "actor_type": "Integration", "bypass_mode": "always" }
+  ]
 }
 EOF
 ```
 
-## 7. Releases and rollbacks
+GitHub accepts the App in the bypass list only once it's installed on the organization.
 
-To release, tag a commit on `main` that passed CI. `package.json`'s `version` should match the tag.
+The release workflow (step 7) authenticates as `universiteams-release`, a GitHub App owned by team120 that the API repository uses too (team120/Universiteams#303). It has read and write access to Contents, Pull requests and Issues. Tags and PRs created with the workflow's own `GITHUB_TOKEN` wouldn't start CD or CI; the App's do. Install the App on this repository, then set its Client ID and private key at repository level, not in `production`, so the workflow on `main` can read them:
 
 ```bash
-git switch main && git pull
-git tag -a v1.0.0 -m v1.0.0
-git push origin v1.0.0
+gh variable set RELEASE_APP_CLIENT_ID -R "$repo" --body '<Client ID, Iv23...>'
+gh secret set RELEASE_APP_PRIVATE_KEY -R "$repo" < <path to the App's .pem>
 ```
 
-For that tag, CD:
+release-please writes each changelog entry from the squash commit's title. Make squash merges use the PR title, so a single-commit PR isn't squashed under its commit's subject:
+
+```bash
+gh api -X PATCH "repos/$repo" -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=COMMIT_MESSAGES
+```
+
+## 7. Releases and rollbacks
+
+[release-please](https://github.com/googleapis/release-please-action) prepares each release from the Conventional Commits merged to `main`, which are the squash-merged PR titles. After each merge, the **Release** workflow keeps a release PR open, titled like `chore(main): release 1.1.0`. It holds the next version, its `CHANGELOG.md` entry, and the `version` in `package.json` and `package-lock.json`. CI runs on it like on any PR.
+
+To release, merge the release PR. The workflow then tags the merge commit (`v1.1.0`) and publishes a GitHub release. For that tag, CD:
 
 1. pulls the production settings and variables;
 2. builds on the runner;
 3. uploads the build;
 4. checks that `https://www.universiteams.com/projects` answers.
+
+How the release PR is built:
+
+- `feat` bumps the minor version, `fix` the patch, and a breaking change (`feat!:`, or a `BREAKING CHANGE:` footer) the major.
+- Only `feat` and `fix` appear in the changelog, under Features and Fixes. If everything merged since the last release is of other types, such as `build`, `chore` or `docs`, no release PR opens: it ships with the next `feat` or `fix`, or you force a version (below).
+- Don't edit `CHANGELOG.md` by hand; the release PR adds each entry. To give a release an introduction, like v1.0.0's, edit its GitHub release after it's published.
+
+To force a version, put a `Release-As: 2.0.0` footer on its own line at the end of the squash commit message when you merge a PR. The release PR then proposes that version. Use it on a `feat` or `fix` PR: on a `chore` PR it also works, but adds a "chore" section to the changelog.
 
 To roll back, open **Actions** → **CD** → **Run workflow** and pick the previous tag under **Use workflow from**. CD builds and deploys that tag again.
 
