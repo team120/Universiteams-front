@@ -122,7 +122,7 @@ const ProjectItem = (props: ProjectItemProps) => {
             {project.interests.map((interest) => (
               <UnstyledButton
                 key={interest.id}
-                className={styles.tag}
+                className={`${styles.tag} ${styles.raised}`}
                 onClick={() => handleInterestTagClick(interest.id)}>
                 {interest.name}
               </UnstyledButton>
@@ -136,7 +136,7 @@ const ProjectItem = (props: ProjectItemProps) => {
           {requestCount > 0 && (
             <UnstyledButton
               aria-label="Solicitudes de inscripción"
-              className={styles.requests}
+              className={`${styles.requests} ${styles.raised}`}
               onClick={() =>
                 router.push(`/projects/${project.id}?activeTab=${ProjectDetailsTabs.Requests}`)
               }>
@@ -150,7 +150,7 @@ const ProjectItem = (props: ProjectItemProps) => {
             size="xs"
             aria-label="Guardar en marcadores"
             aria-pressed={project.isFavorite === true}
-            className={styles.favorite}
+            className={`${styles.favorite} ${styles.raised}`}
             leftSection={
               project.isFavorite ? (
                 <IconHeartFilled size={16} color="var(--ut-danger)" aria-hidden="true" />
@@ -162,7 +162,7 @@ const ProjectItem = (props: ProjectItemProps) => {
             {project.favoriteCount}
           </Button>
 
-          <div className={styles.join}>
+          <div className={`${styles.join} ${styles.raised}`}>
             <EnrollmentButtonRequest
               projectId={project.id}
               requestState={project.requestState}

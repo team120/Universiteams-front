@@ -1,4 +1,6 @@
 import '@testing-library/jest-dom/extend-expect'
+import fs from 'fs'
+import path from 'path'
 import { notifications } from '@mantine/notifications'
 import { renderWithQueryClient, screen, userEvent, waitFor, within } from '../utils/tests'
 import ProjectItem from '@/components/Project/ProjectItem'
@@ -278,12 +280,74 @@ describe('ProjectItem', () => {
       expect(mockPush).toHaveBeenCalledWith('/projects?interest=7')
     })
 
-    it('should not open the project when clicking the card itself', async () => {
-      renderWithQueryClient(<ProjectItem project={project([])} />)
+    it("should make the title the card's only link, stretched over the whole card", () => {
+      renderWithQueryClient(
+        <ProjectItem project={project([], { interests: [{ id: 7, name: 'Robótica' }] })} />
+      )
 
-      await userEvent.click(screen.getByTestId('project-card'))
+      const links = within(screen.getByTestId('project-card')).getAllByRole('link')
+      expect(links).toEqual([screen.getByTestId('project-card-title')])
+      expect(links[0]).toHaveAttribute('href', '/projects/1')
+      expect(links[0]).toHaveClass('titleLink')
+    })
 
+    it('should keep the inner controls above the stretched link, with their own action', async () => {
+      renderWithQueryClient(
+        <ProjectItem
+          project={project([], {
+            interests: [{ id: 7, name: 'Robótica' }],
+            requestEnrollmentCount: 2,
+          })}
+        />
+      )
+      // Let the current user query resolve
+      await new Promise((resolve) => setTimeout(resolve, 0))
+
+      const favorite = screen.getByRole('button', { name: 'Guardar en marcadores' })
+      const join = screen.getByRole('button', { name: 'Solicitar inscripción' })
+      expect(favorite).toHaveClass('raised')
+      expect(join.parentElement).toHaveClass('raised')
+      expect(screen.getByRole('button', { name: 'Solicitudes de inscripción' })).toHaveClass(
+        'raised'
+      )
+      expect(screen.getByRole('button', { name: 'Robótica' })).toHaveClass('raised')
+
+      await userEvent.click(favorite)
+      await userEvent.click(join)
+
+      // Both ask the visitor to log in, and neither opens the project
+      expect(notifications.show).toHaveBeenCalledTimes(2)
       expect(mockPush).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('card styles', () => {
+    const css = fs.readFileSync(
+      path.join(__dirname, '..', 'components/Project/ProjectItem.module.css'),
+      'utf8'
+    )
+    const block = (selector: string) => {
+      const start = css.indexOf(`${selector} {`)
+      expect(start).toBeGreaterThanOrEqual(0)
+      return css.slice(start, css.indexOf('\n}', start))
+    }
+
+    it('should stretch the title link over the card, under the raised controls', () => {
+      expect(block('.card')).toMatch(/position: relative;/)
+      expect(block('.titleLink')).toMatch(/&::after \{[^}]*position: absolute;[^}]*inset: 0;/)
+      expect(block('.raised')).toMatch(/position: relative;[^}]*z-index: 1;/)
+    })
+
+    it('should show on hover and on keyboard focus that the card opens the project', () => {
+      expect(block('.card')).toMatch(/&:hover \{[^}]*box-shadow: var\(--ut-shadow-pop\);/)
+      expect(block('.card')).toMatch(
+        /&:has\(\.titleLink:focus-visible\) \{[^}]*box-shadow: var\(--ut-focus\);/
+      )
+    })
+
+    it('should never underline the title', () => {
+      expect(css).not.toMatch(/text-decoration: underline/)
+      expect(block('.titleLink')).toMatch(/text-decoration: none;/)
     })
   })
 })

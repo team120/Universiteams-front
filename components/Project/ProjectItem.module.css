@@ -2,9 +2,21 @@
    Desktop: content on the left, actions on the right. Narrow screens: actions at the bottom. */
 
 .card {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 6px 24px;
+  transition: box-shadow 0.15s ease-in-out;
+
+  /* The theme sets the card's background and border inline, so the hover state is a shadow */
+  &:hover {
+    box-shadow: var(--ut-shadow-pop);
+  }
+
+  /* The title link is the card's only tab stop: its focus ring goes around the whole card */
+  &:has(.titleLink:focus-visible) {
+    box-shadow: var(--ut-focus);
+  }
 }
 
 .content {
@@ -21,22 +33,31 @@
   overflow-wrap: anywhere;
 }
 
+/* Stretched link: the title's link covers the whole card, so a click anywhere opens the project.
+   The controls inside the card (.raised) sit above it and keep their own action. */
 .titleLink {
   color: var(--ut-ink);
   text-decoration: none;
 
-  &:hover {
-    color: var(--ut-accent-text);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    text-decoration-thickness: 1px;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
   }
 
   &:focus-visible {
     outline: none;
-    border-radius: var(--mantine-radius-xs);
-    box-shadow: var(--ut-focus);
   }
+}
+
+.card:hover .titleLink {
+  color: var(--ut-accent-text);
+}
+
+.raised {
+  position: relative;
+  z-index: 1;
 }
 
 .meta {
