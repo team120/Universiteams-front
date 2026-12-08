@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.0](https://github.com/team120/Universiteams-front/compare/v1.0.0...v1.1.0) (2026-12-08)
+
+
+### Features
+
+* **projects:** editorial project page with the actions in view, a delete dialog and page states ([#320](https://github.com/team120/Universiteams-front/issues/320)) ([e58b848](https://github.com/team120/Universiteams-front/commit/e58b848ee913feee66bb07c3bb8b554c126e68aa))
+* **projects:** filter bar with active chips, and a no-results state that clears the filters ([#319](https://github.com/team120/Universiteams-front/issues/319)) ([bc063fb](https://github.com/team120/Universiteams-front/commit/bc063fbefe5e18905355509493bc94755945160b))
+* **projects:** header per view, 10 per page, and loading, error and empty states ([#318](https://github.com/team120/Universiteams-front/issues/318)) ([196a9f9](https://github.com/team120/Universiteams-front/commit/196a9f973154495cf4f034b1f3899d5c877687d4))
+* **projects:** new project card with summary, leader and the join state in words ([#316](https://github.com/team120/Universiteams-front/issues/316)) ([75d8b82](https://github.com/team120/Universiteams-front/commit/75d8b82b7c87dacf33238b74345aa0f79adc7211))
+
 ## [v1.0.0] - 2026-12-08
 
 The frontend's first tagged release. It's hosted on Vercel at [www.universiteams.com](https://www.universiteams.com), and from now on CD deploys each stable release tag (`vX.Y.Z`); a prerelease tag such as `v1.1.0-rc.1` doesn't deploy. This entry lists the changes since September 2024, when the API's v1.8.1 was released.
