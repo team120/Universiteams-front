@@ -113,9 +113,9 @@ describe('ProjectsPage', () => {
 
   it.each([
     ['', 'Proyectos', '2 proyectos de investigación'],
-    ['requestState=accepted&requestState=kicked', 'Mis proyectos', 'Participas en 2 proyectos'],
+    ['requestState=Accepted&requestState=Kicked', 'Mis proyectos', 'Participas en 2 proyectos'],
     [
-      'requestState=pending&requestState=rejected',
+      'requestState=Pending&requestState=Rejected',
       'Mis solicitudes',
       '2 solicitudes pendientes o rechazadas',
     ],
@@ -129,9 +129,9 @@ describe('ProjectsPage', () => {
   })
 
   it.each([
-    ['requestState=pending&requestState=rejected', '1 solicitud pendiente o rechazada'],
+    ['requestState=Pending&requestState=Rejected', '1 solicitud pendiente o rechazada'],
     ['isFavorite=true', '1 proyecto guardado'],
-    ['requestState=accepted&requestState=kicked', 'Participas en 1 proyecto'],
+    ['requestState=Accepted&requestState=Kicked', 'Participas en 1 proyecto'],
     ['', '1 proyecto de investigación'],
   ])('should use the singular for one result in "%s"', async (search, line) => {
     mockSearch = search
@@ -155,7 +155,7 @@ describe('ProjectsPage', () => {
 
   it('should offer "Nuevo proyecto" only on Proyectos and Mis proyectos, to a verified user', async () => {
     withUser(true)
-    mockSearch = 'requestState=accepted&requestState=kicked'
+    mockSearch = 'requestState=Accepted&requestState=Kicked'
     const { unmount } = renderPage()
     expect(await screen.findByRole('button', { name: 'Nuevo proyecto' })).toBeInTheDocument()
     unmount()

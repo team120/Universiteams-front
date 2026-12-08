@@ -52,9 +52,7 @@ describe('ProjectsList', () => {
     expect(within(state).getByRole('heading', { name: title })).toBeInTheDocument()
     expect(within(state).getByText(text)).toBeInTheDocument()
     expect(
-      within(state)
-        .getAllByRole(/button|link/)
-        .map((e) => e.textContent)
+      Array.from(state.querySelectorAll('a, button')).map((element) => element.textContent)
     ).toEqual(actions)
   })
 

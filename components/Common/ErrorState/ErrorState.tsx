@@ -5,7 +5,8 @@ import { Box, Button, Stack, Text, Title } from '@mantine/core'
 interface ErrorStateProps {
   title?: string
   description: string
-  onRetry: () => void
+  // Without it there's nothing to retry (the cause is the input) and the button is left out
+  onRetry?: () => void
   // Heading level of the title, h2 by default
   titleOrder?: 1 | 2 | 3 | 4 | 5 | 6
 }
@@ -37,9 +38,11 @@ const ErrorState = ({
     <Text c="dimmed" size="md" maw={380}>
       {description}
     </Text>
-    <Button variant="default" mt="sm" onClick={onRetry}>
-      Reintentar
-    </Button>
+    {onRetry && (
+      <Button variant="default" mt="sm" onClick={onRetry}>
+        Reintentar
+      </Button>
+    )}
   </Stack>
 )
 

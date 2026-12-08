@@ -8,7 +8,8 @@ import { CurrentUserQueryOptions } from '../../../services/currentUser'
 import { useQuery } from '@tanstack/react-query'
 
 interface FilterProps {
-  counter: number
+  // The results counter shows only when given
+  counter?: number
   newButtonDirection?: string
   children: React.ReactNode
   content: React.ReactNode
@@ -40,7 +41,7 @@ const Filter = (props: FilterProps) => {
   }
 
   const resultsCounter =
-    props.counter && props.counter > 0 ? (
+    props.counter === undefined ? null : props.counter > 0 ? (
       <Text>
         {props.counter} {props.counter != 1 ? 'Resultados' : 'Resultado'}
       </Text>
