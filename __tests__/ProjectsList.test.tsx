@@ -54,8 +54,16 @@ describe('ProjectsList', () => {
   it('should not claim the view is empty when filters are applied', () => {
     renderWithQueryClient(<ProjectsList projects={[]} hasFilters />)
 
-    expect(screen.queryByTestId('empty-state')).toBeNull()
-    expect(screen.getByText('No se encontraron proyectos')).toBeInTheDocument()
+    const state = screen.getByTestId('empty-state')
+    expect(
+      within(state).getByRole('heading', { name: 'No se encontraron proyectos' })
+    ).toBeInTheDocument()
+    expect(
+      within(state).getByText(
+        'Prueba con otra búsqueda o cambia los filtros para ver más resultados.'
+      )
+    ).toBeInTheDocument()
+    expect(state.querySelectorAll('a, button')).toHaveLength(0)
   })
 
   it('should keep the list role, which Safari drops from a ul without list-style', () => {

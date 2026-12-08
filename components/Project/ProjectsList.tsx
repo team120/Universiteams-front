@@ -1,12 +1,11 @@
 import React from 'react'
 import Link from 'next/link'
 import { Button, Card, Skeleton } from '@mantine/core'
-import { IconBulb, IconFolder, IconHeart, IconSend } from '@tabler/icons-react'
+import { IconBulb, IconFolder, IconHeart, IconSearch, IconSend } from '@tabler/icons-react'
 
 import ProjectInList from '@/entities/Project/ProjectInList'
 import { ProjectsView } from '@/components/Layout/Navbar/navigation'
 import EmptyState from '../Common/EmptyState/EmptyState'
-import InfoMessage from '../Common/InfoMessage/InfoMessage'
 import ProjectItem from './ProjectItem'
 import styles from './ProjectsList.module.css'
 
@@ -51,6 +50,12 @@ const emptyStates: Record<ProjectsView, React.ComponentProps<typeof EmptyState>>
   },
 }
 
+const noResults: React.ComponentProps<typeof EmptyState> = {
+  icon: <IconSearch size={28} stroke={1.5} />,
+  title: 'No se encontraron proyectos',
+  description: 'Prueba con otra búsqueda o cambia los filtros para ver más resultados.',
+}
+
 const ProjectCardSkeleton = () => (
   <li>
     <Card data-testid="project-card-skeleton">
@@ -72,8 +77,7 @@ const ProjectsList = ({ projects, view = 'all', hasFilters = false }: ProjectsLi
       </ul>
     )
   if (projects.length == 0) {
-    if (hasFilters) return <InfoMessage text="No se encontraron proyectos" type="info" />
-    return <EmptyState {...emptyStates[view]} />
+    return <EmptyState {...(hasFilters ? noResults : emptyStates[view])} />
   }
 
   return (
