@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { ActionIcon, Burger, Container, Group, CloseButton } from '@mantine/core'
 import { useHotkeys, useMediaQuery } from '@mantine/hooks'
@@ -19,8 +19,14 @@ const Header = (props: HeaderProps) => {
     opened: state.opened,
     toggle: state.toggle,
   }))
-  const isPhone = useMediaQuery(`(max-width: ${Theme.breakpoints?.sm})`) ?? false
+  const isPhone = useMediaQuery(`(max-width: ${Theme.breakpoints?.sm})`, false, {
+    getInitialValueInEffect: false,
+  })
   const [searchOpen, setSearchOpen] = useState(false)
+  // Back to the desktop size: the search starts closed the next time the viewport is a phone
+  useEffect(() => {
+    if (!isPhone) setSearchOpen(false)
+  }, [isPhone])
   // Escape closes the full-width search
   useHotkeys([['Escape', () => setSearchOpen(false)]], [], true)
 

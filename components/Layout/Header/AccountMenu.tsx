@@ -22,7 +22,7 @@ import { CurrentUserQueryOptions } from '@/services/currentUser'
 import { Account } from '@/services/account'
 
 interface AccountMenuProps {
-  // Phones: the avatar alone, and only "Iniciar Sesión" for a visitor
+  // Phones: the avatar alone, and for a visitor the dark mode button and "Iniciar Sesión"
   compact: boolean
 }
 
@@ -68,17 +68,15 @@ const AccountMenu = ({ compact }: AccountMenuProps) => {
   if (!currentUser) {
     return (
       <Group gap="xs" wrap="nowrap" style={{ flexShrink: 0 }}>
-        {!compact && (
-          <Tooltip label="Modo oscuro">
-            <ActionIcon
-              variant="default"
-              aria-label="Modo oscuro"
-              aria-pressed={isDark}
-              onClick={() => setColorScheme(isDark ? 'light' : 'dark')}>
-              {isDark ? <IconSun size={18} stroke={1.5} /> : <IconMoon size={18} stroke={1.5} />}
-            </ActionIcon>
-          </Tooltip>
-        )}
+        <Tooltip label="Modo oscuro">
+          <ActionIcon
+            variant="default"
+            aria-label="Modo oscuro"
+            aria-pressed={isDark}
+            onClick={() => setColorScheme(isDark ? 'light' : 'dark')}>
+            {isDark ? <IconSun size={18} stroke={1.5} /> : <IconMoon size={18} stroke={1.5} />}
+          </ActionIcon>
+        </Tooltip>
         <Button component={Link} href="/account/login" variant={compact ? 'filled' : 'default'}>
           Iniciar Sesión
         </Button>

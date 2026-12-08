@@ -132,6 +132,16 @@ describe('Header', () => {
       expect(mockRouter.asPath).toBe('/projects')
     })
 
+    it('closes the menu on a click outside', async () => {
+      renderWith(<Header showNavAndSearch />, true)
+      await userEvent.click(await screen.findByRole('button', { name: 'Cuenta de Juan Rizzo' }))
+      expect(await screen.findByRole('menu')).toBeInTheDocument()
+
+      await userEvent.click(document.body)
+
+      await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
+    })
+
     it('closes the menu on Escape', async () => {
       renderWith(<Header showNavAndSearch />, true)
       await userEvent.click(await screen.findByRole('button', { name: 'Cuenta de Juan Rizzo' }))
@@ -241,13 +251,32 @@ describe('Header', () => {
       expect(screen.queryByPlaceholderText('Buscar proyectos')).not.toBeInTheDocument()
     })
 
-    it('shows only "Iniciar Sesión" to a visitor', async () => {
+    it('shows "Iniciar Sesión" and the dark mode button to a visitor, without "Crear cuenta"', async () => {
       renderWith(<Header showNavAndSearch />, false)
 
       expect(await screen.findByRole('link', { name: 'Iniciar Sesión' })).toBeInTheDocument()
       expect(screen.queryByRole('link', { name: 'Crear cuenta' })).not.toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: 'Modo oscuro' })).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Modo oscuro' })).toBeInTheDocument()
     })
+  })
+
+  it('starts with the search closed after the viewport grows and shrinks again', async () => {
+    mockIsPhone = true
+    const { rerender, queryClient } = renderWith(<Header showNavAndSearch />, true)
+    const tree = () => (
+      <QueryClientProvider client={queryClient}>
+        <Header showNavAndSearch />
+      </QueryClientProvider>
+    )
+    await userEvent.click(await screen.findByRole('button', { name: 'Buscar' }))
+    expect(screen.getByRole('button', { name: 'Cerrar búsqueda' })).toBeInTheDocument()
+
+    mockIsPhone = false
+    rerender(tree())
+    mockIsPhone = true
+    rerender(tree())
+
+    expect(await screen.findByRole('button', { name: 'Buscar' })).toBeInTheDocument()
   })
 
   it('AC7: pages without navigation show only the logo', async () => {
