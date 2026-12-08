@@ -14,10 +14,21 @@ jest.mock('next/navigation', () => ({
   usePathname: () => '/projects/1',
   useSearchParams: () => new URLSearchParams(mockActiveTab ? { activeTab: mockActiveTab } : {}),
 }))
-// The link renders what its render prop returns, so the export button is in the page
+// The link is an <a> that passes its other props through, like the real one
 jest.mock('@react-pdf/renderer', () => ({
-  PDFDownloadLink: ({ children }: { children: (state: { loading: boolean }) => unknown }) => (
-    <a href="#pdf">{children({ loading: false }) as React.ReactNode}</a>
+  PDFDownloadLink: ({
+    children,
+    document: _document,
+    fileName,
+    ...rest
+  }: {
+    children: React.ReactNode | ((state: { loading: boolean }) => React.ReactNode)
+    document: unknown
+    fileName: string
+  }) => (
+    <a download={fileName} {...rest}>
+      {typeof children === 'function' ? children({ loading: false }) : children}
+    </a>
   ),
 }))
 jest.mock('@/components/Project/ProjectPDF', () => () => null)
@@ -271,8 +282,8 @@ describe('ProjectDetails layout', () => {
     expect(within(header).getByRole('button', { name: 'Guardar en marcadores' })).toBeVisible()
     expect(within(header).queryByRole('button', { name: 'Editar' })).toBeNull()
     expect(within(header).queryByRole('button', { name: 'Eliminar' })).toBeNull()
-    // Only one request button, so the header's stays unique
-    expect(screen.getAllByRole('button', { name: 'Solicitar inscripción' })).toHaveLength(1)
+    // One in the header's actions and one in the feed's notice
+    expect(screen.getAllByRole('button', { name: 'Solicitar inscripción' })).toHaveLength(2)
   })
 
   it.each([
@@ -537,7 +548,9 @@ describe('ProjectDetails layout', () => {
       expect(
         await screen.findByText('Solo los miembros pueden publicar y comentar.')
       ).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Unirme al proyecto' })).toBeInTheDocument()
+      expect(
+        within(screen.getByRole('note')).getByRole('button', { name: 'Solicitar inscripción' })
+      ).toBeInTheDocument()
     })
 
     it('AC8: should not offer the request to a non-member whose request is pending', async () => {
@@ -550,7 +563,9 @@ describe('ProjectDetails layout', () => {
       expect(
         await screen.findByText('Solo los miembros pueden publicar y comentar.')
       ).toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: 'Unirme al proyecto' })).toBeNull()
+      expect(
+        within(screen.getByRole('note')).queryByRole('button', { name: 'Solicitar inscripción' })
+      ).toBeNull()
     })
 
     it('AC8: should ask a visitor to log in', async () => {
@@ -695,8 +710,29 @@ describe('ProjectDetails editorial page', () => {
       expect(favorite).toHaveAttribute('aria-pressed', 'true')
       const pdf = within(actions).getByRole('button', { name: 'Exportar a PDF' })
       expect(pdf).toHaveTextContent('Exportar PDF')
+      expect(pdf).toHaveAttribute('download', expect.stringMatching(/\.pdf$/))
       expect(within(actions).queryByRole('button', { name: 'Editar' })).toBeNull()
       expect(within(actions).queryByRole('button', { name: 'Eliminar' })).toBeNull()
+    })
+
+    it('should export the PDF from a single control, the download link itself', async () => {
+      mockedProjects.getProject.mockResolvedValue(editorialProject())
+
+      renderWithQueryClient(<ProjectDetails id={1} />)
+
+      const actions = await screen.findByTestId('project-detail-actions')
+      const pdf = within(actions).getByRole('button', { name: 'Exportar a PDF' })
+      expect(pdf.tagName).toBe('A')
+      // No button inside the link: one control, one tab stop
+      expect(pdf.querySelector('button, [role="button"]')).toBeNull()
+      expect(pdf).toHaveAttribute('tabindex', '0')
+
+      // Space works on it like on a button
+      const onClick = jest.fn((event: Event) => event.preventDefault())
+      pdf.addEventListener('click', onClick)
+      pdf.focus()
+      await userEvent.keyboard(' ')
+      expect(onClick).toHaveBeenCalledTimes(1)
     })
 
     it('should show leaders and admins "Editar" and "Eliminar" as buttons with text', async () => {
@@ -768,7 +804,7 @@ describe('ProjectDetails editorial page', () => {
 
       const notice = await screen.findByRole('note')
       expect(notice).toHaveTextContent('Solo los miembros pueden publicar y comentar.')
-      expect(within(notice).getByRole('button', { name: 'Unirme al proyecto' })).toBeVisible()
+      expect(within(notice).getByRole('button', { name: 'Solicitar inscripción' })).toBeVisible()
     })
   })
 
@@ -899,8 +935,18 @@ describe('ProjectDetails editorial page', () => {
       ).toBeInTheDocument()
       expect(error).toHaveTextContent('Revisa tu conexión y vuelve a intentarlo.')
 
-      mockedProjects.getProject.mockResolvedValue(editorialProject())
+      // While the retry is on its way, the page shows it's loading
+      let resolveRetry: (value: Project) => void = () => {}
+      mockedProjects.getProject.mockReturnValueOnce(
+        new Promise<Project>((resolve) => {
+          resolveRetry = resolve
+        })
+      )
       await userEvent.click(within(error).getByRole('button', { name: 'Reintentar' }))
+      expect(await screen.findByTestId('project-detail-skeleton')).toBeInTheDocument()
+      expect(screen.queryByTestId('error-state')).toBeNull()
+
+      resolveRetry(editorialProject())
 
       expect(await screen.findByTestId('project-detail-header')).toBeInTheDocument()
     })

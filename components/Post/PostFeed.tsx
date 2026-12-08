@@ -82,7 +82,7 @@ const PostFeed = ({
             <Text size="sm">Solo los miembros pueden publicar y comentar.</Text>
             {onRequestToJoin && (
               <Button variant="default" size="xs" onClick={onRequestToJoin}>
-                Unirme al proyecto
+                Solicitar inscripción
               </Button>
             )}
           </Group>

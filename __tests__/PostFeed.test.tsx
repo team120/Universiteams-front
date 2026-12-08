@@ -151,7 +151,7 @@ describe('PostFeed', () => {
     // The design system's info alert, as a note: it's no news to announce
     const notice = screen.getByRole('note')
     expect(notice).toHaveTextContent('Solo los miembros pueden publicar y comentar.')
-    await userEvent.click(within(notice).getByRole('button', { name: 'Unirme al proyecto' }))
+    await userEvent.click(within(notice).getByRole('button', { name: 'Solicitar inscripción' }))
     expect(onRequestToJoin).toHaveBeenCalled()
     expect(screen.queryByText(/Inicia sesión para unirte/)).toBeNull()
   })
@@ -162,7 +162,7 @@ describe('PostFeed', () => {
     renderWithQueryClient(<PostFeed projectId={1} viewer="non-member" />)
 
     expect(screen.getByText('Solo los miembros pueden publicar y comentar.')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Unirme al proyecto' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Solicitar inscripción' })).toBeNull()
   })
 
   it('AC8: should ask a visitor to log in, with a link to the login page', async () => {

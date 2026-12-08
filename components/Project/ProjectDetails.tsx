@@ -62,6 +62,13 @@ interface ProjectDetailsParams {
 // The enrollment states from which a user can ask to join again
 const joinableStates = [RequestState.Unenrolled, RequestState.Declined]
 
+// A link with the button role answers Space like a button does (Enter already follows it)
+const handleButtonLinkKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+  if (event.key !== ' ') return
+  event.preventDefault()
+  event.currentTarget.click()
+}
+
 const isNotFound = (error: Error) => axios.isAxiosError(error) && error.response?.status === 404
 
 // Breadcrumb, title, meta and actions, then two posts
@@ -224,6 +231,7 @@ const ProjectDetails = (props: ProjectDetailsParams) => {
         title="No se pudo cargar el proyecto"
         description="Revisa tu conexión y vuelve a intentarlo."
         titleOrder={1}
+        // A retry clears the error (there's no data yet), so the skeleton shows while it loads
         onRetry={() => refetch()}
       />
     )
@@ -340,19 +348,21 @@ const ProjectDetails = (props: ProjectDetailsParams) => {
         </div>
 
         <div className={styles.actionGroup}>
-          <PDFDownloadLink
+          {/* The download link itself, styled as a button: one control and one tab stop. It has
+              no href until the PDF is ready, hence the tabIndex; Space works as on a button */}
+          <Button
+            component={PDFDownloadLink}
             document={<ProjectPDF project={project} />}
-            fileName={`project_document_${Dates.getDateTimeShort()}.pdf`}>
-            {() => (
-              <Button
-                variant="default"
-                aria-label="Exportar a PDF"
-                leftSection={<IconDownload size={16} aria-hidden="true" />}>
-                <span className={styles.longLabel}>Exportar PDF</span>
-                <span className={styles.shortLabel}>PDF</span>
-              </Button>
-            )}
-          </PDFDownloadLink>
+            fileName={`project_document_${Dates.getDateTimeShort()}.pdf`}
+            role="button"
+            tabIndex={0}
+            onKeyDown={handleButtonLinkKeyDown}
+            variant="default"
+            aria-label="Exportar a PDF"
+            leftSection={<IconDownload size={16} aria-hidden="true" />}>
+            <span className={styles.longLabel}>Exportar PDF</span>
+            <span className={styles.shortLabel}>PDF</span>
+          </Button>
 
           {/* Leaders and admins */}
           {isAdmin && (
