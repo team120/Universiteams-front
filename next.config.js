@@ -5,6 +5,12 @@ const withBundleAnalyzer = require('@next/bundle-analyzer')({
 
 module.exports = withBundleAnalyzer({
   reactStrictMode: true,
+  // Pages named page.dev.tsx (the style guide) only exist in development: production builds
+  // leave them out, so their routes answer 404
+  pageExtensions:
+    process.env.NODE_ENV === 'production'
+      ? ['tsx', 'ts', 'jsx', 'js']
+      : ['dev.tsx', 'tsx', 'ts', 'jsx', 'js'],
   async redirects() {
     return [
       {

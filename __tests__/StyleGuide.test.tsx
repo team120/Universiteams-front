@@ -6,17 +6,30 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event'
 import { MantineProvider } from '@mantine/core'
 import { Notifications } from '@mantine/notifications'
-import { notFound } from 'next/navigation'
 import Theme, { cssVariablesResolver } from '../src/app/theme'
 import { darkTokens, lightTokens } from '../src/app/tokens'
 import StyleGuide from '../components/StyleGuide/StyleGuide'
-import StyleGuidePage from '../src/app/dev/style-guide/page'
+import StyleGuidePage from '../src/app/dev/style-guide/page.dev'
 
-jest.mock('next/navigation', () => ({
-  notFound: jest.fn(() => {
-    throw new Error('NEXT_HTTP_ERROR_FALLBACK;404')
-  }),
-}))
+// jsdom has no ResizeObserver (SegmentedControl measures its indicator) nor matchMedia
+class ResizeObserverStub {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+window.ResizeObserver = ResizeObserverStub
+window.matchMedia =
+  window.matchMedia ??
+  ((query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    dispatchEvent: () => false,
+  }))
 
 const root = path.join(__dirname, '..')
 const SECTIONS = [
@@ -49,36 +62,47 @@ const renderThemed = (ui: React.ReactElement) =>
     </MantineProvider>
   )
 
+// next.config.js as `next dev` or `next build` loads it
+const pageExtensionsFor = (nodeEnv: 'development' | 'production'): string[] => {
+  const original = process.env
+  process.env = { ...original, NODE_ENV: nodeEnv }
+  try {
+    jest.resetModules()
+    return jest.requireActual<{ pageExtensions: string[] }>('../next.config').pageExtensions
+  } finally {
+    process.env = original
+  }
+}
+
 const swatchValue = (name: string) =>
   within(screen.getByTestId(`style-guide-swatch-${name}`)).getByTestId('style-guide-swatch-value')
     .textContent
 
 describe('Style guide page', () => {
-  const env = process.env
-
   beforeEach(() => {
     window.localStorage.clear()
     document.documentElement.removeAttribute('data-mantine-color-scheme')
   })
 
-  afterEach(() => {
-    process.env = env
-  })
-
   it('AC1: renders in development, answers 404 in production and is not linked from the app', () => {
-    process.env = { ...env, NODE_ENV: 'development' }
     renderThemed(<StyleGuidePage />)
     expect(screen.getByRole('heading', { level: 1, name: 'Sistema de diseño' })).toBeInTheDocument()
 
-    process.env = { ...env, NODE_ENV: 'production' }
-    expect(() => StyleGuidePage()).toThrow('404')
-    expect(notFound).toHaveBeenCalled()
+    // The page is a .dev.tsx file: a page in `next dev`, left out of production builds
+    const routeDir = path.join(root, 'src', 'app', 'dev', 'style-guide')
+    expect(fs.readdirSync(routeDir)).toEqual(['page.dev.tsx'])
+    expect(pageExtensionsFor('development')).toContain('dev.tsx')
+    const production = pageExtensionsFor('production')
+    expect(production).toEqual(expect.arrayContaining(['tsx', 'ts']))
+    expect(production).not.toContain('dev.tsx')
 
     const sources = [
       ...filesUnder(path.join(root, 'components')),
       ...filesUnder(path.join(root, 'src')).filter((f) => !f.includes(path.join('app', 'dev'))),
     ]
-    const linking = sources.filter((f) => fs.readFileSync(f, 'utf8').includes('/dev/style-guide'))
+    const linking = sources.filter((f) =>
+      /['"`]\/dev\/style-guide/.test(fs.readFileSync(f, 'utf8'))
+    )
     expect(linking).toEqual([])
   })
 
@@ -114,7 +138,7 @@ describe('Style guide page', () => {
       'mantine-Input-input'
     )
     expect(screen.getByRole('table')).toHaveClass('mantine-Table-table')
-    expect(screen.getByTestId('empty-state')).toBeInTheDocument()
+    expect(screen.getAllByTestId('empty-state')).toHaveLength(2)
     expect(screen.getByTestId('error-state')).toBeInTheDocument()
 
     // The ink scale is read from the theme

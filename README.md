@@ -31,6 +31,10 @@ The design system's component defaults live in `src/app/themeComponents.ts` (siz
 - `Paper` and `Card` are a surface with a 1 px border, radius lg and no shadow.
 - `components/Common/EmptyState` and `ErrorState` are the shared empty and error states (`data-testid` `empty-state` and `error-state`). `ErrorState` shows "Algo salió mal" and a "Reintentar" button that calls `onRetry`.
 
+## Style guide
+
+With `make dev` running, [http://localhost:3000/dev/style-guide](http://localhost:3000/dev/style-guide) shows every token and component of the design system rendered with the real theme, in light and dark mode (switch at the top). The code is the source of truth for the design system: build new screens from this page, add new shared components to it (`components/StyleGuide/`), and check it after changing the theme. The route answers 404 in production builds and nothing links to it.
+
 ## Environment variables
 
 Copy [`.env.example`](.env.example) to `.env.local`:

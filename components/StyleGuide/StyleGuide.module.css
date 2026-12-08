@@ -1,0 +1,33 @@
+/* Layout only: every color, size and font on the page comes from the theme */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mantine-spacing-xl);
+}
+
+.indexList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+}
+
+.section {
+  scroll-margin-top: calc(var(--app-shell-header-offset, 0rem) + var(--mantine-spacing-lg));
+}
+
+/* The side index only on wide screens; on phones it sits above the content */
+@media (min-width: $mantine-breakpoint-md) {
+  .layout {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+
+  .index {
+    position: sticky;
+    top: calc(var(--app-shell-header-offset, 0rem) + var(--mantine-spacing-lg));
+    align-self: start;
+  }
+
+  .indexList {
+    flex-direction: column;
+  }
+}
