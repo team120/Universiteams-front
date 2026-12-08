@@ -12,11 +12,67 @@ jest.mock('@react-pdf/renderer', () => ({ PDFDownloadLink: () => null }))
 jest.mock('@/components/Project/ProjectPDF', () => () => null)
 
 describe('ProjectsList', () => {
-  it('should say no projects were found when the list is empty', () => {
-    renderWithQueryClient(<ProjectsList projects={[]} />)
+  it('should show three busy card skeletons while loading', () => {
+    renderWithQueryClient(<ProjectsList projects={undefined} />)
 
+    const list = screen.getByTestId('projects-list-loading')
+    expect(list).toHaveAttribute('aria-busy', 'true')
+    expect(within(list).getAllByTestId('project-card-skeleton')).toHaveLength(3)
+  })
+
+  it.each([
+    [
+      'all',
+      'Todavía no hay proyectos',
+      'Cuando alguien publique un proyecto, lo verás aquí.',
+      ['Nuevo proyecto'],
+    ],
+    [
+      'mine',
+      'Todavía no participas en ningún proyecto',
+      'Explora los proyectos y solicita unirte a uno, o crea el tuyo.',
+      ['Explorar proyectos', 'Nuevo proyecto'],
+    ],
+    [
+      'requests',
+      'No tienes solicitudes',
+      'Cuando pidas unirte a un proyecto, verás aquí en qué estado está tu solicitud.',
+      ['Explorar proyectos'],
+    ],
+    [
+      'favorites',
+      'Todavía no guardaste proyectos',
+      'Toca el corazón de un proyecto para guardarlo aquí y volver a él cuando quieras.',
+      ['Explorar proyectos'],
+    ],
+  ] as const)('should show the empty state of the %s view', (view, title, text, actions) => {
+    renderWithQueryClient(<ProjectsList projects={[]} view={view} canCreate />)
+
+    const state = screen.getByTestId('empty-state')
+    expect(within(state).getByRole('heading', { name: title })).toBeInTheDocument()
+    expect(within(state).getByText(text)).toBeInTheDocument()
+    expect(
+      within(state)
+        .getAllByRole(/button|link/)
+        .map((e) => e.textContent)
+    ).toEqual(actions)
+  })
+
+  it('should not offer "Nuevo proyecto" to someone who cannot create', () => {
+    renderWithQueryClient(<ProjectsList projects={[]} view="mine" canCreate={false} />)
+
+    expect(screen.queryByRole('button', { name: 'Nuevo proyecto' })).toBeNull()
+    expect(screen.getByRole('link', { name: 'Explorar proyectos' })).toHaveAttribute(
+      'href',
+      '/projects'
+    )
+  })
+
+  it('should not claim the view is empty when filters are applied', () => {
+    renderWithQueryClient(<ProjectsList projects={[]} hasFilters />)
+
+    expect(screen.queryByTestId('empty-state')).toBeNull()
     expect(screen.getByText('No se encontraron proyectos')).toBeInTheDocument()
-    expect(screen.queryByText('Aún no tienes proyectos')).toBeNull()
   })
 
   it('should keep the list role, which Safari drops from a ul without list-style', () => {

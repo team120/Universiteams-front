@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/extend-expect'
 import axios from 'axios'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '../utils/tests'
+import { render, screen, userEvent, waitFor, within } from '../utils/tests'
 import ProjectsPage from 'src/app/projects/page'
 
 let mockSearch = ''
@@ -13,12 +13,7 @@ jest.mock('next/navigation', () => ({
 jest.mock('axios')
 jest.mock('@/components/Common/Filter/Filter', () => ({
   __esModule: true,
-  default: ({ counter, children }: { counter: number; children: React.ReactNode }) => (
-    <div>
-      <span>{counter} Resultados</span>
-      {children}
-    </div>
-  ),
+  default: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }))
 jest.mock('@/components/Project/ProjectFilterContent', () => () => null)
 jest.mock('@/components/Project/ProjectsList', () => ({
@@ -29,6 +24,22 @@ jest.mock('@/components/Project/ProjectsList', () => ({
 }))
 
 const mockedGet = axios.get as jest.Mock
+
+const renderPage = () => {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <ProjectsPage />
+    </QueryClientProvider>
+  )
+}
+
+const withUser = (isEmailVerified: boolean) => {
+  const base = mockedGet.getMockImplementation()!
+  mockedGet.mockImplementation((url: string) =>
+    url.includes('/auth/me') ? Promise.resolve({ data: { id: 1, isEmailVerified } }) : base(url)
+  )
+}
 
 describe('ProjectsPage', () => {
   beforeEach(() => {
@@ -56,11 +67,11 @@ describe('ProjectsPage', () => {
     mockSearch = 'generalSearch=ce'
     rerender(page)
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'No se pudieron cargar los proyectos'
-    )
+    const state = await screen.findByTestId('error-state')
+    expect(state).toHaveTextContent('No se pudieron cargar los proyectos')
+    expect(state).toHaveTextContent('La búsqueda debe tener al menos 3 caracteres.')
+    expect(within(state).queryByRole('button', { name: 'Reintentar' })).toBeNull()
     await waitFor(() => expect(screen.queryByText('2 proyectos en la lista')).toBeNull())
-    expect(screen.getByText('0 Resultados')).toBeInTheDocument()
   })
 
   it('should show only the neutral error, without the length hint, when a long search fails', async () => {
@@ -76,11 +87,118 @@ describe('ProjectsPage', () => {
     mockSearch = 'generalSearch=zzzzqqq'
     rerender(page)
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'No se pudieron cargar los proyectos'
-    )
+    const state = await screen.findByTestId('error-state')
+    expect(state).toHaveTextContent('No se pudieron cargar los proyectos')
+    expect(state).toHaveTextContent('Revisa tu conexión y vuelve a intentarlo.')
+    expect(state).not.toHaveTextContent('al menos 3 caracteres')
     await waitFor(() => expect(screen.queryByText('2 proyectos en la lista')).toBeNull())
-    expect(screen.getByText('0 Resultados')).toBeInTheDocument()
+  })
+
+  it('should refetch the projects when "Reintentar" is pressed', async () => {
+    let fail = true
+    mockedGet.mockImplementation((url: string) => {
+      if (url.includes('/projects'))
+        return fail
+          ? Promise.reject(new Error('Request failed'))
+          : Promise.resolve({ data: { projects: [{ id: 1 }], projectCount: 1 } })
+      return Promise.resolve({ data: [] })
+    })
+    renderPage()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Reintentar' }))
+    fail = false
+
+    expect(await screen.findByText('1 proyectos en la lista')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['', 'Proyectos', '2 proyectos de investigación'],
+    ['requestState=accepted&requestState=kicked', 'Mis proyectos', 'Participas en 2 proyectos'],
+    [
+      'requestState=pending&requestState=rejected',
+      'Mis solicitudes',
+      '2 solicitudes pendientes o rechazadas',
+    ],
+    ['isFavorite=true', 'Proyectos favoritos', '2 proyectos guardados'],
+  ])('should head the page of "%s" with %s and its count line', async (search, title, line) => {
+    mockSearch = search
+    renderPage()
+
+    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument()
+    expect(await screen.findByText(line)).toBeInTheDocument()
+  })
+
+  it.each([
+    ['requestState=pending&requestState=rejected', '1 solicitud pendiente o rechazada'],
+    ['isFavorite=true', '1 proyecto guardado'],
+    ['requestState=accepted&requestState=kicked', 'Participas en 1 proyecto'],
+    ['', '1 proyecto de investigación'],
+  ])('should use the singular for one result in "%s"', async (search, line) => {
+    mockSearch = search
+    mockedGet.mockImplementation((url: string) =>
+      url.includes('/projects')
+        ? Promise.resolve({ data: { projects: [{ id: 1 }], projectCount: 1 } })
+        : Promise.resolve({ data: [] })
+    )
+    renderPage()
+
+    expect(await screen.findByText(line)).toBeInTheDocument()
+  })
+
+  it('should show a skeleton bar instead of the count while loading', async () => {
+    mockedGet.mockImplementation(() => new Promise(() => undefined))
+    renderPage()
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Proyectos' })).toBeInTheDocument()
+    expect(screen.getByTestId('projects-count-skeleton')).toBeInTheDocument()
+  })
+
+  it('should offer "Nuevo proyecto" only on Proyectos and Mis proyectos, to a verified user', async () => {
+    withUser(true)
+    mockSearch = 'requestState=accepted&requestState=kicked'
+    const { unmount } = renderPage()
+    expect(await screen.findByRole('button', { name: 'Nuevo proyecto' })).toBeInTheDocument()
+    unmount()
+
+    mockSearch = 'isFavorite=true'
+    renderPage()
+    await screen.findByText('2 proyectos guardados')
+    expect(screen.queryByRole('button', { name: 'Nuevo proyecto' })).toBeNull()
+  })
+
+  it('should not offer "Nuevo proyecto" to an unverified user', async () => {
+    withUser(false)
+    renderPage()
+
+    await screen.findByText('2 proyectos de investigación')
+    expect(screen.queryByRole('button', { name: 'Nuevo proyecto' })).toBeNull()
+  })
+
+  it('should show 10 per page with the range, and no pager for 10 or fewer', async () => {
+    mockedGet.mockImplementation((url: string) =>
+      url.includes('/projects')
+        ? Promise.resolve({ data: { projects: [{ id: 1 }], projectCount: 25 } })
+        : Promise.resolve({ data: [] })
+    )
+    renderPage()
+
+    expect(await screen.findByText('Mostrando 1–10 de 25')).toBeInTheDocument()
+    expect(mockedGet.mock.calls.some(([url]) => String(url).includes('limit=10'))).toBe(true)
+    await userEvent.click(screen.getByRole('button', { name: 'Página siguiente' }))
+    expect(await screen.findByText('Mostrando 11–20 de 25')).toBeInTheDocument()
+  })
+
+  it('should not show a pager for 10 results', async () => {
+    mockedGet.mockImplementation((url: string) =>
+      url.includes('/projects')
+        ? Promise.resolve({ data: { projects: [{ id: 1 }], projectCount: 10 } })
+        : Promise.resolve({ data: [] })
+    )
+    renderPage()
+
+    await screen.findByText('10 proyectos de investigación')
+    expect(screen.queryByRole('button', { name: 'Página siguiente' })).toBeNull()
+    expect(screen.queryByText(/Mostrando/)).toBeNull()
   })
 
   it('should give the previous and next pagination buttons accessible names', async () => {
