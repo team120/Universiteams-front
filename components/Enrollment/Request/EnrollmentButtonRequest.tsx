@@ -1,19 +1,15 @@
 import React from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ActionIcon, Menu } from '@mantine/core'
+import { Button, Menu } from '@mantine/core'
 import { modals } from '@mantine/modals'
 import { notifications } from '@mantine/notifications'
 
 import {
-  IconUserPlus,
-  IconSend,
   IconTrash,
-  IconUserCheck,
-  IconUserOff,
   IconPencil,
   IconEye,
-  IconMail,
   IconCheck,
+  IconChevronDown,
   IconX,
 } from '@tabler/icons-react'
 import { CurrentUserQueryOptions } from '@/services/currentUser'
@@ -29,6 +25,12 @@ import { NotLoggedError } from '@/components/Account/NotLoggedError'
 import { ManageEnrollInvitationAction, RequestState } from '@/entities/Project/ProjectInList'
 import { Unenroll } from './Unenroll'
 import { verifyEmailNotification } from '@/components/Account/VerifyEmailNotification'
+import styles from './EnrollmentButtonRequest.module.css'
+
+// The colored dot before the state's words: warning while pending, success once accepted
+const StatusDot = ({ tone }: { tone: 'accent' | 'success' | 'warning' | 'danger' }) => (
+  <span aria-hidden="true" className={`${styles.dot} ${styles[tone]}`} />
+)
 
 interface EnrollmentButtonRequestProps {
   projectId: number
@@ -37,6 +39,8 @@ interface EnrollmentButtonRequestProps {
   adminMessage?: string
   // Set only when the enrollment is an invitation
   senderName?: string
+  // The current user leads the project: an accepted enrollment reads "Eres líder"
+  isLeader?: boolean
 }
 
 const EnrollmentButtonRequest: React.FC<EnrollmentButtonRequestProps> = (
@@ -208,50 +212,48 @@ const EnrollmentButtonRequest: React.FC<EnrollmentButtonRequestProps> = (
     case undefined:
     case null:
       return (
-        <ActionIcon
-          variant="transparent"
+        <Button
+          variant="filled"
+          size="xs"
           aria-label="Solicitar inscripción"
-          onClick={handleEnrollmentRequestClick}
-          size="lg"
-          color="gray">
-          <IconUserPlus />
-        </ActionIcon>
+          onClick={handleEnrollmentRequestClick}>
+          Solicitar inscripción
+        </Button>
       )
     case RequestState.Rejected:
       return (
-        <ActionIcon
-          variant="transparent"
-          aria-label="Has sido rechazado"
-          onClick={handleEnrollmentRejectedClick}
-          size="lg"
-          color="red">
-          <IconUserOff />
-        </ActionIcon>
+        <Button
+          variant="default"
+          size="xs"
+          leftSection={<StatusDot tone="danger" />}
+          onClick={handleEnrollmentRejectedClick}>
+          Has sido rechazado
+        </Button>
       )
     case RequestState.Kicked:
       return (
-        <ActionIcon
-          variant="transparent"
-          aria-label="Has sido expulsado"
-          onClick={handleEnrollmentRevokedClick}
-          size="lg"
-          color="red">
-          <IconUserOff />
-        </ActionIcon>
+        <Button
+          variant="default"
+          size="xs"
+          leftSection={<StatusDot tone="danger" />}
+          onClick={handleEnrollmentRevokedClick}>
+          Has sido expulsado
+        </Button>
       )
     case RequestState.Pending:
       if (props.senderName) {
         return (
           <Menu position="bottom" offset={0}>
             <Menu.Target>
-              <ActionIcon
-                variant="transparent"
+              <Button
+                variant="default"
+                size="xs"
                 aria-label="Opciones de invitación"
-                size="lg"
-                color="green"
+                leftSection={<StatusDot tone="accent" />}
+                rightSection={<IconChevronDown size={14} />}
                 onClick={(event) => event.stopPropagation()}>
-                <IconMail />
-              </ActionIcon>
+                Invitación recibida
+              </Button>
             </Menu.Target>
             <Menu.Dropdown>
               <Menu.Item leftSection={<IconEye size={14} />} onClick={handleViewInvitationClick}>
@@ -263,7 +265,7 @@ const EnrollmentButtonRequest: React.FC<EnrollmentButtonRequestProps> = (
                 Aceptar invitación
               </Menu.Item>
               <Menu.Item
-                leftSection={<IconX color="red" size={14} />}
+                leftSection={<IconX color="var(--ut-danger)" size={14} />}
                 onClick={(event) => handleAnswerInvitationClick(event, 'decline')}>
                 Declinar invitación
               </Menu.Item>
@@ -275,14 +277,15 @@ const EnrollmentButtonRequest: React.FC<EnrollmentButtonRequestProps> = (
       return (
         <Menu position="bottom" offset={0}>
           <Menu.Target>
-            <ActionIcon
-              variant="transparent"
+            <Button
+              variant="default"
+              size="xs"
               aria-label="Opciones de solicitud"
-              size="lg"
-              color="blue"
+              leftSection={<StatusDot tone="warning" />}
+              rightSection={<IconChevronDown size={14} />}
               onClick={(event) => event.stopPropagation()}>
-              <IconSend />
-            </ActionIcon>
+              Solicitud pendiente
+            </Button>
           </Menu.Target>
           <Menu.Dropdown>
             {props.requesterMessage && (
@@ -291,7 +294,7 @@ const EnrollmentButtonRequest: React.FC<EnrollmentButtonRequestProps> = (
               </Menu.Item>
             )}
             <Menu.Item
-              leftSection={<IconTrash color="red" size={14} />}
+              leftSection={<IconTrash color="var(--ut-danger)" size={14} />}
               onClick={handleEnrollmentRequestCancelClick}>
               Cancelar solicitud
             </Menu.Item>
@@ -302,14 +305,15 @@ const EnrollmentButtonRequest: React.FC<EnrollmentButtonRequestProps> = (
       return (
         <Menu position="bottom" offset={0}>
           <Menu.Target>
-            <ActionIcon
-              variant="transparent"
+            <Button
+              variant="default"
+              size="xs"
               aria-label="Ver opciones de inscripción"
-              size="lg"
-              color="blue"
+              leftSection={<StatusDot tone="success" />}
+              rightSection={<IconChevronDown size={14} />}
               onClick={(event) => event.stopPropagation()}>
-              <IconUserCheck />
-            </ActionIcon>
+              {props.isLeader ? 'Eres líder' : 'Eres miembro'}
+            </Button>
           </Menu.Target>
           <Menu.Dropdown>
             {props.adminMessage && (
@@ -320,7 +324,7 @@ const EnrollmentButtonRequest: React.FC<EnrollmentButtonRequestProps> = (
               </Menu.Item>
             )}
             <Menu.Item
-              leftSection={<IconTrash color="red" size={14} />}
+              leftSection={<IconTrash color="var(--ut-danger)" size={14} />}
               onClick={handleUnenrollClick}>
               Cancelar inscripción
             </Menu.Item>

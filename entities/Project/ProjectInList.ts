@@ -24,6 +24,8 @@ export type ManageEnrollInvitationAction = 'accept' | 'decline'
 interface ProjectInList {
   id: number
   name: string
+  // A short description for the card; null when the project has none
+  summary?: string | null
   type: string
   language: Language
   web?: string

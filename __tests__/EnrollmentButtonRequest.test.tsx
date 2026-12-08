@@ -145,4 +145,64 @@ describe('EnrollmentButtonRequest', () => {
       expect(screen.queryByRole('menuitem', { name: 'Aceptar invitación' })).toBeNull()
     })
   })
+
+  describe('the join state, in words', () => {
+    it.each([undefined, RequestState.Unenrolled, RequestState.Declined])(
+      'should show a primary "Solicitar inscripción" button when the state is %s',
+      (requestState) => {
+        renderWithQueryClient(<EnrollmentButtonRequest projectId={1} requestState={requestState} />)
+
+        const button = screen.getByRole('button', { name: 'Solicitar inscripción' })
+        expect(button).toHaveTextContent('Solicitar inscripción')
+        expect(button).toHaveAttribute('data-variant', 'filled')
+      }
+    )
+
+    it('should show "Solicitud pendiente" on a pending request, keeping its accessible name', () => {
+      renderWithQueryClient(
+        <EnrollmentButtonRequest projectId={1} requestState={RequestState.Pending} />
+      )
+
+      expect(screen.getByRole('button', { name: 'Opciones de solicitud' })).toHaveTextContent(
+        'Solicitud pendiente'
+      )
+    })
+
+    it('should show "Eres miembro" to an accepted member, keeping its accessible name', async () => {
+      renderWithQueryClient(
+        <EnrollmentButtonRequest projectId={1} requestState={RequestState.Accepted} />
+      )
+
+      const button = screen.getByRole('button', { name: 'Ver opciones de inscripción' })
+      expect(button).toHaveTextContent('Eres miembro')
+
+      await userEvent.click(button)
+      expect(
+        await screen.findByRole('menuitem', { name: 'Cancelar inscripción' })
+      ).toBeInTheDocument()
+    })
+
+    it('should show "Eres líder" to the leader', () => {
+      renderWithQueryClient(
+        <EnrollmentButtonRequest projectId={1} requestState={RequestState.Accepted} isLeader />
+      )
+
+      expect(screen.getByRole('button', { name: 'Ver opciones de inscripción' })).toHaveTextContent(
+        'Eres líder'
+      )
+    })
+
+    it.each([
+      [RequestState.Rejected, 'Has sido rechazado', 'Solicitud rechazada'],
+      [RequestState.Kicked, 'Has sido expulsado', 'Inscripción revocada'],
+    ])('should show the %s state as text and keep its modal', async (requestState, name, title) => {
+      renderWithQueryClient(<EnrollmentButtonRequest projectId={1} requestState={requestState} />)
+
+      const button = screen.getByRole('button', { name })
+      expect(button).toHaveTextContent(name)
+
+      await userEvent.click(button)
+      expect(modals.open).toHaveBeenCalledWith(expect.objectContaining({ title }))
+    })
+  })
 })

@@ -1,20 +1,216 @@
+/* Project card of the design system (docs/design/design-system.html, "Tarjeta de proyecto").
+   Desktop: content on the left, actions on the right. Narrow screens: actions at the bottom. */
+
 .card {
-  transition: background-color 0.2s ease-in-out;
-  cursor: pointer;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 24px;
+  transition: box-shadow 0.15s ease-in-out;
+
+  /* The theme sets the card's background and border inline, so the hover state is a shadow */
+  &:hover {
+    box-shadow: var(--ut-shadow-pop);
+  }
+
+  /* The title link is the card's only tab stop: its focus ring goes around the whole card */
+  &:has(.titleLink:focus-visible) {
+    box-shadow: var(--ut-focus);
+  }
+}
+
+.content {
   display: flex;
-  flex-direction: row;
-  border: 1px solid #e1e8ed;
-  border-radius: 8px;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
 }
 
-.cardLight:hover {
-  background-color: #f5f8fa;
+.title {
+  font-size: 19px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
 }
 
-.cardDark {
-  border-color: #2c2e33;
+/* Stretched link: the title's link covers the whole card, so a click anywhere opens the project.
+   The controls inside the card (.raised) sit above it and keep their own action. */
+.titleLink {
+  color: var(--ut-ink);
+  text-decoration: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
 }
 
-.cardDark:hover {
-  background-color: #25262b;
+.card:hover .titleLink {
+  color: var(--ut-accent-text);
+}
+
+.raised {
+  position: relative;
+  z-index: 1;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--ut-muted);
+  font-size: var(--mantine-font-size-xs);
+  overflow-wrap: anywhere;
+}
+
+.dot::before {
+  content: '·';
+  margin-right: 6px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border: 1px solid var(--ut-line-2);
+  border-radius: var(--mantine-radius-sm);
+  color: var(--ut-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.formal {
+  color: var(--ut-accent-text);
+  border-color: var(--ut-accent-line);
+}
+
+.discontinued {
+  color: var(--ut-warning);
+  border-color: currentColor;
+}
+
+.summary {
+  max-width: 720px;
+  color: var(--ut-ink-2);
+  font-size: var(--mantine-font-size-md);
+  overflow-wrap: anywhere;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 1px 9px;
+  border: 1px solid var(--ut-line-2);
+  border-radius: 999px;
+  color: var(--ut-ink-2);
+  font-size: var(--mantine-font-size-xs);
+  overflow-wrap: anywhere;
+
+  &:hover {
+    border-color: var(--ut-accent-line);
+    color: var(--ut-accent-text);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ut-focus);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.requests {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: var(--ut-warning-soft);
+  color: var(--ut-warning);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  white-space: nowrap;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ut-focus);
+  }
+}
+
+.favorite {
+  flex: none;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ut-muted);
+  font-size: var(--mantine-font-size-xs);
+  overflow-wrap: anywhere;
+
+  & b {
+    color: var(--ut-ink);
+    font-weight: 600;
+  }
+}
+
+/* Narrow screens: one column, the actions below a hairline: the leader on its own row, then the
+   favorite and the join control, which fills the rest of the row */
+@media (max-width: $mantine-breakpoint-sm) {
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .actions {
+    align-items: stretch;
+    padding-top: 12px;
+    border-top: 1px solid var(--ut-line);
+    margin-top: 6px;
+  }
+
+  .who {
+    order: -1;
+  }
+
+  .buttons {
+    flex-wrap: wrap;
+  }
+
+  .join {
+    flex: 1;
+    min-width: 0;
+
+    & > button {
+      width: 100%;
+    }
+  }
 }

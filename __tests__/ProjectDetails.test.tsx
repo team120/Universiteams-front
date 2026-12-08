@@ -268,6 +268,38 @@ describe('ProjectDetails layout', () => {
     expect(screen.getAllByRole('button', { name: 'Solicitar inscripción' })).toHaveLength(1)
   })
 
+  it.each([
+    [2, 'Eres líder'],
+    [5, 'Eres miembro'],
+  ])('should tell user %i in words how they belong to the project', async (userId, text) => {
+    mockCurrentUser = { id: userId, isEmailVerified: true }
+    mockedProjects.getProject.mockResolvedValue(
+      fullProject({
+        requestState: RequestState.Accepted,
+        enrollments: [
+          {
+            id: 1,
+            role: 'Leader',
+            user: {
+              id: 2,
+              firstName: 'Camila',
+              lastName: 'Villa',
+              interests: [],
+              userAffiliations: [],
+            },
+          },
+        ],
+      } as unknown as Partial<Project>)
+    )
+
+    renderWithQueryClient(<ProjectDetails id={1} />)
+
+    const header = await screen.findByTestId('project-detail-header')
+    expect(
+      within(header).getByRole('button', { name: 'Ver opciones de inscripción' })
+    ).toHaveTextContent(text)
+  })
+
   it('AC1: should show edit and delete in the header to leaders and admins', async () => {
     mockedProjects.getProject.mockResolvedValue(fullProject({ requestEnrollmentCount: 0 }))
 

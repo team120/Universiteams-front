@@ -1,10 +1,10 @@
 import React from 'react'
+import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { ActionIcon, Badge, Card, Group, Text, useMantineColorScheme } from '@mantine/core'
+import { Avatar, Button, Card, Text, Title, UnstyledButton } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import Dates from 'utils/string/Dates'
 import Enrollments from 'utils/enrollment/Enrollments'
 import { IconBell, IconHeart, IconHeartFilled } from '@tabler/icons-react'
 import styles from './ProjectItem.module.css'
@@ -24,6 +24,9 @@ interface ProjectItemProps {
   project?: ProjectInList
 }
 
+const initials = (firstName: string, lastName: string) =>
+  `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase()
+
 const ProjectItem = (props: ProjectItemProps) => {
   const project = props.project
 
@@ -31,7 +34,6 @@ const ProjectItem = (props: ProjectItemProps) => {
   const router = useRouter()
   const pathname = usePathname()
   const queryClient = useQueryClient()
-  const { colorScheme } = useMantineColorScheme()
 
   const { data: currentUser, error: errorCurrentUser } = useQuery(
     CurrentUserQueryOptions.currentUser()
@@ -62,162 +64,137 @@ const ProjectItem = (props: ProjectItemProps) => {
     },
   })
 
-  const handleInterestTagClick = (interestId: number, event: React.MouseEvent) => {
-    event.stopPropagation()
+  const handleInterestTagClick = (interestId: number) => {
     Url.appendToUrl(router, pathname, searchQuery, 'interest', [interestId.toString()])
-  }
-
-  const handleFavoriteClick = (event: React.MouseEvent) => {
-    event.stopPropagation()
-    favoriteMutation.mutate()
-  }
-
-  const handleDepartmentBadgeClick = (
-    institutionId: number,
-    facilityId: number,
-    departmentId: number,
-    event: React.MouseEvent
-  ) => {
-    event.stopPropagation()
-    let modifiedSearchQuery = searchQuery
-    modifiedSearchQuery = Url.setUrlParam(
-      router,
-      pathname,
-      searchQuery,
-      'university',
-      institutionId.toString()
-    )
-    modifiedSearchQuery = Url.setUrlParam(
-      router,
-      pathname,
-      modifiedSearchQuery,
-      'facility',
-      facilityId.toString()
-    )
-    Url.setUrlParam(router, pathname, modifiedSearchQuery, 'department', departmentId.toString())
-  }
-
-  const handleLeaderTagClick = (userId: number, event: React.MouseEvent) => {
-    event.stopPropagation()
-    Url.setUrlParam(router, pathname, searchQuery, 'user', userId.toString())
   }
 
   // Small loader needed?
   if (!project) return <InfoMessage text="No se ha podido cargar el projecto" type="error" />
 
   const leader = Enrollments.projectLeader(project.enrollments)
+  const isLeader = leader !== undefined && currentUser?.id === leader.id
+  const [department, ...otherDepartments] = project.researchDepartments
+  // The API's dates are date-only, parsed as UTC midnight: read the year in UTC too
+  const creationYear = new Date(project.creationDate).getUTCFullYear()
+  const requestCount = project.requestEnrollmentCount ?? 0
 
   return (
-    <Card
-      key={project.id}
-      mx="md"
-      mb="0.5rem"
-      p="md"
-      radius="md"
-      data-testid="project-card"
-      onClick={() => router.push(`/projects/${project.id}`)}
-      className={`${styles.card} ${colorScheme == 'dark' ? styles.cardDark : styles.cardLight}`}>
-      <div style={{ width: '100%' }}>
-        <Text
-          data-testid="project-card-title"
-          style={{ fontSize: '1.25rem', fontWeight: 500, lineHeight: '1.75rem' }}>
-          {project.name}
-        </Text>
-        <Group gap={'1rem'} style={{ marginBottom: 'xs' }}>
-          <Text style={{ fontWeight: 500 }}>
-            {project.type} | {Dates.formatDate(project.creationDate)}
-            {project.endDate ? ` - ${Dates.formatDate(project.endDate)}` : ''}
+    <Card component="article" data-testid="project-card" className={styles.card}>
+      <div className={styles.content}>
+        <Title order={2} className={styles.title}>
+          <Link
+            href={`/projects/${project.id}`}
+            className={styles.titleLink}
+            data-testid="project-card-title">
+            {project.name}
+          </Link>
+        </Title>
+
+        <div className={styles.meta} data-testid="project-card-meta">
+          <span className={`${styles.badge} ${project.type === 'Formal' ? styles.formal : ''}`}>
+            {project.type}
+          </span>
+          {project.isDown && (
+            <span className={`${styles.badge} ${styles.discontinued}`}>Descontinuado</span>
+          )}
+          {department && (
+            <>
+              <span>
+                {department.name}
+                {otherDepartments.length > 0 ? ` +${otherDepartments.length}` : ''}
+              </span>
+              <span className={styles.dot}>
+                {department.facility.institution.abbreviation} · {department.facility.abbreviation}
+              </span>
+            </>
+          )}
+          <span className={styles.dot}>desde {creationYear}</span>
+        </div>
+
+        {project.summary && (
+          <Text lineClamp={2} className={styles.summary} data-testid="project-card-summary">
+            {project.summary}
           </Text>
-          {project.researchDepartments.map((department) => (
-            <Badge
-              key={department.id}
-              color="pink.6"
-              variant="light"
-              component="button"
-              style={{ cursor: 'pointer' }}
-              onClick={(event) =>
-                handleDepartmentBadgeClick(
-                  department.facility.institution.id,
-                  department.facility.id,
-                  department.id,
-                  event
-                )
-              }>
-              {department.facility.institution.abbreviation} | {department.facility.abbreviation} |{' '}
-              {department.name}
-            </Badge>
-          ))}
-        </Group>
+        )}
 
-        <Group gap={'0.5rem'} mt={'1rem'}>
-          {leader && (
-            <Badge
-              variant="filled"
-              color="violet.6"
-              size="lg"
-              style={{ cursor: 'pointer' }}
-              data-testid="project-card-leader"
-              onClick={(event) => handleLeaderTagClick(leader.id, event)}>
-              {leader.firstName} {leader.lastName}
-              {project.userCount > 1 ? `, +${project.userCount - 1} personas` : ''}
-            </Badge>
-          )}
-          {!leader && project.userCount > 0 && (
-            <Badge variant="filled" color="violet.6" size="lg" data-testid="project-card-members">
-              {project.userCount === 1 ? '1 persona' : `${project.userCount} personas`}
-            </Badge>
-          )}
-          {project.interests.map((interest) => (
-            <Badge
-              variant="dot"
-              key={interest.id}
-              color="blue.6"
-              size="lg"
-              style={{ cursor: 'pointer' }}
-              onClick={(event) => handleInterestTagClick(interest.id, event)}>
-              {interest.name}
-            </Badge>
-          ))}
-        </Group>
-
-        <Group justify="flex-end" align="center" gap="xs">
-          {project.requestEnrollmentCount != null && project.requestEnrollmentCount > 0 && (
-            <div style={{ display: 'flex', alignItems: 'center' }}>
-              <ActionIcon
-                variant="transparent"
-                aria-label="Solicitudes de inscripción"
-                onClick={(event) => {
-                  event.stopPropagation()
-                  router.push(`/projects/${project.id}?activeTab=${ProjectDetailsTabs.Requests}`)
-                }}
-                size="lg"
-                color="blue">
-                <IconBell />
-              </ActionIcon>
-              <Text size="sm">{project.requestEnrollmentCount}</Text>
-            </div>
-          )}
-
-          <EnrollmentButtonRequest
-            projectId={project.id}
-            requestState={project.requestState}
-            requesterMessage={project.requesterMessage}
-            adminMessage={project.adminMessage}
-            senderName={project.senderName}
-          />
-
-          <div style={{ display: 'flex', alignItems: 'center' }}>
-            <ActionIcon
-              variant="transparent"
-              aria-label="Guardar en marcadores"
-              onClick={(event) => handleFavoriteClick(event)}
-              size="lg"
-              color={project.isFavorite ? 'blue' : 'gray'}>
-              {project.isFavorite ? <IconHeartFilled /> : <IconHeart />}
-            </ActionIcon>
-            <Text size="sm">{project.favoriteCount}</Text>
+        {project.interests.length > 0 && (
+          <div className={styles.tags}>
+            {project.interests.map((interest) => (
+              <UnstyledButton
+                key={interest.id}
+                className={`${styles.tag} ${styles.raised}`}
+                onClick={() => handleInterestTagClick(interest.id)}>
+                {interest.name}
+              </UnstyledButton>
+            ))}
           </div>
-        </Group>
+        )}
+      </div>
+
+      <div className={styles.actions}>
+        <div className={styles.buttons}>
+          {requestCount > 0 && (
+            <UnstyledButton
+              aria-label="Solicitudes de inscripción"
+              className={`${styles.requests} ${styles.raised}`}
+              onClick={() =>
+                router.push(`/projects/${project.id}?activeTab=${ProjectDetailsTabs.Requests}`)
+              }>
+              <IconBell size={14} aria-hidden="true" />
+              {requestCount} {requestCount === 1 ? 'solicitud' : 'solicitudes'}
+            </UnstyledButton>
+          )}
+
+          <Button
+            variant="default"
+            size="xs"
+            aria-label="Guardar en marcadores"
+            aria-pressed={project.isFavorite === true}
+            className={`${styles.favorite} ${styles.raised}`}
+            leftSection={
+              project.isFavorite ? (
+                <IconHeartFilled size={16} color="var(--ut-danger)" aria-hidden="true" />
+              ) : (
+                <IconHeart size={16} aria-hidden="true" />
+              )
+            }
+            onClick={() => favoriteMutation.mutate()}>
+            {project.favoriteCount}
+          </Button>
+
+          <div className={`${styles.join} ${styles.raised}`}>
+            <EnrollmentButtonRequest
+              projectId={project.id}
+              requestState={project.requestState}
+              requesterMessage={project.requesterMessage}
+              adminMessage={project.adminMessage}
+              senderName={project.senderName}
+              isLeader={isLeader}
+            />
+          </div>
+        </div>
+
+        {leader && (
+          <div className={styles.who}>
+            <Avatar size={24} aria-hidden="true">
+              {initials(leader.firstName, leader.lastName)}
+            </Avatar>
+            <span data-testid="project-card-leader">
+              Líder{' '}
+              <b>
+                {leader.firstName} {leader.lastName}
+              </b>
+              {project.userCount > 1 ? ` · +${project.userCount - 1}` : ''}
+            </span>
+          </div>
+        )}
+        {!leader && project.userCount > 0 && (
+          <div className={styles.who}>
+            <span data-testid="project-card-members">
+              {project.userCount === 1 ? '1 persona' : `${project.userCount} personas`}
+            </span>
+          </div>
+        )}
       </div>
     </Card>
   )
