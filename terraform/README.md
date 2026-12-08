@@ -34,10 +34,12 @@ How each change reaches Vercel:
 
 Under **Account Settings** → **Tokens**, create two tokens, each scoped to your Hobby team with an expiration date:
 
-- `universiteams-terraform` for Terraform on your machine (step 3);
-- `universiteams-cd` for CD (step 6).
+- `universiteams-terraform` for Terraform on your machine. It goes in `terraform/.env` (step 3).
+- `universiteams-cd` for CD. It goes in `terraform/production.env`, which step 6 uploads to GitHub.
 
-A Hobby token can't be limited to one project: either one can deploy and change anything in the account. Keep the CD token only in the `production` environment.
+Both files are gitignored. Their templates are `.env.example` and `production.env.example`.
+
+A Hobby token can't be limited to one project: either one can deploy and change anything in the account. Keep the CD token only in `production.env` and the `production` environment.
 
 ## 3. Init
 
@@ -46,11 +48,14 @@ The state backend uses the OCI CLI config from the API's runbook ([team120/Unive
 ```bash
 cd terraform
 cp backend.hcl.example backend.hcl # set the namespace from `oci os ns get`
-read -rs VERCEL_API_TOKEN && export VERCEL_API_TOKEN # paste the Terraform token
+cp .env.example .env && chmod 600 .env # set VERCEL_API_TOKEN to the Terraform token
+set -a && . ./.env && set +a
 terraform init -backend-config=backend.hcl
 ```
 
-`backend.hcl` is gitignored. No `terraform.tfvars` is needed: the variables default to production's values.
+`backend.hcl` and `.env` are gitignored. No `terraform.tfvars` is needed: the variables default to production's values.
+
+In every new shell, load `.env` again with `set -a && . ./.env && set +a` before running Terraform.
 
 ## 4. Plan and apply
 
@@ -105,7 +110,8 @@ gh api -X PUT "repos/$repo/environments/production" \
   -F 'deployment_branch_policy[protected_branches]=false' \
   -F 'deployment_branch_policy[custom_branch_policies]=true'
 gh api -X POST "repos/$repo/environments/production/deployment-branch-policies" -f name='v*' -f type=tag
-gh secret set VERCEL_TOKEN --env production -R "$repo" # paste the CD token
+cp production.env.example production.env && chmod 600 production.env # set VERCEL_TOKEN to the CD token
+gh secret set --env production -R "$repo" -f production.env
 gh variable set VERCEL_ORG_ID --env production -R "$repo" --body "$(terraform output -raw team_id)"
 gh variable set VERCEL_PROJECT_ID --env production -R "$repo" --body "$(terraform output -raw project_id)"
 ```
@@ -162,7 +168,7 @@ To roll back, open **Actions** → **CD** → **Run workflow** and pick the prev
   2. `NEXT_PUBLIC_*` values are inlined at build time. Production picks up a change with the next release, or with a CD run on the current tag.
 - **Tokens:**
   1. Before a token expires, create a new one.
-  2. Replace `VERCEL_TOKEN` in the `production` environment, or your local `VERCEL_API_TOKEN`.
+  2. Put it in `.env` or `production.env`. For the CD token, upload it again with `gh secret set --env production -R team120/Universiteams-front -f production.env`.
   3. Delete the old token.
 - **Tests:** `terraform test` runs the configuration against a mocked provider. It checks the project, the protection, the domains and the variables of each environment, and needs no credentials. CI runs it with `fmt -check` and `validate`.
 - **Leaving Vercel:** the app uses no Vercel-only runtime feature. Only `<Analytics />` and `<SpeedInsights />` in `src/app/layout.tsx` would need replacing.
