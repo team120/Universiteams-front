@@ -18,7 +18,11 @@ const NavbarGroup = ({ group, onNavigate }: { group: NavGroup } & NavbarProps) =
   const searchParams = useSearchParams()
 
   return (
-    <div role="group" aria-labelledby={headingId} className={styles.group}>
+    <div
+      role="group"
+      aria-labelledby={headingId}
+      className={styles.group}
+      data-testid="navbar-group">
       <h2 id={headingId} className={styles.heading}>
         {group.heading}
       </h2>

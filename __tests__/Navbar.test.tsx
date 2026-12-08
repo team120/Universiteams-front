@@ -88,6 +88,9 @@ describe('Navbar', () => {
       ['Catálogo', ['Instituciones', 'Regionales', 'Departamentos']],
       ['Información', ['Sobre Nosotros', 'Ayuda']],
     ])
+    // Test ids for the Playwright suite: one per group and one per link
+    expect(within(nav).getAllByTestId('navbar-group')).toHaveLength(4)
+    expect(within(nav).getAllByTestId('navbar-item')).toEqual(within(nav).getAllByRole('link'))
     for (const heading of within(nav).getAllByRole('heading')) {
       expect(heading.closest('a')).toBeNull()
     }

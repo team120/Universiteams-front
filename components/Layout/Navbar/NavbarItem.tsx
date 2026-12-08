@@ -17,6 +17,7 @@ const NavbarItem = ({ text, link, icon: ItemIcon, current = false, onClick }: Na
   <Link
     href={link}
     className={styles.item}
+    data-testid="navbar-item"
     aria-current={current ? 'page' : undefined}
     data-active={current || undefined}
     onClick={onClick}>
