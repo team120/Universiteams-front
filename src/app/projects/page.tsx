@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, useMemo, useEffect } from 'react'
+import React, { useState, useMemo, useEffect, useRef } from 'react'
 import { NextPage } from 'next'
 import { useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
@@ -145,13 +145,17 @@ const ProjectsPage: NextPage = () => {
   }, [interestsQuery.data])
 
   // A failed request must not leave the previous results on screen
-  const projects = projectsQuery.isError ? undefined : projectsQuery.data
+  // Nor the previous view's results (kept as placeholder) under the new view's heading
+  const view = projectsView(searchQuery)
+  const loadedView = useRef(view)
+  if (!projectsQuery.isPlaceholderData) loadedView.current = view
+  const isStale = projectsQuery.isPlaceholderData && loadedView.current !== view
+  const projects = projectsQuery.isError || isStale ? undefined : projectsQuery.data
 
   const generalSearch = searchQuery.get('generalSearch') ?? ''
   const searchTooShort = generalSearch.length > 0 && generalSearch.length < 3
 
   const totalPages = projects?.projectCount ? Math.ceil(projects.projectCount / projectsPerPage) : 1
-  const view = projectsView(searchQuery)
   const canCreate = errorCurrentUser === null && currentUser?.isEmailVerified === true
   // Filters beyond the view's own parameters (the view itself and the sort aren't filters)
   const filterParams = ['generalSearch', 'university', 'facility', 'department', 'interest', 'user']
@@ -169,7 +173,7 @@ const ProjectsPage: NextPage = () => {
       <ProjectsHeader
         view={view}
         count={projects?.projectCount}
-        isLoading={projectsQuery.isPending}
+        isLoading={projectsQuery.isPending || isStale}
         canCreate={canCreate}
       />
       <Filter

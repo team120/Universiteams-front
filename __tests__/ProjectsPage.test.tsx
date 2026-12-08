@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom/extend-expect'
+import React from 'react'
 import axios from 'axios'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, userEvent, waitFor, within } from '../utils/tests'
@@ -153,6 +154,43 @@ describe('ProjectsPage', () => {
     renderPage()
 
     expect(await screen.findByText(line)).toBeInTheDocument()
+  })
+
+  it("should not show the previous view's count under the new heading while it loads", async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const Harness = () => {
+      const [, setTick] = React.useState(0)
+      return (
+        <>
+          <button
+            onClick={() => {
+              mockSearch = 'isFavorite=true'
+              setTick(1)
+            }}>
+            go
+          </button>
+          <ProjectsPage />
+        </>
+      )
+    }
+    render(
+      <QueryClientProvider client={queryClient}>
+        <Harness />
+      </QueryClientProvider>
+    )
+    expect(await screen.findByText('2 proyectos de investigación')).toBeInTheDocument()
+
+    mockedGet.mockImplementation((url: string) =>
+      url.includes('/projects') ? new Promise(() => undefined) : Promise.resolve({ data: [] })
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'go' }))
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Proyectos favoritos' })
+    ).toBeInTheDocument()
+    expect(screen.getByTestId('projects-count-skeleton')).toBeInTheDocument()
+    expect(screen.queryByText(/proyectos de investigación|proyectos guardados/)).toBeNull()
+    expect(screen.queryByText('2 proyectos en la lista')).toBeNull()
   })
 
   it('should show a skeleton bar instead of the count while loading', async () => {
