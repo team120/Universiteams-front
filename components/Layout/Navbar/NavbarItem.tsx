@@ -1,76 +1,28 @@
-import React, { useCallback } from 'react'
-import { Box, Flex, Text } from '@mantine/core'
-import { useMediaQuery } from '@mantine/hooks'
+import React from 'react'
+import Link from 'next/link'
+import { Icon } from '@tabler/icons-react'
 
-import CustomLink from '@/components/Common/CustomLink/CustomLink'
-import Theme from 'src/app/theme'
-import useSidebarStore from '../useSidebarStore'
+import styles from './Navbar.module.css'
 
 interface NavbarItemProps {
   text: string
-  textSecondLine?: string
-  link?: string
-  icon?: React.JSX.Element
-  small?: boolean
-  background?: string
+  link: string
+  icon: Icon
+  // The current page: accent bar, bold, and aria-current
+  current?: boolean
   onClick?: () => void
 }
 
-const NavbarItem = ({
-  text,
-  textSecondLine,
-  link,
-  icon,
-  small = false,
-  background = 'var(--mantine-color-gray-light)',
-  onClick,
-}: NavbarItemProps) => {
-  const isMobile = useMediaQuery(`(max-width: ${Theme.breakpoints?.lg})`)
-  const toggle = useSidebarStore((state) => state.toggle)
-
-  const handleClick = () => {
-    if (isMobile) {
-      toggle()
-    }
-    if (onClick) {
-      onClick()
-    }
-  }
-
-  const truncateTextStyle = {
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    display: 'block',
-  }
-
-  const itemContent = useCallback(
-    () => (
-      <Flex
-        mih={small ? 45 : 60}
-        py="var(--ut-nav-item-py)"
-        bg={background}
-        pl={20}
-        onClick={handleClick}
-        align="center"
-        gap={20}
-        role="button"
-        tabIndex={0}>
-        <Box style={{ flexShrink: 0 }}>{icon && icon}</Box>
-        <Box style={{ flex: 1, minWidth: 0 }}>
-          <Text style={truncateTextStyle}>{text}</Text>
-          {textSecondLine && (
-            <Text size="sm" style={truncateTextStyle}>
-              {textSecondLine}
-            </Text>
-          )}
-        </Box>
-      </Flex>
-    ),
-    [text, textSecondLine, icon, small, isMobile]
-  )
-
-  return link ? <CustomLink link={link} content={itemContent()} /> : itemContent()
-}
+const NavbarItem = ({ text, link, icon: ItemIcon, current = false, onClick }: NavbarItemProps) => (
+  <Link
+    href={link}
+    className={styles.item}
+    aria-current={current ? 'page' : undefined}
+    data-active={current || undefined}
+    onClick={onClick}>
+    <ItemIcon size={16} aria-hidden className={styles.icon} />
+    <span className={styles.text}>{text}</span>
+  </Link>
+)
 
 export default NavbarItem

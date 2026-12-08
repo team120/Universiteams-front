@@ -1,13 +1,16 @@
 import { create } from 'zustand'
 
+// The phone's navigation drawer
 interface SidebarStoreState {
   opened: boolean
-  toggle: () => void
+  open: () => void
+  close: () => void
 }
 
 const useSidebarStore = create<SidebarStoreState>((set) => ({
   opened: false,
-  toggle: () => set((state) => ({ opened: !state.opened })),
+  open: () => set({ opened: true }),
+  close: () => set({ opened: false }),
 }))
 
 export default useSidebarStore

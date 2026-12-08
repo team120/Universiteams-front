@@ -18,9 +18,9 @@ interface HeaderProps {
 }
 
 const Header = (props: HeaderProps) => {
-  const { opened, toggle } = useSidebarStore((state) => ({
+  const { opened, open } = useSidebarStore((state) => ({
     opened: state.opened,
-    toggle: state.toggle,
+    open: state.open,
   }))
   const isPhone = useMediaQuery(`(max-width: ${Theme.breakpoints?.sm})`, false, {
     getInitialValueInEffect: false,
@@ -87,7 +87,15 @@ const Header = (props: HeaderProps) => {
   return (
     <Group mx={15} h="100%" gap="xs" wrap="nowrap">
       <div style={{ display: hideBar ? 'none' : 'contents' }}>
-        <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
+        {/* Opens the navigation drawer, which has its own "Cerrar menú" */}
+        <Burger
+          opened={false}
+          onClick={open}
+          hiddenFrom="sm"
+          size="sm"
+          aria-label="Abrir menú"
+          aria-expanded={opened}
+        />
         {logo}
         {!isPhone && (
           <Container

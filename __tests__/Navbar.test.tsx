@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/extend-expect'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, userEvent, waitFor, within } from '../utils/tests'
+import { act, render, screen, userEvent, waitFor, within } from '../utils/tests'
 import Layout from '@/components/Layout/Layout'
 import Navbar from '@/components/Layout/Navbar/Navbar'
 import { isCurrentLink } from '@/components/Layout/Navbar/navigation'
@@ -46,8 +46,8 @@ jest.mock('@/services/currentUser', () => ({
 }))
 
 const myProjects =
-  '/projects?requestState=accepted&requestState=kicked&sortBy=requestEnrollmentCount&inAscendingOrder=false'
-const myRequests = '/projects?requestState=pending&requestState=rejected'
+  '/projects?requestState=Accepted&requestState=Kicked&sortBy=requestEnrollmentCount&inAscendingOrder=false'
+const myRequests = '/projects?requestState=Pending&requestState=Rejected'
 const favorites = '/projects?isFavorite=true'
 
 const renderWith = (ui: React.ReactNode, user: CurrentUserInfo | null) => {
@@ -125,7 +125,7 @@ describe('Navbar', () => {
     const styles = Array.from(document.querySelectorAll('style'))
       .map((style) => style.textContent)
       .join('\n')
-    expect(styles).toContain('--app-shell-navbar-width: calc(13.75rem * var(--mantine-scale))')
+    expect(styles).toContain('--app-shell-navbar-width:calc(13.75rem * var(--mantine-scale))')
   })
 
   describe('AC2: same visibility as today', () => {
@@ -158,7 +158,7 @@ describe('Navbar', () => {
       ['/projects', '', 'Proyectos'],
       ['/projects', 'generalSearch=cebada&sortBy=name', 'Proyectos'],
       ['/projects', myProjects.split('?')[1], 'Mis Proyectos'],
-      ['/projects', 'requestState=kicked&requestState=accepted', 'Mis Proyectos'],
+      ['/projects', 'requestState=Kicked&requestState=Accepted', 'Mis Proyectos'],
       ['/projects', myRequests.split('?')[1], 'Mis Solicitudes'],
       ['/projects', 'isFavorite=true', 'Proyectos Favoritos'],
       ['/projects/12', '', 'Proyectos'],
@@ -167,7 +167,7 @@ describe('Navbar', () => {
       ['/institutions', '', 'Instituciones'],
       ['/help', '', 'Ayuda'],
       ['/account/profile', '', null],
-      ['/projects', 'requestState=pending', null],
+      ['/projects', 'requestState=Pending', null],
     ]
 
     it.each(cases)('on %s?%s marks %s', async (pathname, search, current) => {
@@ -187,8 +187,8 @@ describe('Navbar', () => {
     })
 
     it('isCurrentLink ignores the order of a repeated filter and the other parameters', () => {
-      const params = new URLSearchParams('inAscendingOrder=true&requestState=kicked')
-      params.append('requestState', 'accepted')
+      const params = new URLSearchParams('inAscendingOrder=true&requestState=Kicked')
+      params.append('requestState', 'Accepted')
       expect(isCurrentLink(myProjects, '/projects', params)).toBe(true)
       expect(isCurrentLink('/projects', '/projects', params)).toBe(false)
       expect(isCurrentLink('/projects', '/projectsX', new URLSearchParams())).toBe(false)
@@ -260,6 +260,8 @@ describe('Navbar', () => {
       await userEvent.click(await renderLayout())
       const drawer = await screen.findByRole('dialog')
 
+      // jsdom can't load another page
+      window.addEventListener('click', (event) => event.preventDefault(), { once: true })
       await userEvent.click(await within(drawer).findByRole('link', { name: 'Usuarios' }))
 
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
@@ -280,6 +282,20 @@ describe('Navbar', () => {
       await userEvent.keyboard('{Escape}')
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
       await waitFor(() => expect(menuButton).toHaveFocus())
+    })
+
+    it('closes the drawer when the screen grows to desktop width', async () => {
+      const menuButton = await renderLayout()
+      await userEvent.click(menuButton)
+      await screen.findByRole('dialog')
+
+      // The media query changes: render again with the desktop value
+      mockIsPhone = false
+      act(() => useSidebarStore.setState({ opened: true }))
+
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      expect(useSidebarStore.getState().opened).toBe(false)
+      expect(screen.getByRole('navigation', { name: 'Principal' })).toBeInTheDocument()
     })
   })
 })
