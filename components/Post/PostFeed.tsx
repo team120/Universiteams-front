@@ -4,6 +4,7 @@ import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-q
 import { Alert, Anchor, Button, Card, Group, Skeleton, Stack, Text, Title } from '@mantine/core'
 
 import { notifications } from '@mantine/notifications'
+import { IconInfoCircle } from '@tabler/icons-react'
 
 import ApiErrors from 'utils/string/ApiErrors'
 import { Posts, PostsPageSize, PostsQueryKey } from '@/services/posts'
@@ -74,28 +75,29 @@ const PostFeed = ({
 
       {viewer === 'member' && <PostComposer projectId={projectId} />}
 
+      {/* The design system's info alert. A note, not an alert: there's nothing new to announce */}
       {viewer === 'non-member' && (
-        <Card withBorder>
+        <Alert role="note" icon={<IconInfoCircle size={20} />}>
           <Group justify="space-between" gap="sm">
-            <Text>Solo los miembros pueden publicar y comentar.</Text>
+            <Text size="sm">Solo los miembros pueden publicar y comentar.</Text>
             {onRequestToJoin && (
-              <Button variant="light" onClick={onRequestToJoin}>
-                Unirme al proyecto
+              <Button variant="default" size="xs" onClick={onRequestToJoin}>
+                Solicitar inscripción
               </Button>
             )}
           </Group>
-        </Card>
+        </Alert>
       )}
 
       {viewer === 'visitor' && (
-        <Card withBorder>
+        <Alert role="note" icon={<IconInfoCircle size={20} />}>
           <Group justify="space-between" gap="sm">
-            <Text>Inicia sesión para unirte a este proyecto y participar.</Text>
-            <Anchor component={Link} href="/account/login">
+            <Text size="sm">Inicia sesión para unirte a este proyecto y participar.</Text>
+            <Anchor component={Link} href="/account/login" size="sm">
               Iniciar sesión
             </Anchor>
           </Group>
-        </Card>
+        </Alert>
       )}
 
       {postsQuery.isPending && (

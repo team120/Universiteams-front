@@ -3,6 +3,7 @@ import { Anchor, Box, Card, Group, Spoiler, Text, Title } from '@mantine/core'
 import { sanitizeRichText } from 'utils/string/sanitizeRichText'
 
 import Dates from 'utils/string/Dates'
+import Localize from 'utils/string/Localize'
 import Urls from 'utils/string/Urls'
 import Project from '@/entities/Project/Project'
 
@@ -70,6 +71,16 @@ const ProjectAbout = ({ project, withTitle = true }: ProjectAboutProps) => {
             ) : (
               project.web
             )}
+          </Fact>
+        )}
+        {project.researchDepartments.length > 0 && (
+          <Fact label="Departamento" testId="project-about-fact-department">
+            {project.researchDepartments.map((department) => department.name).join(', ')}
+          </Fact>
+        )}
+        {project.language && (
+          <Fact label="Idioma" testId="project-about-fact-language">
+            {Localize.projectLanguage(project.language)}
           </Fact>
         )}
       </Box>

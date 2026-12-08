@@ -1,18 +1,48 @@
+/* Member rows of the project page, also used by the user's projects on their profile */
 .memberCard {
   transition: background-color 0.2s ease-in-out;
   cursor: pointer;
-  border: 1px solid #e1e8ed;
+  border: 1px solid var(--ut-line);
   border-radius: 8px;
 }
 
-.memberCardLight:hover {
-  background-color: #f5f8fa;
-}
-
-.memberCardDark {
-  border-color: #2c2e33;
-}
-
+/* Both schemes read the tokens; the classes stay for the components that pass them */
+.memberCardLight:hover,
 .memberCardDark:hover {
-  background-color: #25262b;
+  background-color: var(--ut-sunken);
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.personText {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.personMeta {
+  color: var(--ut-muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
+/* Líder and Administrador in the accent color; Miembro stays muted */
+.roleManager {
+  color: var(--ut-accent-text);
+  font-weight: 600;
+}
+
+.dot::before {
+  content: '·';
+  margin: 0 6px;
+}
+
+/* A count next to a tab's or a button's label */
+.count {
+  color: var(--ut-muted);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
 }

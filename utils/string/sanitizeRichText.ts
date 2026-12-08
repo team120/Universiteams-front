@@ -15,3 +15,15 @@ const sanitizeOptions: sanitizeHtml.IOptions = {
 
 // Sanitizes HTML written by (or shown from) the rich text editor, keeping text alignment and link rel
 export const sanitizeRichText = (html: string) => sanitizeHtml(html, sanitizeOptions)
+
+// The text of rich text HTML, for a one-paragraph preview: blocks and line breaks become spaces.
+// Sanitized first, so script and style contents aren't text. Empty on the server, which has no DOMParser.
+export const richTextToPlainText = (html: string) => {
+  if (typeof DOMParser === 'undefined') return ''
+  const withBreaks = sanitizeRichText(html).replace(
+    /<\/(p|h[1-6]|li|blockquote)>|<br\s*\/?>/gi,
+    '$& '
+  )
+  const text = new DOMParser().parseFromString(withBreaks, 'text/html').body.textContent ?? ''
+  return text.replace(/\s+/g, ' ').trim()
+}

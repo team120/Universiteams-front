@@ -1,0 +1,159 @@
+/* Project page of the design system: an editorial header on the page (no card) with a bottom
+   hairline, then the feed and a 340 px side column. Narrow screens: one column. */
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--ut-line);
+}
+
+.breadcrumb {
+  color: var(--ut-muted);
+  font-size: var(--mantine-font-size-xs);
+
+  & a {
+    color: var(--ut-muted);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--ut-accent-text);
+    }
+  }
+}
+
+.title {
+  font-size: 32px;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--ut-muted);
+  font-size: var(--mantine-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.dot::before {
+  content: '·';
+  margin-right: 6px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border: 1px solid var(--ut-line-2);
+  border-radius: var(--mantine-radius-sm);
+  color: var(--ut-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.formal {
+  color: var(--ut-accent-text);
+  border-color: var(--ut-accent-line);
+}
+
+.discontinued {
+  color: var(--ut-warning);
+  border-color: currentColor;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 1px 9px;
+  border: 1px solid var(--ut-line-2);
+  border-radius: 999px;
+  color: var(--ut-ink-2);
+  font-size: var(--mantine-font-size-xs);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    border-color: var(--ut-accent-line);
+    color: var(--ut-accent-text);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ut-focus);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.actionGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* A subtle button in the danger color */
+.danger {
+  color: var(--ut-danger);
+
+  &:hover {
+    background-color: var(--ut-danger-soft);
+    color: var(--ut-danger);
+  }
+}
+
+.shortLabel {
+  display: none;
+}
+
+.columns {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.feed {
+  flex: 1;
+  min-width: 0;
+}
+
+.side {
+  flex: none;
+  width: 340px;
+}
+
+@media (max-width: $mantine-breakpoint-xs) {
+  .title {
+    font-size: 25px;
+  }
+
+  .longLabel {
+    display: none;
+  }
+
+  .shortLabel {
+    display: inline;
+  }
+}
