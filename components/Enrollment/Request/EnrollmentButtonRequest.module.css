@@ -1,0 +1,22 @@
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.accent {
+  color: var(--ut-accent-text);
+}
+
+.success {
+  color: var(--ut-success);
+}
+
+.warning {
+  color: var(--ut-warning);
+}
+
+.danger {
+  color: var(--ut-danger);
+}

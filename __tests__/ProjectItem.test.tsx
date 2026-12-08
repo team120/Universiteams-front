@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/extend-expect'
 import { notifications } from '@mantine/notifications'
-import { renderWithQueryClient, screen, userEvent, within } from '../utils/tests'
+import { renderWithQueryClient, screen, userEvent, waitFor, within } from '../utils/tests'
 import ProjectItem from '@/components/Project/ProjectItem'
 import { ProjectRole } from '@/entities/Enrollment/Enrollment'
 import ProjectInList, { RequestState } from '@/entities/Project/ProjectInList'
@@ -183,9 +183,12 @@ describe('ProjectItem', () => {
         />
       )
 
-      expect(
-        await screen.findByRole('button', { name: 'Ver opciones de inscripción' })
-      ).toHaveTextContent('Eres líder')
+      // Once the current user loads
+      await waitFor(() =>
+        expect(
+          screen.getByRole('button', { name: 'Ver opciones de inscripción' })
+        ).toHaveTextContent('Eres líder')
+      )
     })
 
     it('should say "Eres miembro" to another member', async () => {
@@ -198,9 +201,11 @@ describe('ProjectItem', () => {
         />
       )
 
-      expect(
-        await screen.findByRole('button', { name: 'Ver opciones de inscripción' })
-      ).toHaveTextContent('Eres miembro')
+      // Let the current user query resolve
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      expect(screen.getByRole('button', { name: 'Ver opciones de inscripción' })).toHaveTextContent(
+        'Eres miembro'
+      )
     })
   })
 
@@ -238,18 +243,21 @@ describe('ProjectItem', () => {
     it.each([
       [1, '1 solicitud'],
       [3, '3 solicitudes'],
-    ])('should show %i pending requests as "%s", opening the Solicitudes tab', async (count, text) => {
-      renderWithQueryClient(
-        <ProjectItem project={project([], { requestEnrollmentCount: count })} />
-      )
+    ])(
+      'should show %i pending requests as "%s", opening the Solicitudes tab',
+      async (count, text) => {
+        renderWithQueryClient(
+          <ProjectItem project={project([], { requestEnrollmentCount: count })} />
+        )
 
-      const requests = screen.getByRole('button', { name: 'Solicitudes de inscripción' })
-      expect(requests).toHaveTextContent(text)
+        const requests = screen.getByRole('button', { name: 'Solicitudes de inscripción' })
+        expect(requests).toHaveTextContent(text)
 
-      await userEvent.click(requests)
-      expect(mockPush).toHaveBeenCalledTimes(1)
-      expect(mockPush).toHaveBeenCalledWith('/projects/1?activeTab=requests')
-    })
+        await userEvent.click(requests)
+        expect(mockPush).toHaveBeenCalledTimes(1)
+        expect(mockPush).toHaveBeenCalledWith('/projects/1?activeTab=requests')
+      }
+    )
 
     it('should show no requests pill when there are none', () => {
       renderWithQueryClient(<ProjectItem project={project([], { requestEnrollmentCount: 0 })} />)
