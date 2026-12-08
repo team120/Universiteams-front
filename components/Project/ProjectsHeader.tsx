@@ -10,6 +10,8 @@ interface ProjectsHeaderProps {
   // undefined while loading or after an error
   count?: number
   isLoading: boolean
+  // A search or filter is applied: the count is of the results, not of the view
+  hasFilters?: boolean
   canCreate: boolean
 }
 
@@ -20,8 +22,9 @@ const titles: Record<ProjectsView, string> = {
   favorites: 'Proyectos favoritos',
 }
 
-const countLine = (view: ProjectsView, count: number) => {
+const countLine = (view: ProjectsView, count: number, hasFilters: boolean) => {
   const one = count === 1
+  if (hasFilters) return `${count} ${one ? 'resultado' : 'resultados'}`
   switch (view) {
     case 'mine':
       return `Participas en ${count} ${one ? 'proyecto' : 'proyectos'}`
@@ -36,7 +39,13 @@ const countLine = (view: ProjectsView, count: number) => {
   }
 }
 
-const ProjectsHeader = ({ view, count, isLoading, canCreate }: ProjectsHeaderProps) => (
+const ProjectsHeader = ({
+  view,
+  count,
+  isLoading,
+  hasFilters = false,
+  canCreate,
+}: ProjectsHeaderProps) => (
   <header className={styles.header}>
     <div>
       <Title order={1} className={styles.title}>
@@ -47,7 +56,7 @@ const ProjectsHeader = ({ view, count, isLoading, canCreate }: ProjectsHeaderPro
       ) : (
         count !== undefined && (
           <Text c="dimmed" mt={4}>
-            {countLine(view, count)}
+            {countLine(view, count, hasFilters)}
           </Text>
         )
       )}

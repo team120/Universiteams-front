@@ -28,8 +28,11 @@ jest.mock('@/components/Common/Filter/Filter', () => ({
 jest.mock('@/components/Project/ProjectFilterContent', () => () => null)
 jest.mock('@/components/Project/ProjectsList', () => ({
   __esModule: true,
-  default: ({ projects }: { projects?: { id: number }[] }) => (
-    <div>{projects?.length ?? 0} proyectos en la lista</div>
+  default: ({ projects, hasFilters }: { projects?: { id: number }[]; hasFilters?: boolean }) => (
+    <div>
+      {projects?.length ?? 0} proyectos en la lista
+      <span data-testid="has-filters">{String(hasFilters)}</span>
+    </div>
   ),
 }))
 
@@ -191,6 +194,32 @@ describe('ProjectsPage', () => {
     expect(screen.getByTestId('projects-count-skeleton')).toBeInTheDocument()
     expect(screen.queryByText(/proyectos de investigación|proyectos guardados/)).toBeNull()
     expect(screen.queryByText('2 proyectos en la lista')).toBeNull()
+  })
+
+  it.each([
+    ['generalSearch=redes', '2 resultados'],
+    ['university=1&requestState=Accepted&requestState=Kicked', '2 resultados'],
+  ])('should word the count as results when "%s" is applied', async (search, line) => {
+    mockSearch = search
+    renderPage()
+
+    expect(await screen.findByText(line)).toBeInTheDocument()
+    expect(screen.queryByText(/de investigación|Participas en/)).toBeNull()
+  })
+
+  it.each([
+    ['', 'false'],
+    ['requestState=Accepted&requestState=Kicked', 'false'],
+    ['requestState=Pending&requestState=Rejected', 'false'],
+    ['isFavorite=true', 'false'],
+    ['requestState=Pending', 'true'],
+    ['generalSearch=redes', 'true'],
+    ['isFavorite=true&type=Research', 'true'],
+  ])('should tell the list the filters of "%s": %s', async (search, expected) => {
+    mockSearch = search
+    renderPage()
+
+    expect(await screen.findByTestId('has-filters')).toHaveTextContent(expected)
   })
 
   it('should show a skeleton bar instead of the count while loading', async () => {

@@ -21,17 +21,12 @@ describe('ProjectsList', () => {
   })
 
   it.each([
-    [
-      'all',
-      'Todavía no hay proyectos',
-      'Cuando alguien publique un proyecto, lo verás aquí.',
-      ['Nuevo proyecto'],
-    ],
+    ['all', 'Todavía no hay proyectos', 'Cuando alguien publique un proyecto, lo verás aquí.', []],
     [
       'mine',
       'Todavía no participas en ningún proyecto',
       'Explora los proyectos y solicita unirte a uno, o crea el tuyo.',
-      ['Explorar proyectos', 'Nuevo proyecto'],
+      ['Explorar proyectos'],
     ],
     [
       'requests',
@@ -46,7 +41,7 @@ describe('ProjectsList', () => {
       ['Explorar proyectos'],
     ],
   ] as const)('should show the empty state of the %s view', (view, title, text, actions) => {
-    renderWithQueryClient(<ProjectsList projects={[]} view={view} canCreate />)
+    renderWithQueryClient(<ProjectsList projects={[]} view={view} />)
 
     const state = screen.getByTestId('empty-state')
     expect(within(state).getByRole('heading', { name: title })).toBeInTheDocument()
@@ -54,16 +49,6 @@ describe('ProjectsList', () => {
     expect(
       Array.from(state.querySelectorAll('a, button')).map((element) => element.textContent)
     ).toEqual(actions)
-  })
-
-  it('should not offer "Nuevo proyecto" to someone who cannot create', () => {
-    renderWithQueryClient(<ProjectsList projects={[]} view="mine" canCreate={false} />)
-
-    expect(screen.queryByRole('button', { name: 'Nuevo proyecto' })).toBeNull()
-    expect(screen.getByRole('link', { name: 'Explorar proyectos' })).toHaveAttribute(
-      'href',
-      '/projects'
-    )
   })
 
   it('should not claim the view is empty when filters are applied', () => {

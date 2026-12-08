@@ -157,13 +157,21 @@ const ProjectsPage: NextPage = () => {
 
   const totalPages = projects?.projectCount ? Math.ceil(projects.projectCount / projectsPerPage) : 1
   const canCreate = errorCurrentUser === null && currentUser?.isEmailVerified === true
-  // Filters beyond the view's own parameters (the view itself and the sort aren't filters)
-  const filterParams = ['generalSearch', 'university', 'facility', 'department', 'interest', 'user']
-  const hasFilters =
-    filterParams.some((name) => searchQuery.has(name)) ||
-    searchQuery.has('type') ||
-    searchQuery.has('isDown') ||
-    searchQuery.has('dateFrom')
+  // Filters beyond the view's own parameters (the view itself and the sort aren't filters).
+  // On the plain list (no recognized view) requestState and isFavorite do filter.
+  const filterParams = [
+    'generalSearch',
+    'university',
+    'facility',
+    'department',
+    'interest',
+    'user',
+    'type',
+    'isDown',
+    'dateFrom',
+    ...(view === 'all' ? ['requestState', 'isFavorite'] : []),
+  ]
+  const hasFilters = filterParams.some((name) => searchQuery.has(name))
 
   const firstShown = (currentPage - 1) * projectsPerPage + 1
   const lastShown = Math.min(currentPage * projectsPerPage, projects?.projectCount ?? 0)
@@ -174,6 +182,7 @@ const ProjectsPage: NextPage = () => {
         view={view}
         count={projects?.projectCount}
         isLoading={projectsQuery.isPending || isStale}
+        hasFilters={hasFilters}
         canCreate={canCreate}
       />
       <Filter
@@ -197,12 +206,7 @@ const ProjectsPage: NextPage = () => {
             onRetry={searchTooShort ? undefined : () => projectsQuery.refetch()}
           />
         ) : (
-          <ProjectsList
-            projects={projects?.projects}
-            view={view}
-            hasFilters={hasFilters}
-            canCreate={canCreate}
-          />
+          <ProjectsList projects={projects?.projects} view={view} hasFilters={hasFilters} />
         )}
         {totalPages > 1 && (
           <Group justify="space-between" mt="md" gap="sm">
