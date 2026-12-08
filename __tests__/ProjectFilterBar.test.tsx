@@ -272,7 +272,8 @@ describe('ProjectFilterBar on a phone', () => {
       'Descontinuados',
       'Creados desde',
     ]) {
-      expect(within(sheet).getByLabelText(name)).toBeInTheDocument()
+      // A select's options list carries its label too; the field comes first
+      expect(within(sheet).getAllByLabelText(name)[0]).toBeInstanceOf(HTMLInputElement)
     }
 
     await userEvent.click(within(sheet).getByRole('button', { name: 'Ver 12 proyectos' }))

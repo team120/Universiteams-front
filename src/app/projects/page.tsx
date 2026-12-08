@@ -1,7 +1,7 @@
 'use client'
 import React, { useState, useMemo, useEffect, useRef } from 'react'
 import { NextPage } from 'next'
-import { useSearchParams } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { Group, Pagination, Text } from '@mantine/core'
 
@@ -12,9 +12,9 @@ import { Institutions, InstitutionQueryKey } from '@/services/institutions'
 import { InterestQueryKey, Interests } from '@/services/interests'
 import { ProjectQueryOptions } from '@/services/projects'
 
-import Filter from '@/components/Common/Filter/Filter'
+import { Url } from '@/services/url'
 import { Order } from '@/entities/HelpTypes/Order'
-import ProjectFilterContent from '@/components/Project/ProjectFilterContent'
+import ProjectFilterBar from '@/components/Project/ProjectFilterBar'
 import ProjectsHeader from '@/components/Project/ProjectsHeader'
 import ProjectsList from '@/components/Project/ProjectsList'
 import ErrorState from '@/components/Common/ErrorState/ErrorState'
@@ -41,6 +41,8 @@ const ProjectsPage: NextPage = () => {
   )
 
   const searchQuery = useSearchParams()
+  const router = useRouter()
+  const pathname = usePathname()
 
   useEffect(() => {
     setCurrentPage(1)
@@ -172,6 +174,8 @@ const ProjectsPage: NextPage = () => {
     ...(view === 'all' ? ['requestState', 'isFavorite'] : []),
   ]
   const hasFilters = filterParams.some((name) => searchQuery.has(name))
+  // From the no-results state: back to the view's results, so the search goes too
+  const clearFilters = () => Url.removeUrlParams(router, pathname, searchQuery, filterParams)
 
   const firstShown = (currentPage - 1) * projectsPerPage + 1
   const lastShown = Math.min(currentPage * projectsPerPage, projects?.projectCount ?? 0)
@@ -185,49 +189,51 @@ const ProjectsPage: NextPage = () => {
         hasFilters={hasFilters}
         canCreate={canCreate}
       />
-      <Filter
-        content={
-          <ProjectFilterContent
-            sortAttributes={sortAttributes}
-            institutions={institutions}
-            facilities={facilities}
-            departments={departments}
-            interests={interests}
+      <ProjectFilterBar
+        sortAttributes={sortAttributes}
+        institutions={institutions}
+        facilities={facilities}
+        departments={departments}
+        interests={interests}
+        count={projects?.projectCount}
+      />
+      {projectsQuery.isError ? (
+        <ErrorState
+          title="No se pudieron cargar los proyectos"
+          description={
+            searchTooShort
+              ? 'La búsqueda debe tener al menos 3 caracteres.'
+              : 'Revisa tu conexión y vuelve a intentarlo.'
+          }
+          onRetry={searchTooShort ? undefined : () => projectsQuery.refetch()}
+        />
+      ) : (
+        <ProjectsList
+          projects={projects?.projects}
+          view={view}
+          hasFilters={hasFilters}
+          onClearFilters={clearFilters}
+        />
+      )}
+      {totalPages > 1 && (
+        <Group justify="space-between" mt="md" gap="sm">
+          <Text c="dimmed" size="sm">
+            Mostrando {firstShown}–{lastShown} de {projects?.projectCount}
+          </Text>
+          <Pagination
+            value={currentPage}
+            total={totalPages}
+            getControlProps={(control) => {
+              if (control === 'previous') return { 'aria-label': 'Página anterior' }
+              if (control === 'next') return { 'aria-label': 'Página siguiente' }
+              return {}
+            }}
+            onChange={(page) => {
+              setCurrentPage(page)
+            }}
           />
-        }>
-        {projectsQuery.isError ? (
-          <ErrorState
-            title="No se pudieron cargar los proyectos"
-            description={
-              searchTooShort
-                ? 'La búsqueda debe tener al menos 3 caracteres.'
-                : 'Revisa tu conexión y vuelve a intentarlo.'
-            }
-            onRetry={searchTooShort ? undefined : () => projectsQuery.refetch()}
-          />
-        ) : (
-          <ProjectsList projects={projects?.projects} view={view} hasFilters={hasFilters} />
-        )}
-        {totalPages > 1 && (
-          <Group justify="space-between" mt="md" gap="sm">
-            <Text c="dimmed" size="sm">
-              Mostrando {firstShown}–{lastShown} de {projects?.projectCount}
-            </Text>
-            <Pagination
-              value={currentPage}
-              total={totalPages}
-              getControlProps={(control) => {
-                if (control === 'previous') return { 'aria-label': 'Página anterior' }
-                if (control === 'next') return { 'aria-label': 'Página siguiente' }
-                return {}
-              }}
-              onChange={(page) => {
-                setCurrentPage(page)
-              }}
-            />
-          </Group>
-        )}
-      </Filter>
+        </Group>
+      )}
     </>
   )
 }

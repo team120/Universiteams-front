@@ -36,6 +36,18 @@ export const Url = {
     return currentUrlParams as ReadonlyURLSearchParams
   },
 
+  removeUrlParams: (
+    router: AppRouterInstance,
+    pathname: string,
+    searchQuery: ReadonlyURLSearchParams,
+    paramNames: string[]
+  ) => {
+    const currentUrlParams = new URLSearchParams(searchQuery.toString())
+    paramNames.forEach((paramName) => currentUrlParams.delete(paramName))
+
+    router.push(`${pathname}?${currentUrlParams.toString()}`)
+  },
+
   appendToUrl: (
     router: AppRouterInstance,
     pathname: string,
