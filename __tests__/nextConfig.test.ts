@@ -1,7 +1,8 @@
+import { PHASE_DEVELOPMENT_SERVER } from 'next/constants'
 import nextConfig from '../next.config'
 
 type Rewrite = { source: string; destination: string }
-const rewrites = nextConfig.rewrites as () => Promise<Rewrite[]>
+const rewrites = nextConfig(PHASE_DEVELOPMENT_SERVER).rewrites as () => Promise<Rewrite[]>
 
 describe('next.config rewrites (dev API proxy)', () => {
   const original = process.env.BACKEND_PROXY_TARGET
