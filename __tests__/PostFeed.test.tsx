@@ -199,6 +199,10 @@ describe('PostFeed', () => {
     expect(await screen.findByTestId('post-list-loading')).toBeInTheDocument()
     expect(screen.getAllByTestId('post-list-loading-card')).toHaveLength(3)
     expect(screen.queryByTestId('post-list-empty')).toBeNull()
+    // The skeleton header is as high as a post header (36 px delete button): no jump when posts load
+    expect(screen.getAllByTestId('post-list-loading-header')[0].getAttribute('style')).toContain(
+      'min-height: calc(2.25rem * var(--mantine-scale))'
+    )
   })
 
   it('AC9: should offer a retry when the posts fail to load', async () => {

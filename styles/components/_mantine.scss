@@ -100,17 +100,35 @@
   color: var(--mantine-color-white);
 }
 
-// SegmentedControl: 26 px for xs, 32 px for the default size, 38 px for lg.
+// SegmentedControl: 30 px for xs, 36 px for the default size, 42 px for lg.
 // Height = 1 px border x 2 + root padding x 2 + label line height + label padding-y x 2.
 .mantine-SegmentedControl-root {
   padding: 2px;
-  --sc-padding-xs: 0 8px;
-  --sc-padding-sm: 3px 12px;
-  --sc-padding-md: 5px 14px;
-  --sc-padding-lg: 6px 16px;
-  --sc-padding-xl: 8px 18px;
+  --sc-padding-xs: 2px 8px;
+  --sc-padding-sm: 5px 12px;
+  --sc-padding-md: 7px 14px;
+  --sc-padding-lg: 8px 16px;
+  --sc-padding-xl: 11px 18px;
 }
 
 .mantine-SegmentedControl-label {
   line-height: 20px;
+}
+
+// Main content area: Cómoda padding
+.mantine-AppShell-main.mantine-AppShell-main {
+  // On top of the offsets AppShell reserves for the header and the navbar, not instead of them
+  padding-inline-start: calc(var(--app-shell-navbar-offset, 0rem) + var(--ut-main-padding-x));
+  padding-inline-end: calc(var(--app-shell-aside-offset, 0rem) + var(--ut-main-padding-x));
+  padding-top: calc(var(--app-shell-header-offset, 0rem) + var(--ut-main-padding-y));
+  padding-bottom: calc(var(--app-shell-footer-offset, 0rem) + var(--ut-main-padding-y));
+}
+
+// Paper: Cómoda card padding (the p style prop still wins). Card: see themeComponents.ts.
+.mantine-Paper-root {
+  padding: var(--ut-card-padding);
+}
+
+.mantine-Card-root.mantine-Card-root {
+  padding-block: var(--ut-card-pad-y, var(--card-padding));
 }

@@ -38,7 +38,7 @@ import {
   IconUsers,
   IconX,
 } from '@tabler/icons-react'
-import { darkTokens, lightTokens } from '../../src/app/tokens'
+import { darkTokens, density, lightTokens } from '../../src/app/tokens'
 import { Section, Specimen } from './Section'
 
 type TokenName = keyof typeof lightTokens
@@ -193,7 +193,7 @@ const TYPE_SCALE: { name: string; spec: string; sample: React.ReactNode }[] = [
 const TypographySection = () => (
   <Section
     id="tipografia"
-    lead="Dos familias, cargadas con next/font: Source Serif 4 para títulos y lectura, Inter para la interfaz. La interfaz usa 13 px, el cuerpo 14 px y la lectura larga 16,5 px.">
+    lead="Dos familias, cargadas con next/font: Source Serif 4 para títulos y lectura, Inter para la interfaz. La interfaz usa 14 px, el cuerpo 15 px y la lectura larga 16,5 px.">
     <Specimen caption="Escala">
       <Stack gap={0}>
         {TYPE_SCALE.map(({ name, spec, sample }) => (
@@ -217,6 +217,18 @@ const TypographySection = () => (
     </Specimen>
   </Section>
 )
+
+const DENSITY_ROWS = [
+  { name: 'Altura de controles', value: '36 px' },
+  { name: 'Texto de interfaz', value: '14 px' },
+  { name: 'Espacio entre ítems', value: density.gap.replace('px', ' px') },
+  { name: 'Padding de tarjetas', value: density.cardPadding.replaceAll('px', ' px') },
+  { name: 'Padding del contenido', value: density.mainPadding.replaceAll('px', ' px') },
+  {
+    name: 'Padding de la navegación',
+    value: `${density.navItemPaddingY.replace('px', ' px')} vertical`,
+  },
+]
 
 const SIZES = ['xs', 'sm', 'md', 'lg', 'xl'] as const
 const RADIUS_USES: Record<(typeof SIZES)[number], string> = {
@@ -250,6 +262,16 @@ const SpaceSection = () => {
                     borderRadius: 'var(--mantine-radius-xs)',
                   }}
                 />
+              </Group>
+            ))}
+          </Stack>
+        </Specimen>
+        <Specimen caption="Densidad Cómoda">
+          <Stack gap="xs">
+            {DENSITY_ROWS.map(({ name, value }) => (
+              <Group key={name} gap="sm" wrap="nowrap" data-testid="style-guide-density-row">
+                <Code w={160}>{name}</Code>
+                <Text size="sm">{value}</Text>
               </Group>
             ))}
           </Stack>

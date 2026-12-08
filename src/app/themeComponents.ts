@@ -1,5 +1,7 @@
 import {
   ActionIcon,
+  Group,
+  Stack,
   Avatar,
   Badge,
   Button,
@@ -21,7 +23,7 @@ import {
 // Component defaults of the design system (docs/design/design-system.html, "Botones" to "Tabla de datos").
 // Pseudo-classes and states (focus ring, hover, error icon) live in styles/components/_mantine.scss.
 
-// Control heights: 26 px for xs, 32 px for the default size, 38 px for lg.
+// Control heights: 30 px for xs, 36 px for the default size, 42 px for lg.
 const heights = (prefix: string, values: [string, string, string, string, string]) =>
   Object.fromEntries(
     ['xs', 'sm', 'md', 'lg', 'xl'].map((size, i) => [`--${prefix}-${size}`, values[i]])
@@ -29,12 +31,14 @@ const heights = (prefix: string, values: [string, string, string, string, string
 
 export const CONTROL_HEIGHTS = {
   // Button, Input and SegmentedControl default to `sm`
-  sm: ['26px', '32px', '36px', '38px', '44px'],
+  sm: ['30px', '36px', '40px', '42px', '48px'],
   // ActionIcon and Pagination default to `md`
-  md: ['26px', '28px', '32px', '38px', '44px'],
+  md: ['30px', '32px', '36px', '42px', '48px'],
 } satisfies Record<string, [string, string, string, string, string]>
 
 export const themeComponents = {
+  Group: Group.extend({ defaultProps: { gap: 'var(--ut-gap)' } }),
+  Stack: Stack.extend({ defaultProps: { gap: 'var(--ut-gap)' } }),
   // Mantine 8 shows a dot in the Switch thumb by default
   Switch: Switch.extend({ defaultProps: { withThumbIndicator: false } }),
   Button: Button.extend({
@@ -72,9 +76,9 @@ export const themeComponents = {
   Badge: Badge.extend({
     // gray + outline resolves to the muted, line-2 look of the design's default badge
     defaultProps: { variant: 'outline', color: 'gray', radius: 'sm' },
-    // 10.5 px only for the default size, so size="lg" badges keep their size
+    // 11.5 px only for the default size, so size="lg" badges keep their size
     vars: (_theme, props) => ({
-      root: props.size === undefined || props.size === 'md' ? { '--badge-fz': '10.5px' } : {},
+      root: props.size === undefined || props.size === 'md' ? { '--badge-fz': '11.5px' } : {},
     }),
     styles: {
       root: {
@@ -160,6 +164,12 @@ export const themeComponents = {
   }),
   Card: Card.extend({
     defaultProps: { radius: 'lg', withBorder: true, shadow: undefined },
+    // Without a padding prop: 22 px sideways (so Card.Section margins fit) and 20 px up and down
+    // (--ut-card-pad-y, read in styles/components/_mantine.scss). An explicit prop keeps working.
+    vars: (_theme, props) => ({
+      root:
+        props.padding === undefined ? { '--card-padding': '22px', '--ut-card-pad-y': '20px' } : {},
+    }),
     styles: { root: { backgroundColor: 'var(--ut-surface)', borderColor: 'var(--ut-line)' } },
   }),
 }

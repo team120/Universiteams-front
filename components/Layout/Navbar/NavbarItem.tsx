@@ -47,7 +47,8 @@ const NavbarItem = ({
   const itemContent = useCallback(
     () => (
       <Flex
-        h={small ? 45 : 60}
+        mih={small ? 45 : 60}
+        py="var(--ut-nav-item-py)"
         bg={background}
         pl={20}
         onClick={handleClick}

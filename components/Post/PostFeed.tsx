@@ -75,7 +75,7 @@ const PostFeed = ({
       {viewer === 'member' && <PostComposer projectId={projectId} />}
 
       {viewer === 'non-member' && (
-        <Card p="md" withBorder>
+        <Card withBorder>
           <Group justify="space-between" gap="sm">
             <Text>Solo los miembros pueden publicar y comentar.</Text>
             {onRequestToJoin && (
@@ -88,7 +88,7 @@ const PostFeed = ({
       )}
 
       {viewer === 'visitor' && (
-        <Card p="md" withBorder>
+        <Card withBorder>
           <Group justify="space-between" gap="sm">
             <Text>Inicia sesión para unirte a este proyecto y participar.</Text>
             <Anchor component={Link} href="/account/login">
@@ -101,9 +101,12 @@ const PostFeed = ({
       {postsQuery.isPending && (
         <Stack gap="md" data-testid="post-list-loading">
           {[0, 1, 2].map((index) => (
-            <Card key={index} p="md" withBorder data-testid="post-list-loading-card">
-              <Skeleton height={12} width="40%" radius="xl" />
-              <Skeleton height={8} mt="md" radius="xl" />
+            <Card key={index} withBorder data-testid="post-list-loading-card">
+              {/* Same height as a post header (its 36 px delete button), so the list doesn't jump */}
+              <Group mih={36} data-testid="post-list-loading-header">
+                <Skeleton height={12} width="40%" radius="xl" />
+              </Group>
+              <Skeleton height={8} mt="sm" radius="xl" />
               <Skeleton height={8} mt={6} radius="xl" />
               <Skeleton height={8} mt={6} width="70%" radius="xl" />
             </Card>

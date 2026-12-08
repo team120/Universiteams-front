@@ -44,9 +44,9 @@ const ButtonsSection = () => (
     <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
       <Specimen caption="Tamaños">
         <Group gap="sm">
-          <Button size="xs">Chico · 26</Button>
-          <Button>Mediano · 32</Button>
-          <Button size="lg">Grande · 38</Button>
+          <Button size="xs">Chico · 30</Button>
+          <Button>Mediano · 36</Button>
+          <Button size="lg">Grande · 42</Button>
         </Group>
         <Text size="xs" c="dimmed" mt="sm">
           Grande solo en la portada y en formularios de cuenta.

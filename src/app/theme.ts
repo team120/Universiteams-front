@@ -8,7 +8,7 @@ import {
   CSSVariablesResolver,
   MantineColorsTuple,
 } from '@mantine/core'
-import { darkVariables, lightVariables } from './tokens'
+import { darkVariables, densityVariables, lightVariables } from './tokens'
 import { themeComponents } from './themeComponents'
 
 const ink: MantineColorsTuple = [
@@ -29,7 +29,7 @@ const ink: MantineColorsTuple = [
 export const cssVariablesResolver: CSSVariablesResolver = (theme) => {
   const v8 = v8CssVariablesResolver(theme)
   return {
-    variables: { ...v8.variables },
+    variables: { ...v8.variables, ...densityVariables },
     light: {
       ...v8.light,
       ...lightVariables,
@@ -116,7 +116,7 @@ const Theme = createTheme({
   primaryColor: 'ink',
   primaryShade: { light: 7, dark: 6 },
   defaultRadius: 'md',
-  fontSizes: { xs: '12px', sm: '13px', md: '14px', lg: '16.5px', xl: '20px' },
+  fontSizes: { xs: '13px', sm: '14px', md: '15px', lg: '16.5px', xl: '20px' },
   spacing: { xs: '4px', sm: '8px', md: '12px', lg: '16px', xl: '24px' },
   radius: { xs: '2px', sm: '4px', md: '6px', lg: '8px', xl: '12px' },
   variantColorResolver,
