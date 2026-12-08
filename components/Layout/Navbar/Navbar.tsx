@@ -1,11 +1,9 @@
 import React from 'react'
-import { AppShell, Divider, rem, ScrollArea } from '@mantine/core'
+import { AppShell, Divider, ScrollArea } from '@mantine/core'
 import NavbarItem from './NavbarItem'
 import {
   IconBuilding,
   IconBulb,
-  IconDoorExit,
-  IconEdit,
   IconFolderHeart,
   IconFolders,
   IconHelp,
@@ -13,17 +11,11 @@ import {
   IconSchool,
   IconSend,
   IconTent,
-  IconUserCircle,
   IconUsers,
 } from '@tabler/icons-react'
 import { CurrentUserQueryOptions, UserSystemRole } from '../../../services/currentUser'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useDisclosure } from '@mantine/hooks'
-import { notifications } from '@mantine/notifications'
+import { useQuery } from '@tanstack/react-query'
 import { RequestState, ProjectSortAttribute } from '../../../entities/Project/ProjectInList'
-import { Account } from '../../../services/account'
-import UserBanner from './UserBanner'
-import { useRouter } from 'next/navigation'
 
 // Icon properties
 const iconSize = 40
@@ -31,70 +23,8 @@ const iconSize = 40
 const Navbar = () => {
   const { data: currentUser } = useQuery(CurrentUserQueryOptions.currentUser())
 
-  const [userMenuOpened, userMenuHandlers] = useDisclosure(false)
-
-  const router = useRouter()
-  const queryClient = useQueryClient()
-
-  const logoutMutation = useMutation({
-    mutationFn: () => Account.logout(),
-    onSuccess: () => {
-      // Otherwise the cached user still looks logged in, and the login page redirects to the profile.
-      // Resetting refetches it into the logged-out (401) state the rest of the app handles
-      queryClient.resetQueries({ queryKey: CurrentUserQueryOptions.currentUser().queryKey })
-      router.push('/account/login')
-    },
-    onError: (error) => {
-      console.error(error)
-      notifications.show({
-        title: 'Error',
-        message: 'No se pudo cerrar sesión. Intente mas tarde.',
-        color: 'red',
-      })
-    },
-  })
-
   return (
     <>
-      {currentUser ? (
-        <AppShell.Section>
-          <UserBanner
-            profileIcon={<IconUserCircle size={iconSize} />}
-            name={currentUser.user}
-            email={currentUser.email}
-            onClick={userMenuHandlers.toggle}
-            isMenuOpen={userMenuOpened}
-          />
-          {userMenuOpened && (
-            <>
-              <NavbarItem
-                text="Editar Perfil"
-                link="/account/profile"
-                icon={<IconEdit style={{ width: rem(14), height: rem(14) }} />}
-                small
-                background="var(--mantine-color-gray-lightest)"
-              />
-              <NavbarItem
-                text="Cerrar Sesión"
-                icon={<IconDoorExit style={{ width: rem(14), height: rem(14) }} />}
-                small
-                background="var(--mantine-color-gray-lightest)"
-                onClick={logoutMutation.mutate}
-                link="#"
-              />
-            </>
-          )}
-        </AppShell.Section>
-      ) : (
-        <AppShell.Section>
-          <NavbarItem
-            text="Iniciar Sesión"
-            link="/account/login"
-            icon={<IconUserCircle size={iconSize} />}
-          />
-        </AppShell.Section>
-      )}
-      <Divider />
       <AppShell.Section>
         {currentUser && (
           <NavbarItem

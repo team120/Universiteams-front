@@ -122,7 +122,11 @@ Each post's `post-card-comment-count` is a button with `aria-expanded` ("N comen
 The UI is automated by a separate Playwright framework, so the DOM is part of the contract (accessible names, `data-testid`s, UI texts).
 
 - Since Mantine 9, the input of every `Select` and `MultiSelect` has the ARIA role `combobox` (it was `textbox`); accessible names are unchanged. Use `getByRole('combobox', { name })`. Date inputs are still `textbox`. The affected inputs are listed in [Universiteams-QA-Automation#40](https://github.com/JAcciarri/Universiteams-QA-Automation/issues/40).
-- The app is in light mode by default, whatever the system setting. Dark is only used when the user picks it (header theme button or `mod+J`); the choice is saved in `localStorage` under `mantine-color-scheme`. A browser with no saved choice therefore renders the light theme (page background `#F7F4EE`).
+- The app is in light mode by default, whatever the system setting. Dark is only used when the user picks it (the "Modo oscuro" button of the header for visitors, "Apariencia" in the account menu for logged-in users, or `mod+J`); the choice is saved in `localStorage` under `mantine-color-scheme`. A browser with no saved choice therefore renders the light theme (page background `#F7F4EE`).
+
+## Top bar
+
+The top bar (`components/Layout/Header/`) shows the logo link (to `/`), the search and, at the right end, the account area (`AccountMenu.tsx`). A logged-in user gets a "Cuenta de <name>" button (initials and name) that opens a menu: "Editar Perfil", "Apariencia" (Claro / Oscuro, applied and saved at once) and "Cerrar Sesión". A visitor gets "Iniciar Sesión", "Crear cuenta" and a "Modo oscuro" on/off button (`aria-pressed`). The sidebar no longer has the user card or the login link. Below the `sm` breakpoint (576 px) the bar shows the burger, the logo, a "Buscar" button that opens the search at full width ("Cerrar búsqueda" or Escape closes it; what was typed is kept) and the avatar alone, or for a visitor the "Modo oscuro" button and "Iniciar Sesión". Pages without navigation show only the logo.
 
 ## Technologies used
 

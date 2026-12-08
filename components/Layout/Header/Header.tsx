@@ -1,52 +1,113 @@
-import React from 'react'
-import { ActionIcon, Burger, Center, Container, Group, UnstyledButton } from '@mantine/core'
-import { IconSunMoon } from '@tabler/icons-react'
+import React, { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
+import { ActionIcon, Burger, Container, Group, CloseButton } from '@mantine/core'
+import { useHotkeys, useMediaQuery } from '@mantine/hooks'
+import { IconSearch } from '@tabler/icons-react'
 
+import { useQuery } from '@tanstack/react-query'
+
+import { CurrentUserQueryOptions } from '@/services/currentUser'
 import Logo from '@/components/Common/Logo/Logo'
 import SearchBar from '@/components/Common/SearchBar/SearchBar'
-import { useRouter } from 'next/navigation'
+import Theme from 'src/app/theme'
 import useSidebarStore from '../useSidebarStore'
+import AccountMenu from './AccountMenu'
 
 interface HeaderProps {
   showNavAndSearch: boolean
-  toggleColorScheme: () => void
 }
 
 const Header = (props: HeaderProps) => {
-  const router = useRouter()
   const { opened, toggle } = useSidebarStore((state) => ({
     opened: state.opened,
     toggle: state.toggle,
   }))
+  const isPhone = useMediaQuery(`(max-width: ${Theme.breakpoints?.sm})`, false, {
+    getInitialValueInEffect: false,
+  })
+  const { data: currentUser } = useQuery({
+    ...CurrentUserQueryOptions.currentUser(),
+    // Pages without navigation don't ask who the user is
+    enabled: props.showNavAndSearch,
+  })
+  const [searchOpen, setSearchOpen] = useState(false)
+  // Back to the desktop size: the search starts closed the next time the viewport is a phone
+  useEffect(() => {
+    if (!isPhone) setSearchOpen(false)
+  }, [isPhone])
+  const phoneSearchRef = useRef<HTMLDivElement>(null)
+  const openSearch = () => {
+    setSearchOpen(true)
+    // The box is mounted but hidden until now: focus it once it shows
+    setTimeout(() => phoneSearchRef.current?.querySelector('input')?.focus())
+  }
+  // Escape closes the full-width search
+  useHotkeys([['Escape', () => setSearchOpen(false)]], [], true)
+
+  const logo = (
+    <Link
+      href="/"
+      aria-label="Universiteams, ir al inicio"
+      style={{ display: 'flex', flexShrink: 0 }}>
+      <Logo size={28} fontSize={18} compact hideWordmark={isPhone && !currentUser} />
+    </Link>
+  )
+
+  // Pages without navigation: only the logo
+  if (!props.showNavAndSearch) {
+    return (
+      <Group ml={15} h="100%" gap="xs" wrap="nowrap">
+        {logo}
+      </Group>
+    )
+  }
+
+  // The phone's search stays mounted (hidden) while closed, so closing it keeps what was typed
+  // and its pending change still reaches the URL
+  const phoneSearch = isPhone && (
+    <div
+      ref={phoneSearchRef}
+      style={{
+        display: searchOpen ? 'flex' : 'none',
+        flex: 1,
+        minWidth: 0,
+        gap: 'var(--mantine-spacing-xs)',
+      }}>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <SearchBar fullWidth />
+      </div>
+      <CloseButton aria-label="Cerrar búsqueda" onClick={() => setSearchOpen(false)} />
+    </div>
+  )
+
+  // Phones with the search open: the search takes the whole bar. The rest is hidden, not
+  // unmounted, so the search box keeps its place in the tree
+  const hideBar = isPhone && searchOpen
 
   return (
-    <>
-      <Group ml={15} h="100%" gap="xs" wrap="nowrap">
-        {props.showNavAndSearch && (
-          <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
-        )}
-        <UnstyledButton
-          onClick={() => router.push('/')}
-          aria-label="Universiteams Icon"
-          style={{ display: 'flex', flexShrink: 0 }}>
-          <Logo size={28} fontSize={18} compact />
-        </UnstyledButton>
-        <ActionIcon
-          variant="filled"
-          color="orange.4"
-          aria-label="Toggle dark/light theme"
-          onClick={props.toggleColorScheme}>
-          <IconSunMoon style={{ width: '70%', height: '70%' }} stroke={1.5} />
-        </ActionIcon>
-        {props.showNavAndSearch && (
-          <Container fluid style={{ flex: 1, minWidth: 0 }}>
-            <Center>
-              <SearchBar />
-            </Center>
+    <Group mx={15} h="100%" gap="xs" wrap="nowrap">
+      <div style={{ display: hideBar ? 'none' : 'contents' }}>
+        <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
+        {logo}
+        {!isPhone && (
+          <Container
+            fluid
+            style={{ flex: 1, minWidth: 0, display: 'flex', justifyContent: 'center' }}>
+            <SearchBar />
           </Container>
         )}
-      </Group>
-    </>
+        {isPhone && (
+          <>
+            <div style={{ flex: 1 }} />
+            <ActionIcon variant="subtle" aria-label="Buscar" onClick={openSearch}>
+              <IconSearch size={20} />
+            </ActionIcon>
+          </>
+        )}
+        <AccountMenu compact={isPhone} />
+      </div>
+      {phoneSearch}
+    </Group>
   )
 }
 

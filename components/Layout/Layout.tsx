@@ -39,7 +39,7 @@ const Layout = (props: Layout) => {
       return (
         <AppShell header={{ height: 60 }}>
           <AppShell.Header>
-            <Header toggleColorScheme={toggleColorScheme} showNavAndSearch={false} />
+            <Header showNavAndSearch={false} />
           </AppShell.Header>
           <AppShell.Main>{props.children}</AppShell.Main>
         </AppShell>
@@ -52,7 +52,7 @@ const Layout = (props: Layout) => {
         header={{ height: 60 }}
         navbar={{ width: { base: 270 }, breakpoint: 'sm', collapsed: { mobile: !opened } }}>
         <AppShell.Header>
-          <Header toggleColorScheme={toggleColorScheme} showNavAndSearch={true} />
+          <Header showNavAndSearch={true} />
         </AppShell.Header>
         <AppShell.Navbar>
           <Navbar />
