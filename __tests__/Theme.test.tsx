@@ -115,9 +115,9 @@ describe('Theme foundations', () => {
 
   it('AC6: sizes, spacing and radius follow the design scale', () => {
     expect(Theme.fontSizes).toEqual({
-      xs: '12px',
-      sm: '13px',
-      md: '14px',
+      xs: '13px',
+      sm: '14px',
+      md: '15px',
       lg: '16.5px',
       xl: '20px',
     })

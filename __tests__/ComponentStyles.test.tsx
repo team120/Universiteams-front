@@ -15,6 +15,7 @@ import {
   mergeMantineTheme,
 } from '@mantine/core'
 import Theme, { cssVariablesResolver } from '../src/app/theme'
+import { density } from '../src/app/tokens'
 import { CONTROL_HEIGHTS, themeComponents } from '../src/app/themeComponents'
 import EmptyState from '../components/Common/EmptyState/EmptyState'
 import ErrorState from '../components/Common/ErrorState/ErrorState'
@@ -37,38 +38,69 @@ const varsOf = (name: keyof typeof themeComponents, part: string) => {
   return vars[part]
 }
 
+describe('Cómoda density', () => {
+  it('AC3/AC4: tokens for card padding, main padding, gap and navigation item padding', () => {
+    expect(density).toEqual({
+      cardPadding: '20px 22px',
+      mainPadding: '28px 36px',
+      gap: '12px',
+      navItemPaddingY: '7px',
+    })
+    const { variables } = cssVariablesResolver(theme)
+    expect(variables).toMatchObject({
+      '--ut-card-padding': '20px 22px',
+      '--ut-main-padding': '28px 36px',
+      '--ut-gap': '12px',
+      '--ut-nav-item-py': '7px',
+    })
+  })
+
+  it('AC3: Paper and Card use the card padding', () => {
+    for (const name of ['Paper', 'Card'] as const) {
+      const styles = (themeComponents[name] as unknown as { styles: Record<string, unknown> })
+        .styles
+      expect(styles).toMatchObject({ root: { padding: 'var(--ut-card-padding)' } })
+    }
+  })
+
+  it('AC3: the main content area has the main padding', () => {
+    expect(scss).toContain('.mantine-AppShell-main')
+    expect(scss).toContain('padding: var(--ut-main-padding)')
+  })
+})
+
 describe('Component styles', () => {
-  it('AC1: compact sizes: 32 px by default, 26 px for xs and 38 px for lg, 13 px text, radius md', () => {
-    expect(CONTROL_HEIGHTS.sm[0]).toBe('26px')
-    expect(CONTROL_HEIGHTS.sm[1]).toBe('32px')
-    expect(CONTROL_HEIGHTS.sm[3]).toBe('38px')
-    expect(CONTROL_HEIGHTS.md[0]).toBe('26px')
-    expect(CONTROL_HEIGHTS.md[2]).toBe('32px')
-    expect(CONTROL_HEIGHTS.md[3]).toBe('38px')
+  it('AC1: Cómoda sizes: 36 px by default, 30 px for xs and 42 px for lg, 14 px text, radius md', () => {
+    expect(CONTROL_HEIGHTS.sm[0]).toBe('30px')
+    expect(CONTROL_HEIGHTS.sm[1]).toBe('36px')
+    expect(CONTROL_HEIGHTS.sm[3]).toBe('42px')
+    expect(CONTROL_HEIGHTS.md[0]).toBe('30px')
+    expect(CONTROL_HEIGHTS.md[2]).toBe('36px')
+    expect(CONTROL_HEIGHTS.md[3]).toBe('42px')
     // Button, Input (TextInput, Textarea, Select, MultiSelect, PasswordInput, DateInput): default size sm
     expect(varsOf('Button', 'root')).toMatchObject({
-      '--button-height-xs': '26px',
-      '--button-height-sm': '32px',
-      '--button-height-lg': '38px',
+      '--button-height-xs': '30px',
+      '--button-height-sm': '36px',
+      '--button-height-lg': '42px',
     })
     expect(varsOf('Input', 'wrapper')).toMatchObject({
-      '--input-height-xs': '26px',
-      '--input-height-sm': '32px',
-      '--input-height-lg': '38px',
+      '--input-height-xs': '30px',
+      '--input-height-sm': '36px',
+      '--input-height-lg': '42px',
     })
     // ActionIcon and Pagination: default size md
     expect(varsOf('ActionIcon', 'root')).toMatchObject({
-      '--ai-size-xs': '26px',
-      '--ai-size-md': '32px',
-      '--ai-size-lg': '38px',
+      '--ai-size-xs': '30px',
+      '--ai-size-md': '36px',
+      '--ai-size-lg': '42px',
     })
     expect(varsOf('Pagination', 'root')).toMatchObject({
-      '--pagination-control-size-xs': '26px',
-      '--pagination-control-size-md': '32px',
-      '--pagination-control-size-lg': '38px',
+      '--pagination-control-size-xs': '30px',
+      '--pagination-control-size-md': '36px',
+      '--pagination-control-size-lg': '42px',
     })
     expect(scss).toContain('.mantine-SegmentedControl-root')
-    // border 1 + root padding 2 + label 20 + padding-y: 26 / 32 / 38 px
+    // border 1 + root padding 2 + label 20 + padding-y: 30 / 36 / 42 px
     const rootPadding = Number(
       /\.mantine-SegmentedControl-root \{\s*padding: (\d+)px/.exec(scss)?.[1]
     )
@@ -79,13 +111,13 @@ describe('Component styles', () => {
       const y = Number(new RegExp(`--sc-padding-${size}: (\\d+)(?:px)? `).exec(scss)?.[1])
       return 2 + rootPadding * 2 + labelLine + y * 2
     }
-    expect([heightOf('xs'), heightOf('sm'), heightOf('lg')]).toEqual([26, 32, 38])
-    expect(theme.fontSizes.sm).toBe('13px')
+    expect([heightOf('xs'), heightOf('sm'), heightOf('lg')]).toEqual([30, 36, 42])
+    expect(theme.fontSizes.sm).toBe('14px')
     expect(theme.radius.md).toBe('6px')
     expect(theme.defaultRadius).toBe('md')
   })
 
-  it('AC1: a rendered button and input carry the compact height variables', () => {
+  it('AC1: a rendered button and input carry the Cómoda height variables', () => {
     renderThemed(
       <>
         <Button>Guardar</Button>
@@ -94,13 +126,13 @@ describe('Component styles', () => {
       </>
     )
     expect(screen.getByRole('button', { name: 'Guardar' }).getAttribute('style')).toContain(
-      '--button-height-sm: 32px'
+      '--button-height-sm: 36px'
     )
     expect(
       screen.getByRole('textbox', { name: 'Nombre' }).parentElement?.getAttribute('style')
-    ).toContain('--input-height-sm: 32px')
+    ).toContain('--input-height-sm: 36px')
     expect(screen.getByRole('button', { name: 'Cerrar' }).getAttribute('style')).toContain(
-      '--ai-size-md: 32px'
+      '--ai-size-md: 36px'
     )
   })
 
@@ -196,8 +228,8 @@ describe('Component styles', () => {
     )
     const styleOf = (t: string) =>
       screen.getByText(t).closest('.mantine-Badge-root')?.getAttribute('style') ?? ''
-    expect(styleOf('Chico')).toContain('--badge-fz: 10.5px')
-    expect(styleOf('Grande')).not.toContain('--badge-fz: 10.5px')
+    expect(styleOf('Chico')).toContain('--badge-fz: 11.5px')
+    expect(styleOf('Grande')).not.toContain('--badge-fz: 11.5px')
   })
 
   it('AC2: the Switch focus ring is drawn on its track', () => {
