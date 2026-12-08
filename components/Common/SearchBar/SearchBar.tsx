@@ -66,7 +66,6 @@ const SearchBar = ({ fullWidth = false }: SearchBarProps) => {
         }}
         value={generalSearch}
         onChange={(event) => setGeneralSearch(event.currentTarget.value)}
-        autoFocus={fullWidth}
         leftSection={<IconSearch size={16} />}
         rightSectionPointerEvents="all"
         rightSection={

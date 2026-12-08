@@ -126,7 +126,9 @@ describe('Logo', () => {
     const home = screen.getByRole('link', { name: 'Universiteams, ir al inicio' })
     expect(home).toHaveStyle({ flexShrink: '0' })
     // The header row doesn't wrap: the search box shrinks instead
-    expect(home.parentElement?.style.getPropertyValue('--group-wrap')).toBe('nowrap')
+    expect(
+      (home.closest('.mantine-Group-root') as HTMLElement).style.getPropertyValue('--group-wrap')
+    ).toBe('nowrap')
     const search = screen.getByPlaceholderText('Buscar proyectos')
     expect(search.closest('.mantine-TextInput-root')).toHaveStyle({ maxWidth: '100%' })
 

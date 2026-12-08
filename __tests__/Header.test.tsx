@@ -233,22 +233,46 @@ describe('Header', () => {
       expect(within(account).queryByText('Juan Rizzo')).not.toBeInTheDocument()
       expect(screen.getByRole('link', { name: 'Universiteams, ir al inicio' })).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Buscar' })).toBeInTheDocument()
-      expect(screen.queryByPlaceholderText('Buscar proyectos')).not.toBeInTheDocument()
+      expect(screen.getByPlaceholderText('Buscar proyectos')).not.toBeVisible()
       await userEvent.click(account)
       expect(await screen.findByRole('menuitem', { name: 'Cerrar Sesión' })).toBeInTheDocument()
+    })
+
+    it('gives the menu items touch targets of at least 44 px', async () => {
+      renderWith(<Header showNavAndSearch />, true)
+      await userEvent.click(await screen.findByRole('button', { name: 'Cuenta de Juan Rizzo' }))
+
+      for (const name of ['Editar Perfil', 'Cerrar Sesión']) {
+        expect(await screen.findByRole('menuitem', { name })).toHaveStyle({ minHeight: '44px' })
+      }
     })
 
     it('opens the search at full width and closes it with the button or Escape', async () => {
       renderWith(<Header showNavAndSearch />, true)
       await userEvent.click(await screen.findByRole('button', { name: 'Buscar' }))
 
-      expect(screen.getByPlaceholderText('Buscar proyectos')).toBeInTheDocument()
+      expect(screen.getByPlaceholderText('Buscar proyectos')).toBeVisible()
       await userEvent.click(screen.getByRole('button', { name: 'Cerrar búsqueda' }))
-      expect(screen.queryByPlaceholderText('Buscar proyectos')).not.toBeInTheDocument()
+      expect(screen.getByPlaceholderText('Buscar proyectos')).not.toBeVisible()
 
       await userEvent.click(screen.getByRole('button', { name: 'Buscar' }))
       await userEvent.keyboard('{Escape}')
-      expect(screen.queryByPlaceholderText('Buscar proyectos')).not.toBeInTheDocument()
+      expect(screen.getByPlaceholderText('Buscar proyectos')).not.toBeVisible()
+    })
+
+    it('keeps a search typed just before closing the search box', async () => {
+      renderWith(<Header showNavAndSearch />, true)
+      await userEvent.click(await screen.findByRole('button', { name: 'Buscar' }))
+
+      await userEvent.type(screen.getByPlaceholderText('Buscar proyectos'), 'cebada')
+      await userEvent.click(screen.getByRole('button', { name: 'Cerrar búsqueda' }))
+
+      // The 400 ms debounce still runs after the box is hidden
+      await waitFor(() => expect(mockRouter.asPath).toContain('generalSearch=cebada'), {
+        timeout: 1500,
+      })
+      await userEvent.click(screen.getByRole('button', { name: 'Buscar' }))
+      expect(screen.getByPlaceholderText('Buscar proyectos')).toHaveValue('cebada')
     })
 
     it('shows "Iniciar Sesión" and the dark mode button to a visitor, without "Crear cuenta"', async () => {
@@ -257,6 +281,9 @@ describe('Header', () => {
       expect(await screen.findByRole('link', { name: 'Iniciar Sesión' })).toBeInTheDocument()
       expect(screen.queryByRole('link', { name: 'Crear cuenta' })).not.toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Modo oscuro' })).toBeInTheDocument()
+      // Mark only, so the row fits at 390 px; the link keeps its name
+      expect(screen.queryByText('Universiteams')).not.toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Universiteams, ir al inicio' })).toBeInTheDocument()
     })
   })
 

@@ -67,7 +67,7 @@ const AccountMenu = ({ compact }: AccountMenuProps) => {
 
   if (!currentUser) {
     return (
-      <Group gap="xs" wrap="nowrap" style={{ flexShrink: 0 }}>
+      <Group gap={compact ? 4 : 'xs'} wrap="nowrap" style={{ flexShrink: 0 }}>
         <Tooltip label="Modo oscuro">
           <ActionIcon
             variant="default"
@@ -77,7 +77,11 @@ const AccountMenu = ({ compact }: AccountMenuProps) => {
             {isDark ? <IconSun size={18} stroke={1.5} /> : <IconMoon size={18} stroke={1.5} />}
           </ActionIcon>
         </Tooltip>
-        <Button component={Link} href="/account/login" variant={compact ? 'filled' : 'default'}>
+        <Button
+          component={Link}
+          href="/account/login"
+          size={compact ? 'compact-sm' : 'sm'}
+          variant={compact ? 'filled' : 'default'}>
           Iniciar Sesión
         </Button>
         {!compact && (
@@ -88,6 +92,9 @@ const AccountMenu = ({ compact }: AccountMenuProps) => {
       </Group>
     )
   }
+
+  // Touch targets of at least 44 px on phones
+  const itemStyle = compact ? { minHeight: 44 } : undefined
 
   return (
     <Menu position="bottom-end" width={240} shadow="md">
@@ -111,6 +118,7 @@ const AccountMenu = ({ compact }: AccountMenuProps) => {
         <Menu.Label>{currentUser.user}</Menu.Label>
         <Menu.Item
           component={Link}
+          style={itemStyle}
           href="/account/profile"
           leftSection={<IconEdit size={16} stroke={1.5} />}>
           Editar Perfil
@@ -133,6 +141,7 @@ const AccountMenu = ({ compact }: AccountMenuProps) => {
         <Menu.Divider />
         <Menu.Item
           color="red"
+          style={itemStyle}
           leftSection={<IconDoorExit size={16} stroke={1.5} />}
           onClick={() => logoutMutation.mutate()}>
           Cerrar Sesión
