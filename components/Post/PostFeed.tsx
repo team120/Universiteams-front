@@ -102,8 +102,11 @@ const PostFeed = ({
         <Stack gap="md" data-testid="post-list-loading">
           {[0, 1, 2].map((index) => (
             <Card key={index} withBorder data-testid="post-list-loading-card">
-              <Skeleton height={12} width="40%" radius="xl" />
-              <Skeleton height={8} mt="md" radius="xl" />
+              {/* Same height as a post header (its 36 px delete button), so the list doesn't jump */}
+              <Group mih={36} data-testid="post-list-loading-header">
+                <Skeleton height={12} width="40%" radius="xl" />
+              </Group>
+              <Skeleton height={8} mt="sm" radius="xl" />
               <Skeleton height={8} mt={6} radius="xl" />
               <Skeleton height={8} mt={6} width="70%" radius="xl" />
             </Card>
