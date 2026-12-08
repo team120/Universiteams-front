@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
-import Head from 'next/head'
 import ErrorGeneric from '@/components/Common/Error/ErrorGeneric'
+import HeadIcons from '@/components/Layout/HeadIcons'
 
 interface ErrorProps {
   error: Error & { digest?: string }
@@ -11,11 +11,11 @@ interface ErrorProps {
 const GlobalError = (props: ErrorProps) => {
   return (
     <html>
-      <Head>
+      <head>
         <title>Universiteams</title>
         <meta name="description" content="Pro Scientific Dissemination & Volunteering" />
-        <link rel="icon" href="/favicon.ico" />
-      </Head>
+        <HeadIcons />
+      </head>
       <body>
         <ErrorGeneric error={props.error} reset={props.reset} />
       </body>

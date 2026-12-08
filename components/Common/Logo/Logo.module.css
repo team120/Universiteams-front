@@ -1,0 +1,11 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* The mark alone on the narrowest phones */
+@media (max-width: 359px) {
+  .wordmark {
+    display: none;
+  }
+}
