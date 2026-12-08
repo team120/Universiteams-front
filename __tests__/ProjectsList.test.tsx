@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/extend-expect'
-import { renderWithQueryClient, screen, within } from '../utils/tests'
+import { renderWithQueryClient, screen, userEvent, within } from '../utils/tests'
 import ProjectInList from '@/entities/Project/ProjectInList'
 import ProjectsList from '@/components/Project/ProjectsList'
 
@@ -51,19 +51,24 @@ describe('ProjectsList', () => {
     ).toEqual(actions)
   })
 
-  it('should not claim the view is empty when filters are applied', () => {
-    renderWithQueryClient(<ProjectsList projects={[]} hasFilters />)
+  it('AC4: should show the no-results state, with "Limpiar filtros", when filters match nothing', async () => {
+    const onClearFilters = jest.fn()
+    renderWithQueryClient(
+      <ProjectsList projects={[]} view="favorites" hasFilters onClearFilters={onClearFilters} />
+    )
 
     const state = screen.getByTestId('empty-state')
     expect(
-      within(state).getByRole('heading', { name: 'No se encontraron proyectos' })
+      within(state).getByRole('heading', { name: 'No hay proyectos con esos filtros' })
     ).toBeInTheDocument()
     expect(
-      within(state).getByText(
-        'Prueba con otra búsqueda o cambia los filtros para ver más resultados.'
-      )
+      within(state).getByText('Prueba quitar alguno o buscar con otras palabras.')
     ).toBeInTheDocument()
-    expect(state.querySelectorAll('a, button')).toHaveLength(0)
+    expect(state.querySelector('.tabler-icon-filter')).not.toBeNull()
+    expect(screen.queryByText('Todavía no guardaste proyectos')).toBeNull()
+
+    await userEvent.click(within(state).getByRole('button', { name: 'Limpiar filtros' }))
+    expect(onClearFilters).toHaveBeenCalledTimes(1)
   })
 
   it('should keep the list role, which Safari drops from a ul without list-style', () => {

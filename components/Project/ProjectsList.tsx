@@ -1,7 +1,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { Button, Card, Skeleton } from '@mantine/core'
-import { IconBulb, IconFolder, IconHeart, IconSearch, IconSend } from '@tabler/icons-react'
+import { IconBulb, IconFilter, IconFolder, IconHeart, IconSend } from '@tabler/icons-react'
 
 import ProjectInList from '@/entities/Project/ProjectInList'
 import { ProjectsView } from '@/components/Layout/Navbar/navigation'
@@ -15,6 +15,8 @@ interface ProjectsListProps {
   view?: ProjectsView
   // Filters other than the view's own are applied: an empty list isn't an empty view
   hasFilters?: boolean
+  // Clears the filters from the no-results state
+  onClearFilters?: () => void
 }
 
 const ExploreButton = () => (
@@ -50,11 +52,16 @@ const emptyStates: Record<ProjectsView, React.ComponentProps<typeof EmptyState>>
   },
 }
 
-const noResults: React.ComponentProps<typeof EmptyState> = {
-  icon: <IconSearch size={28} stroke={1.5} />,
-  title: 'No se encontraron proyectos',
-  description: 'Prueba con otra búsqueda o cambia los filtros para ver más resultados.',
-}
+const noResults = (onClearFilters?: () => void): React.ComponentProps<typeof EmptyState> => ({
+  icon: <IconFilter size={28} stroke={1.5} />,
+  title: 'No hay proyectos con esos filtros',
+  description: 'Prueba quitar alguno o buscar con otras palabras.',
+  action: onClearFilters && (
+    <Button variant="default" onClick={onClearFilters}>
+      Limpiar filtros
+    </Button>
+  ),
+})
 
 const ProjectCardSkeleton = () => (
   <li>
@@ -67,7 +74,12 @@ const ProjectCardSkeleton = () => (
   </li>
 )
 
-const ProjectsList = ({ projects, view = 'all', hasFilters = false }: ProjectsListProps) => {
+const ProjectsList = ({
+  projects,
+  view = 'all',
+  hasFilters = false,
+  onClearFilters,
+}: ProjectsListProps) => {
   if (projects === undefined)
     return (
       <ul role="list" aria-busy="true" data-testid="projects-list-loading" className={styles.list}>
@@ -77,7 +89,7 @@ const ProjectsList = ({ projects, view = 'all', hasFilters = false }: ProjectsLi
       </ul>
     )
   if (projects.length == 0) {
-    return <EmptyState {...(hasFilters ? noResults : emptyStates[view])} />
+    return <EmptyState {...(hasFilters ? noResults(onClearFilters) : emptyStates[view])} />
   }
 
   return (

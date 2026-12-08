@@ -7,9 +7,12 @@ export const Url = {
     pathname: string,
     searchQuery: ReadonlyURLSearchParams,
     paramName: string,
-    value: string | null
+    value: string | null,
+    // Parameters that depend on this one, removed in the same navigation
+    alsoRemove: string[] = []
   ): ReadonlyURLSearchParams => {
     const currentUrlParams = new URLSearchParams(searchQuery.toString())
+    alsoRemove.forEach((name) => currentUrlParams.delete(name))
 
     if (value === null || value === undefined || value === '') {
       currentUrlParams.delete(paramName)
@@ -34,6 +37,18 @@ export const Url = {
     router.push(`${pathname}?${currentUrlParams.toString()}`)
 
     return currentUrlParams as ReadonlyURLSearchParams
+  },
+
+  removeUrlParams: (
+    router: AppRouterInstance,
+    pathname: string,
+    searchQuery: ReadonlyURLSearchParams,
+    paramNames: string[]
+  ) => {
+    const currentUrlParams = new URLSearchParams(searchQuery.toString())
+    paramNames.forEach((paramName) => currentUrlParams.delete(paramName))
+
+    router.push(`${pathname}?${currentUrlParams.toString()}`)
   },
 
   appendToUrl: (

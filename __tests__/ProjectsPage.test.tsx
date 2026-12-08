@@ -8,8 +8,9 @@ import ProjectsPage from 'src/app/projects/page'
 let mockSearch = ''
 let mockParamsKey = ''
 let mockParams = new URLSearchParams('')
+const mockPush = jest.fn()
 jest.mock('next/navigation', () => ({
-  useRouter: () => ({ push: jest.fn() }),
+  useRouter: () => ({ push: mockPush }),
   usePathname: () => '/projects',
   useSearchParams: () => {
     // Stable per search string, like the real hook: a new object each render resets the page
@@ -21,17 +22,27 @@ jest.mock('next/navigation', () => ({
   },
 }))
 jest.mock('axios')
-jest.mock('@/components/Common/Filter/Filter', () => ({
+jest.mock('@/components/Project/ProjectFilterBar', () => ({
   __esModule: true,
-  default: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  default: ({ count }: { count?: number }) => (
+    <div data-testid="project-filter-bar">{String(count)}</div>
+  ),
 }))
-jest.mock('@/components/Project/ProjectFilterContent', () => () => null)
 jest.mock('@/components/Project/ProjectsList', () => ({
   __esModule: true,
-  default: ({ projects, hasFilters }: { projects?: { id: number }[]; hasFilters?: boolean }) => (
+  default: ({
+    projects,
+    hasFilters,
+    onClearFilters,
+  }: {
+    projects?: { id: number }[]
+    hasFilters?: boolean
+    onClearFilters?: () => void
+  }) => (
     <div>
       {projects?.length ?? 0} proyectos en la lista
       <span data-testid="has-filters">{String(hasFilters)}</span>
+      <button onClick={onClearFilters}>clear</button>
     </div>
   ),
 }))
@@ -57,6 +68,7 @@ const withUser = (isEmailVerified: boolean) => {
 describe('ProjectsPage', () => {
   beforeEach(() => {
     mockSearch = ''
+    mockPush.mockClear()
     mockedGet.mockImplementation((url: string) => {
       if (url.includes('generalSearch=ce') || url.includes('generalSearch=zzzz'))
         return Promise.reject(new Error('Request failed'))
@@ -293,5 +305,59 @@ describe('ProjectsPage', () => {
 
     expect(await screen.findByRole('button', { name: 'Página anterior' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Página siguiente' })).toBeInTheDocument()
+  })
+
+  it('AC1: shows the filter bar above the list, with the result count', async () => {
+    renderPage()
+
+    await screen.findByText('2 proyectos en la lista')
+    const bar = screen.getByTestId('project-filter-bar')
+    expect(bar).toHaveTextContent('2')
+    expect(bar.compareDocumentPosition(screen.getByText('2 proyectos en la lista'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    )
+  })
+
+  it('AC4: the empty state\'s "Limpiar filtros" clears the filters and the search, not the view or the sort', async () => {
+    mockSearch =
+      'isFavorite=true&sortBy=name&generalSearch=redes&university=1&interest=2&type=Formal&user=4'
+    renderPage()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'clear' }))
+
+    expect(mockPush).toHaveBeenLastCalledWith('/projects?isFavorite=true&sortBy=name')
+  })
+
+  it('AC5: gives the bar no count while the new filters load, not the previous ones', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const Harness = () => {
+      const [, setTick] = React.useState(0)
+      return (
+        <>
+          <button
+            onClick={() => {
+              mockSearch = 'type=Formal'
+              setTick(1)
+            }}>
+            filter
+          </button>
+          <ProjectsPage />
+        </>
+      )
+    }
+    render(
+      <QueryClientProvider client={queryClient}>
+        <Harness />
+      </QueryClientProvider>
+    )
+    await waitFor(() => expect(screen.getByTestId('project-filter-bar')).toHaveTextContent('2'))
+
+    mockedGet.mockImplementation((url: string) =>
+      url.includes('/projects') ? new Promise(() => undefined) : Promise.resolve({ data: [] })
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'filter' }))
+
+    expect(await screen.findByText('2 proyectos en la lista')).toBeInTheDocument()
+    expect(screen.getByTestId('project-filter-bar')).toHaveTextContent('undefined')
   })
 })

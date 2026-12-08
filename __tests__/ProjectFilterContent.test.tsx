@@ -81,4 +81,34 @@ describe('ProjectFilterContent selects', () => {
     expect(mockPush.mock.lastCall[0]).not.toContain('university')
     expect(mockPush.mock.lastCall[0]).toContain('type=Formal')
   })
+
+  it('should drop the regional and the department when the university is cleared', async () => {
+    mockSearchParams = new URLSearchParams('university=1&facility=5&department=3&type=Formal')
+    renderFilter()
+
+    await userEvent.click(clearButton('Universidad') as Element)
+
+    expect(mockPush.mock.lastCall[0]).toBe('/projects?type=Formal')
+  })
+})
+
+describe('ProjectFilterContent order', () => {
+  beforeEach(() => {
+    mockSearchParams = new URLSearchParams('')
+    mockPush.mockClear()
+  })
+
+  it.each([
+    ['', 'Orden descendente', 'ASC'],
+    // A sort field with no order is ascending in the API, so the toggle turns it descending
+    ['sortBy=name', 'Orden ascendente', 'DESC'],
+  ])('should show the order the API applies for "%s" and toggle it', async (search, name, next) => {
+    mockSearchParams = new URLSearchParams(search)
+    renderFilter()
+
+    await userEvent.click(screen.getByRole('button', { name }))
+
+    const params = new URL(mockPush.mock.lastCall[0], 'http://localhost').searchParams
+    expect(params.get('order')).toBe(next)
+  })
 })

@@ -12,6 +12,7 @@ import Theme from 'src/app/theme'
 import { Order } from '@/entities/HelpTypes/Order'
 import SelectItem from '@/entities/HelpTypes/SelectItem'
 import { Url } from '@/services/url'
+import { dependentFilterParams, effectiveSort } from './projectFilters'
 
 interface ProjectFilterContentProps {
   sortAttributes: SelectItem[]
@@ -62,11 +63,25 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
   }
 
   const handleUniversityChange = (value: string | null) => {
-    Url.setUrlParam(router, pathname, searchQuery, 'university', value)
+    Url.setUrlParam(
+      router,
+      pathname,
+      searchQuery,
+      'university',
+      value,
+      dependentFilterParams.university
+    )
   }
 
   const handleFacilityChange = (value: string | null) => {
-    Url.setUrlParam(router, pathname, searchQuery, 'facility', value)
+    Url.setUrlParam(
+      router,
+      pathname,
+      searchQuery,
+      'facility',
+      value,
+      dependentFilterParams.facility
+    )
   }
 
   const handleDepartmentChange = (value: string | null) => {
@@ -102,8 +117,11 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
     )
   }
 
+  // The order the API applies, also when the URL has none
+  const order = effectiveSort(searchQuery).order
+
   const handleOrderChange = () => {
-    const value = form.values.order === Order.ASC ? Order.DESC : Order.ASC
+    const value = order === Order.ASC ? Order.DESC : Order.ASC
     Url.setUrlParam(router, pathname, searchQuery, 'order', value)
   }
 
@@ -131,8 +149,11 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
               />
             </Grid.Col>
             <Grid.Col span={2}>
-              <ActionIcon variant="transparent" onClick={handleOrderChange}>
-                {form.values.order === Order.ASC ? <IconArrowUp /> : <IconArrowDown />}
+              <ActionIcon
+                variant="transparent"
+                aria-label={order === Order.ASC ? 'Orden ascendente' : 'Orden descendente'}
+                onClick={handleOrderChange}>
+                {order === Order.ASC ? <IconArrowUp /> : <IconArrowDown />}
               </ActionIcon>
             </Grid.Col>
           </Grid>

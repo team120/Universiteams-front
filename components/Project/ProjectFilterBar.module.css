@@ -1,0 +1,78 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+/* Phones: one row that scrolls sideways, with room for the focus ring */
+.scrolling {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 3px;
+  margin: -3px -3px 13px;
+}
+
+.chip {
+  height: 28px;
+  padding: 0 10px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--ut-line-2);
+  border-radius: 999px;
+  background: var(--ut-surface);
+  color: var(--ut-ink);
+  font: inherit;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: var(--ut-sunken);
+}
+
+.chip:focus-visible {
+  outline: none;
+  box-shadow: var(--ut-focus);
+}
+
+.chip[data-active] {
+  background: var(--ut-ink);
+  border-color: var(--ut-ink);
+  color: var(--ut-paper);
+}
+
+.separator {
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: var(--ut-line-2);
+}
+
+.dropdown {
+  max-height: min(360px, 60vh);
+  overflow-y: auto;
+}
+
+.sheet {
+  border-radius: 12px 12px 0 0;
+}
+
+.sheetBody {
+  padding-bottom: 0;
+}
+
+.sheetFooter {
+  position: sticky;
+  bottom: 0;
+  margin-top: var(--mantine-spacing-md);
+  padding: var(--mantine-spacing-sm) 0 var(--mantine-spacing-md);
+  background: var(--mantine-color-body);
+  border-top: 1px solid var(--ut-line);
+}
