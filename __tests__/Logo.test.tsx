@@ -2,7 +2,7 @@ import fs from 'fs'
 import path from 'path'
 import '@testing-library/jest-dom/extend-expect'
 import mockRouter from 'next-router-mock'
-import { render, screen, userEvent } from '../utils/tests'
+import { render, renderWithQueryClient, screen, userEvent } from '../utils/tests'
 import Header from '@/components/Layout/Header/Header'
 import SplashLogo from '@/components/Common/Loader/SplashLogo'
 import HeadIcons from '@/components/Layout/HeadIcons'
@@ -13,6 +13,18 @@ jest.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }))
 
+// The header asks for the current user: a visitor here, so no request leaves the test
+jest.mock('@/services/currentUser', () => ({
+  ...jest.requireActual('@/services/currentUser'),
+  CurrentUserQueryOptions: {
+    currentUser: () => ({
+      queryKey: ['currentUser'],
+      queryFn: () => Promise.resolve(null),
+      retry: false,
+    }),
+  },
+}))
+
 const file = (name: string) => path.join(__dirname, '..', name)
 const read = (name: string) => fs.readFileSync(file(name), 'utf8')
 
@@ -20,7 +32,7 @@ const read = (name: string) => fs.readFileSync(file(name), 'utf8')
 const pngSize = (buffer: Buffer) => [buffer.readUInt32BE(16), buffer.readUInt32BE(20)]
 
 const renderHeader = (showNavAndSearch = false) =>
-  render(<Header showNavAndSearch={showNavAndSearch} toggleColorScheme={() => undefined} />)
+  renderWithQueryClient(<Header showNavAndSearch={showNavAndSearch} />)
 
 describe('Logo', () => {
   it('AC1: public/logo.svg is the flat U with the cap on an azul tinta rounded square', () => {
@@ -75,7 +87,7 @@ describe('Logo', () => {
     mockRouter.setCurrentUrl('/projects')
     renderHeader()
 
-    const home = screen.getByRole('button', { name: 'Universiteams Icon' })
+    const home = screen.getByRole('link', { name: 'Universiteams, ir al inicio' })
     const mark = home.querySelector('img')
     expect(mark).toHaveAttribute('src', '/logo.svg')
     expect(mark).toHaveAttribute('width', '28')
@@ -87,8 +99,7 @@ describe('Logo', () => {
     expect(wordmark.style.fontFamily).toContain('var(--font-source-serif)')
     expect(read('src/app/fonts.ts')).toMatch(/weight: \[[^\]]*'700'/)
 
-    await userEvent.click(home)
-    expect(mockRouter).toMatchObject({ asPath: '/' })
+    expect(home).toHaveAttribute('href', '/')
   })
 
   it('AC4: the splash screen shows the 96 px mark and the wordmark on the paper of the mode', () => {
@@ -112,7 +123,7 @@ describe('Logo', () => {
   it('AC5: at 390 px the wordmark fits on one line, and it hides below 360 px', () => {
     // jsdom has no layout: check what keeps the row on one line, not the measured widths
     renderHeader(true)
-    const home = screen.getByRole('button', { name: 'Universiteams Icon' })
+    const home = screen.getByRole('link', { name: 'Universiteams, ir al inicio' })
     expect(home).toHaveStyle({ flexShrink: '0' })
     // The header row doesn't wrap: the search box shrinks instead
     expect(home.parentElement?.style.getPropertyValue('--group-wrap')).toBe('nowrap')
