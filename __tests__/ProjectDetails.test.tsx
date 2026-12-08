@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom/extend-expect'
-import { renderWithQueryClient, screen, userEvent, within } from '../utils/tests'
+import React from 'react'
+import { renderWithQueryClient, screen, userEvent, waitFor, within } from '../utils/tests'
 import ProjectDetails, { ProjectDetailsTabs } from '@/components/Project/ProjectDetails'
 import { EnrollmentInvitationList } from '@/components/Enrollment/Invitation/EnrollmentInvitationList'
 import { Projects } from '@/services/projects'
@@ -13,7 +14,12 @@ jest.mock('next/navigation', () => ({
   usePathname: () => '/projects/1',
   useSearchParams: () => new URLSearchParams(mockActiveTab ? { activeTab: mockActiveTab } : {}),
 }))
-jest.mock('@react-pdf/renderer', () => ({ PDFDownloadLink: () => null }))
+// The link renders what its render prop returns, so the export button is in the page
+jest.mock('@react-pdf/renderer', () => ({
+  PDFDownloadLink: ({ children }: { children: (state: { loading: boolean }) => unknown }) => (
+    <a href="#pdf">{children({ loading: false }) as React.ReactNode}</a>
+  ),
+}))
 jest.mock('@/components/Project/ProjectPDF', () => () => null)
 jest.mock('@/components/Enrollment/Invitation/EnrollmentInvitationList', () => ({
   EnrollmentInvitationList: jest.fn(() => <div data-testid="invitation-list-mock" />),
@@ -49,6 +55,7 @@ jest.mock('@/services/projects', () => ({
   Projects: {
     getProject: jest.fn(),
     getEnrollmentRequests: jest.fn(),
+    deleteProject: jest.fn(),
   },
 }))
 const mockedProjects = Projects as jest.Mocked<typeof Projects>
@@ -566,6 +573,335 @@ describe('ProjectDetails layout', () => {
       expect(screen.getByTestId('project-detail-header')).toBeInTheDocument()
       expect(screen.getByTestId('project-about-facts')).toBeInTheDocument()
       expect(screen.getByRole('tab', { name: /Miembros/ })).toBeInTheDocument()
+    })
+  })
+})
+
+describe('ProjectDetails editorial page', () => {
+  const utn = { id: 1, name: 'Universidad Tecnológica Nacional', abbreviation: 'UTN' }
+  const frro = { id: 2, name: 'Facultad Regional Rosario', abbreviation: 'FRRo', institution: utn }
+  const sistemas = { id: 3, name: 'Sistemas', abbreviation: 'ISI', facility: frro }
+  const leaderEnrollment = (userId: number) => ({
+    id: 1,
+    role: 'Leader',
+    user: {
+      id: userId,
+      firstName: 'Camila',
+      lastName: 'Villa',
+      interests: [],
+      userAffiliations: [{ researchDepartment: sistemas }],
+    },
+  })
+  const editorialProject = (overrides: Record<string, unknown> = {}) =>
+    ({
+      ...project(null),
+      name: 'Robots que aprenden',
+      type: 'Formal',
+      language: 'spanish',
+      creationDate: '2020-03-16',
+      description: '<p>Un proyecto sobre robots.</p>',
+      userCount: 3,
+      favoriteCount: 4,
+      isDown: false,
+      researchDepartments: [sistemas],
+      interests: [{ id: 7, name: 'Robótica' }],
+      ...overrides,
+    }) as unknown as Project
+  const axiosError = (status: number) =>
+    Object.assign(new Error(`Request failed with status code ${status}`), {
+      isAxiosError: true,
+      response: { status, data: {} },
+    })
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockedProjects.getEnrollmentRequests.mockResolvedValue({
+      enrollmentRequests: [],
+      requestEnrollmentCount: 0,
+    })
+  })
+
+  describe('AC1: header', () => {
+    it('should show the breadcrumb, with "Proyectos" linking to the list', async () => {
+      mockedProjects.getProject.mockResolvedValue(editorialProject())
+
+      renderWithQueryClient(<ProjectDetails id={1} />)
+
+      const header = await screen.findByTestId('project-detail-header')
+      const breadcrumb = within(header).getByRole('navigation', { name: 'Ruta' })
+      expect(within(breadcrumb).getByRole('link', { name: 'Proyectos' })).toHaveAttribute(
+        'href',
+        '/projects'
+      )
+      expect(breadcrumb).toHaveTextContent('UTN · FRRo')
+    })
+
+    it('should show the name as the h1 and the meta line', async () => {
+      mockedProjects.getProject.mockResolvedValue(editorialProject())
+
+      renderWithQueryClient(<ProjectDetails id={1} />)
+
+      const header = await screen.findByTestId('project-detail-header')
+      expect(
+        within(header).getByRole('heading', { level: 1, name: 'Robots que aprenden' })
+      ).toBeInTheDocument()
+      const meta = within(header).getByTestId('project-detail-meta')
+      expect(within(meta).getByText('Formal')).toBeInTheDocument()
+      expect(within(meta).getByText('Sistemas')).toBeInTheDocument()
+      expect(
+        within(meta).getByText('Universidad Tecnológica Nacional · Facultad Regional Rosario')
+      ).toBeInTheDocument()
+      expect(within(meta).getByText('3 miembros')).toBeInTheDocument()
+      expect(within(meta).getByText('desde 2020')).toBeInTheDocument()
+      expect(within(meta).queryByText('Descontinuado')).toBeNull()
+      // The department is plain text, no longer a filter button
+      expect(within(header).queryByRole('button', { name: /Sistemas/ })).toBeNull()
+    })
+
+    it('should mark a discontinued project and count a single member in the singular', async () => {
+      mockedProjects.getProject.mockResolvedValue(editorialProject({ isDown: true, userCount: 1 }))
+
+      renderWithQueryClient(<ProjectDetails id={1} />)
+
+      const meta = await screen.findByTestId('project-detail-meta')
+      expect(within(meta).getByText('Descontinuado')).toBeInTheDocument()
+      expect(within(meta).getByText('1 miembro')).toBeInTheDocument()
+    })
+
+    it('should link each interest to the list filtered by it', async () => {
+      mockedProjects.getProject.mockResolvedValue(editorialProject())
+
+      renderWithQueryClient(<ProjectDetails id={1} />)
+
+      const header = await screen.findByTestId('project-detail-header')
+      expect(within(header).getByRole('link', { name: 'Robótica' })).toHaveAttribute(
+        'href',
+        '/projects?interest=7'
+      )
+    })
+  })
+
+  describe('AC2: actions', () => {
+    it('should show the join control, the favorite with its count and the PDF export', async () => {
+      mockedProjects.getProject.mockResolvedValue(editorialProject({ isFavorite: true }))
+
+      renderWithQueryClient(<ProjectDetails id={1} />)
+
+      const actions = await screen.findByTestId('project-detail-actions')
+      expect(within(actions).getByRole('button', { name: 'Solicitar inscripción' })).toBeVisible()
+      const favorite = within(actions).getByRole('button', { name: 'Guardar en marcadores' })
+      expect(favorite).toHaveTextContent('4')
+      expect(favorite).toHaveAttribute('aria-pressed', 'true')
+      const pdf = within(actions).getByRole('button', { name: 'Exportar a PDF' })
+      expect(pdf).toHaveTextContent('Exportar PDF')
+      expect(within(actions).queryByRole('button', { name: 'Editar' })).toBeNull()
+      expect(within(actions).queryByRole('button', { name: 'Eliminar' })).toBeNull()
+    })
+
+    it('should show leaders and admins "Editar" and "Eliminar" as buttons with text', async () => {
+      mockedProjects.getProject.mockResolvedValue(editorialProject({ requestEnrollmentCount: 0 }))
+
+      renderWithQueryClient(<ProjectDetails id={1} />)
+
+      const actions = await screen.findByTestId('project-detail-actions')
+      expect(within(actions).getByRole('button', { name: 'Editar' })).toHaveTextContent('Editar')
+      expect(within(actions).getByRole('button', { name: 'Eliminar' })).toHaveTextContent(
+        'Eliminar'
+      )
+    })
+  })
+
+  describe('AC3: delete dialog', () => {
+    const openDialog = async () => {
+      mockedProjects.getProject.mockResolvedValue(editorialProject({ requestEnrollmentCount: 0 }))
+      renderWithQueryClient(<ProjectDetails id={1} />)
+      const actions = await screen.findByTestId('project-detail-actions')
+      await userEvent.click(within(actions).getByRole('button', { name: 'Eliminar' }))
+      return screen.findByRole('dialog', { name: 'Eliminar proyecto' })
+    }
+
+    it('should ask for confirmation with the project name', async () => {
+      const dialog = await openDialog()
+
+      expect(
+        within(dialog).getByText(
+          "El proyecto 'Robots que aprenden' será eliminado permanentemente, con sus publicaciones y comentarios."
+        )
+      ).toBeInTheDocument()
+      expect(within(dialog).getByText('¿Estás seguro?')).toBeInTheDocument()
+    })
+
+    it('should close on "Cancelar" without deleting', async () => {
+      const dialog = await openDialog()
+
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
+
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+      expect(mockedProjects.deleteProject).not.toHaveBeenCalled()
+    })
+
+    it('should close on Escape without deleting', async () => {
+      await openDialog()
+
+      await userEvent.keyboard('{Escape}')
+
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+      expect(mockedProjects.deleteProject).not.toHaveBeenCalled()
+    })
+
+    it('should delete the project on "Eliminar"', async () => {
+      mockedProjects.deleteProject.mockResolvedValue(undefined)
+      const dialog = await openDialog()
+
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Eliminar' }))
+
+      await waitFor(() => expect(mockedProjects.deleteProject).toHaveBeenCalledWith(1))
+    })
+  })
+
+  describe('AC4: feed notice', () => {
+    it('should show a non-member the notice as an info alert, with the request to join', async () => {
+      mockedProjects.getProject.mockResolvedValue(editorialProject())
+
+      renderWithQueryClient(<ProjectDetails id={1} />)
+
+      const notice = await screen.findByRole('note')
+      expect(notice).toHaveTextContent('Solo los miembros pueden publicar y comentar.')
+      expect(within(notice).getByRole('button', { name: 'Unirme al proyecto' })).toBeVisible()
+    })
+  })
+
+  describe('AC5: side column', () => {
+    it('should add the department and the language to the facts', async () => {
+      mockedProjects.getProject.mockResolvedValue(editorialProject())
+
+      renderWithQueryClient(<ProjectDetails id={1} />)
+
+      const facts = await screen.findByTestId('project-about-facts')
+      expect(within(facts).getByTestId('project-about-fact-department')).toHaveTextContent(
+        'DepartamentoSistemas'
+      )
+      expect(within(facts).getByTestId('project-about-fact-language')).toHaveTextContent(
+        'IdiomaEspañol'
+      )
+    })
+
+    it('should count the members and the requests in their tabs', async () => {
+      mockedProjects.getProject.mockResolvedValue(editorialProject({ requestEnrollmentCount: 2 }))
+
+      renderWithQueryClient(<ProjectDetails id={1} />)
+
+      expect(await screen.findByRole('tab', { name: 'Miembros 3' })).toBeInTheDocument()
+      expect(screen.getByRole('tab', { name: 'Solicitudes 2' })).toBeInTheDocument()
+      expect(screen.getByRole('tab', { name: 'Invitaciones' })).toBeInTheDocument()
+    })
+
+    it('should show a member row with the initials, the name, the role and the department', async () => {
+      mockedProjects.getProject.mockResolvedValue(
+        editorialProject({ enrollments: [leaderEnrollment(9)] })
+      )
+
+      renderWithQueryClient(<ProjectDetails id={1} />)
+
+      const [member] = await screen.findAllByTestId('project-member')
+      expect(within(member).getByText('CV')).toBeInTheDocument()
+      expect(within(member).getByText('Camila Villa')).toBeInTheDocument()
+      expect(within(member).getByText('Lider')).toBeInTheDocument()
+      expect(within(member).getByText('Sistemas')).toBeInTheDocument()
+      // The name is the row's only paragraph
+      expect(within(member).getAllByRole('paragraph')).toHaveLength(1)
+    })
+
+    it('should show a request with its message and the buttons with text', async () => {
+      mockedProjects.getProject.mockResolvedValue(editorialProject({ requestEnrollmentCount: 1 }))
+      mockedProjects.getEnrollmentRequests.mockResolvedValue({
+        enrollmentRequests: [
+          {
+            id: 5,
+            requesterMessage: '<p>Me interesa la visión artificial.</p>',
+            user: {
+              id: 5,
+              firstName: 'Marta',
+              lastName: 'Gómez',
+              interests: [],
+              userAffiliations: [{ researchDepartment: sistemas }],
+            },
+          },
+        ],
+        requestEnrollmentCount: 1,
+      } as never)
+      mockActiveTab = ProjectDetailsTabs.Requests
+
+      renderWithQueryClient(<ProjectDetails id={1} />)
+
+      const [card] = await screen.findAllByTestId('enrollment-request-card')
+      expect(within(card).getByText('Marta Gómez')).toBeInTheDocument()
+      expect(within(card).getByText('Me interesa la visión artificial.')).toBeInTheDocument()
+      expect(within(card).getByRole('button', { name: 'Rechazar solicitud' })).toHaveTextContent(
+        'Rechazar'
+      )
+      expect(within(card).getByRole('button', { name: 'Aceptar solicitud' })).toHaveTextContent(
+        'Aceptar'
+      )
+      // The requester's name stays the card's only paragraph
+      expect(within(card).getAllByRole('paragraph')).toHaveLength(1)
+    })
+  })
+
+  describe('AC6: narrow screen', () => {
+    it('should count the members in their button', async () => {
+      mockIsMobile = true
+      mockedProjects.getProject.mockResolvedValue(editorialProject())
+
+      renderWithQueryClient(<ProjectDetails id={1} />)
+
+      expect(await screen.findByRole('button', { name: 'Miembros 3' })).toBeVisible()
+    })
+  })
+
+  describe('AC7: states', () => {
+    it('should show a skeleton of the header and two posts while loading', async () => {
+      mockedProjects.getProject.mockReturnValue(new Promise(() => {}))
+
+      renderWithQueryClient(<ProjectDetails id={1} />)
+
+      const skeleton = await screen.findByTestId('project-detail-skeleton')
+      expect(within(skeleton).getAllByTestId('post-skeleton')).toHaveLength(2)
+    })
+
+    it('should show the empty state when the project does not exist', async () => {
+      mockedProjects.getProject.mockRejectedValue(axiosError(404))
+
+      renderWithQueryClient(<ProjectDetails id={1} />)
+
+      const empty = await screen.findByTestId('empty-state')
+      expect(
+        within(empty).getByRole('heading', { name: 'No se encontró el proyecto' })
+      ).toBeInTheDocument()
+      expect(empty).toHaveTextContent(
+        'Puede que lo hayan eliminado o que el enlace esté incompleto.'
+      )
+      expect(within(empty).getByRole('link', { name: 'Ver proyectos' })).toHaveAttribute(
+        'href',
+        '/projects'
+      )
+    })
+
+    it('should show the error state with a retry on any other error', async () => {
+      mockedProjects.getProject.mockRejectedValueOnce(axiosError(500))
+
+      renderWithQueryClient(<ProjectDetails id={1} />)
+
+      const error = await screen.findByTestId('error-state')
+      expect(
+        within(error).getByRole('heading', { name: 'No se pudo cargar el proyecto' })
+      ).toBeInTheDocument()
+      expect(error).toHaveTextContent('Revisa tu conexión y vuelve a intentarlo.')
+
+      mockedProjects.getProject.mockResolvedValue(editorialProject())
+      await userEvent.click(within(error).getByRole('button', { name: 'Reintentar' }))
+
+      expect(await screen.findByTestId('project-detail-header')).toBeInTheDocument()
     })
   })
 })
