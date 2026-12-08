@@ -198,12 +198,16 @@ const TableSection = () => (
           <Table.Tbody>
             {REGIONALS.map((row) => (
               <Table.Tr key={row.acronym} data-testid="style-guide-table-row">
-                <Table.Td>{row.name}</Table.Td>
-                <Table.Td>{row.acronym}</Table.Td>
-                <Table.Td>UTN</Table.Td>
-                <Table.Td ta="right">{row.departments}</Table.Td>
-                <Table.Td ta="right">{row.projects}</Table.Td>
-                <Table.Td>
+                <Table.Td data-testid="style-guide-table-name">{row.name}</Table.Td>
+                <Table.Td data-testid="style-guide-table-acronym">{row.acronym}</Table.Td>
+                <Table.Td data-testid="style-guide-table-institution">UTN</Table.Td>
+                <Table.Td ta="right" data-testid="style-guide-table-departments">
+                  {row.departments}
+                </Table.Td>
+                <Table.Td ta="right" data-testid="style-guide-table-projects">
+                  {row.projects}
+                </Table.Td>
+                <Table.Td data-testid="style-guide-table-actions">
                   <Group gap={4} justify="flex-end" wrap="nowrap">
                     <ActionIcon variant="subtle" size="xs" aria-label={`Editar ${row.acronym}`}>
                       <IconPencil size={16} />

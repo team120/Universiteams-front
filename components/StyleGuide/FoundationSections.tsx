@@ -91,7 +91,12 @@ const ColorSection = () => {
       <Specimen caption={'Escala "ink" de Mantine (primaryColor) · tono 7 en claro, 6 en oscuro'}>
         <SimpleGrid cols={{ base: 5, md: 10 }} spacing={0} data-testid="style-guide-ink-scale">
           {ink.map((color, shade) => (
-            <Box key={color} bg={`ink.${shade}`} c={shade < 4 ? 'ink.7' : 'white'} p="xs">
+            <Box
+              key={color}
+              data-testid="style-guide-ink-shade"
+              bg={`ink.${shade}`}
+              c={shade < 4 ? 'ink.7' : 'white'}
+              p="xs">
               <Text size="xs" fw={600}>
                 {shade}
               </Text>
@@ -194,6 +199,7 @@ const TypographySection = () => (
         {TYPE_SCALE.map(({ name, spec, sample }) => (
           <SimpleGrid
             key={name}
+            data-testid="style-guide-type-row"
             cols={{ base: 1, sm: 2 }}
             spacing="xs"
             py="sm"
@@ -231,7 +237,7 @@ const SpaceSection = () => {
         <Specimen caption="Espaciado">
           <Stack gap="xs">
             {SIZES.map((size) => (
-              <Group key={size} gap="sm" wrap="nowrap">
+              <Group key={size} gap="sm" wrap="nowrap" data-testid="style-guide-spacing-row">
                 <Code w={64}>
                   {size} {theme.spacing[size]}
                 </Code>
@@ -251,7 +257,7 @@ const SpaceSection = () => {
         <Specimen caption="Esquinas y elevación">
           <Group gap="md" align="flex-end">
             {SIZES.map((size) => (
-              <Stack key={size} gap={4} align="center">
+              <Stack key={size} gap={4} align="center" data-testid="style-guide-radius">
                 <Box
                   w={64}
                   h={48}
@@ -322,7 +328,7 @@ const IconsSection = () => (
     <Specimen caption="Íconos en uso">
       <Group gap="lg">
         {ICONS.map(([name, Icon]) => (
-          <Stack key={name} gap={4} align="center" w={72}>
+          <Stack key={name} gap={4} align="center" w={72} data-testid="style-guide-icon">
             <Icon size={20} stroke={1.75} aria-hidden />
             <Text size="xs" c="dimmed" ff="monospace">
               {name}

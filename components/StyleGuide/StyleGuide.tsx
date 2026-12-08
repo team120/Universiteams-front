@@ -18,7 +18,8 @@ import FeedbackSections from './FeedbackSections'
 import classes from './StyleGuide.module.css'
 
 // Every token and component of the design system, rendered with the real theme.
-// Development only: src/app/dev/style-guide/page.tsx answers 404 in production builds.
+// Development only: src/app/dev/style-guide/page.dev.tsx is a page only in `next dev`
+// (pageExtensions in next.config.js), so production builds answer 404.
 const StyleGuide = () => {
   const { setColorScheme } = useMantineColorScheme()
   const colorScheme = useComputedColorScheme('light')
@@ -47,7 +48,7 @@ const StyleGuide = () => {
         <Box component="nav" aria-label="Índice" className={classes.index}>
           <div className={classes.indexList}>
             {(Object.keys(SECTION_TITLES) as SectionId[]).map((id) => (
-              <Anchor key={id} href={`#${id}`} size="sm">
+              <Anchor key={id} href={`#${id}`} size="sm" data-testid="style-guide-index-link">
                 {SECTION_TITLES[id]}
               </Anchor>
             ))}

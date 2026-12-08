@@ -8,6 +8,8 @@ import { MantineProvider } from '@mantine/core'
 import { Notifications } from '@mantine/notifications'
 import Theme, { cssVariablesResolver } from '../src/app/theme'
 import { darkTokens, lightTokens } from '../src/app/tokens'
+import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from 'next/constants'
+import nextConfig from '../next.config'
 import StyleGuide from '../components/StyleGuide/StyleGuide'
 import StyleGuidePage from '../src/app/dev/style-guide/page.dev'
 
@@ -63,16 +65,7 @@ const renderThemed = (ui: React.ReactElement) =>
   )
 
 // next.config.js as `next dev` or `next build` loads it
-const pageExtensionsFor = (nodeEnv: 'development' | 'production'): string[] => {
-  const original = process.env
-  process.env = { ...original, NODE_ENV: nodeEnv }
-  try {
-    jest.resetModules()
-    return jest.requireActual<{ pageExtensions: string[] }>('../next.config').pageExtensions
-  } finally {
-    process.env = original
-  }
-}
+const pageExtensionsFor = (phase: string) => nextConfig(phase).pageExtensions ?? []
 
 const swatchValue = (name: string) =>
   within(screen.getByTestId(`style-guide-swatch-${name}`)).getByTestId('style-guide-swatch-value')
@@ -91,10 +84,18 @@ describe('Style guide page', () => {
     // The page is a .dev.tsx file: a page in `next dev`, left out of production builds
     const routeDir = path.join(root, 'src', 'app', 'dev', 'style-guide')
     expect(fs.readdirSync(routeDir)).toEqual(['page.dev.tsx'])
-    expect(pageExtensionsFor('development')).toContain('dev.tsx')
-    const production = pageExtensionsFor('production')
+    expect(pageExtensionsFor(PHASE_DEVELOPMENT_SERVER)).toContain('dev.tsx')
+    const production = pageExtensionsFor(PHASE_PRODUCTION_BUILD)
     expect(production).toEqual(expect.arrayContaining(['tsx', 'ts']))
     expect(production).not.toContain('dev.tsx')
+    // Keyed on the phase: a build with NODE_ENV=development still leaves the page out
+    const original = process.env
+    process.env = { ...original, NODE_ENV: 'development' }
+    try {
+      expect(pageExtensionsFor(PHASE_PRODUCTION_BUILD)).not.toContain('dev.tsx')
+    } finally {
+      process.env = original
+    }
 
     const sources = [
       ...filesUnder(path.join(root, 'components')),
@@ -114,6 +115,7 @@ describe('Style guide page', () => {
     const index = screen.getByRole('navigation', { name: 'Índice' })
     const links = within(index).getAllByRole('link')
     expect(links.map((l) => l.textContent)).toEqual(SECTIONS)
+    expect(within(index).getAllByTestId('style-guide-index-link')).toHaveLength(SECTIONS.length)
     links.forEach((link, i) => {
       const id = link.getAttribute('href')?.replace('#', '') ?? ''
       const section = document.getElementById(id)
@@ -138,6 +140,12 @@ describe('Style guide page', () => {
       'mantine-Input-input'
     )
     expect(screen.getByRole('table')).toHaveClass('mantine-Table-table')
+    // Repeated examples and table cells carry test ids
+    const firstRow = screen.getAllByTestId('style-guide-table-row')[0]
+    expect(within(firstRow).getByTestId('style-guide-table-acronym')).toHaveTextContent('FRBA')
+    expect(within(firstRow).getByTestId('style-guide-table-projects')).toHaveTextContent('52')
+    expect(screen.getAllByTestId('style-guide-ink-shade')).toHaveLength(10)
+    expect(screen.getAllByTestId('style-guide-specimen').length).toBeGreaterThan(10)
     expect(screen.getAllByTestId('empty-state')).toHaveLength(2)
     expect(screen.getByTestId('error-state')).toBeInTheDocument()
 

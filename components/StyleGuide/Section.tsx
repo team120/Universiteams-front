@@ -46,7 +46,7 @@ interface SpecimenProps {
 
 // A framed example with a small caption
 export const Specimen = ({ caption, children }: SpecimenProps) => (
-  <Paper p="lg">
+  <Paper p="lg" data-testid="style-guide-specimen">
     <Text size="xs" fw={600} c="dimmed" tt="uppercase" mb="md">
       {caption}
     </Text>

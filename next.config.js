@@ -1,37 +1,40 @@
-/** @type {import('next').NextConfig} */
+const { PHASE_DEVELOPMENT_SERVER } = require('next/constants')
+
 const withBundleAnalyzer = require('@next/bundle-analyzer')({
   enabled: process.env.ANALYZE === 'true',
 })
 
-module.exports = withBundleAnalyzer({
-  reactStrictMode: true,
-  // Pages named page.dev.tsx (the style guide) only exist in development: production builds
-  // leave them out, so their routes answer 404
-  pageExtensions:
-    process.env.NODE_ENV === 'production'
-      ? ['tsx', 'ts', 'jsx', 'js']
-      : ['dev.tsx', 'tsx', 'ts', 'jsx', 'js'],
-  async redirects() {
-    return [
-      {
-        source: '/',
-        destination: '/projects',
-        permanent: true, // Sends a 308 Permanent Redirect status code
-      },
-    ]
-  },
-  // Proxies /api to the backend, so the browser sees it as the same site as the frontend and
-  // keeps its cookies (WebKit drops cookies from api.localhost). Active only when
-  // BACKEND_PROXY_TARGET is set: leave it unset in production.
-  // Rewrites run after files, so a route handler under src/app/api/ would shadow a backend path.
-  async rewrites() {
-    const target = process.env.BACKEND_PROXY_TARGET?.replace(/\/+$/, '')
-    if (!target) return []
-    return [
-      {
-        source: '/api/:path*',
-        destination: `${target}/:path*`,
-      },
-    ]
-  },
-})
+/** @type {(phase: string) => import('next').NextConfig} */
+module.exports = (phase) =>
+  withBundleAnalyzer({
+    reactStrictMode: true,
+    // Pages named page.dev.tsx (the style guide) only exist in `next dev`: builds leave them out,
+    // so their routes answer 404. Keyed on the phase, not NODE_ENV, which a CI or image may set.
+    pageExtensions:
+      phase === PHASE_DEVELOPMENT_SERVER
+        ? ['dev.tsx', 'tsx', 'ts', 'jsx', 'js']
+        : ['tsx', 'ts', 'jsx', 'js'],
+    async redirects() {
+      return [
+        {
+          source: '/',
+          destination: '/projects',
+          permanent: true, // Sends a 308 Permanent Redirect status code
+        },
+      ]
+    },
+    // Proxies /api to the backend, so the browser sees it as the same site as the frontend and
+    // keeps its cookies (WebKit drops cookies from api.localhost). Active only when
+    // BACKEND_PROXY_TARGET is set: leave it unset in production.
+    // Rewrites run after files, so a route handler under src/app/api/ would shadow a backend path.
+    async rewrites() {
+      const target = process.env.BACKEND_PROXY_TARGET?.replace(/\/+$/, '')
+      if (!target) return []
+      return [
+        {
+          source: '/api/:path*',
+          destination: `${target}/:path*`,
+        },
+      ]
+    },
+  })
