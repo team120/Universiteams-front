@@ -32,6 +32,7 @@ import {
 
 import ApiErrors from 'utils/string/ApiErrors'
 import Dates from 'utils/string/Dates'
+import Enrollments from 'utils/enrollment/Enrollments'
 import Theme from 'src/app/theme'
 
 import { CurrentUserQueryOptions } from '@/services/currentUser'
@@ -228,6 +229,8 @@ const ProjectDetails = (props: ProjectDetailsParams) => {
         ? 'member'
         : 'non-member'
   const canRequestToJoin = !project.requestState || joinableStates.includes(project.requestState)
+  const leader = Enrollments.projectLeader(project.enrollments)
+  const isLeader = leader !== undefined && currentUser?.id === leader.id
 
   const header = (
     <Card p="md" withBorder data-testid="project-detail-header">
@@ -279,6 +282,7 @@ const ProjectDetails = (props: ProjectDetailsParams) => {
           requesterMessage={project.requesterMessage}
           adminMessage={project.adminMessage}
           senderName={project.senderName}
+          isLeader={isLeader}
         />
         <Group gap={'0.25rem'}>
           <ActionIcon
