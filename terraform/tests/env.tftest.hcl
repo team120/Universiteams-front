@@ -87,6 +87,26 @@ run "api_url_must_not_end_in_a_slash" {
   expect_failures = [var.api_url]
 }
 
+run "api_url_must_not_have_a_query" {
+  command = plan
+
+  variables {
+    api_url = "https://api.universiteams.com?region=qa"
+  }
+
+  expect_failures = [var.api_url]
+}
+
+run "api_url_must_not_have_a_fragment" {
+  command = plan
+
+  variables {
+    api_url = "https://api.universiteams.com#qa"
+  }
+
+  expect_failures = [var.api_url]
+}
+
 run "contact_email_must_be_an_address" {
   command = plan
 

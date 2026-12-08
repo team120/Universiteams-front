@@ -4,8 +4,9 @@ variable "api_url" {
   default     = "https://api.universiteams.com"
 
   validation {
-    condition     = can(regex("^https://[^/\\s]+$", var.api_url))
-    error_message = "api_url must be an https origin with no path or trailing slash, such as https://api.universiteams.com."
+    # The app appends paths such as /projects, so a query or fragment would swallow them.
+    condition     = can(regex("^https://[^/?#\\s]+$", var.api_url))
+    error_message = "api_url must be an https origin with no path, query, fragment or trailing slash, such as https://api.universiteams.com."
   }
 }
 
