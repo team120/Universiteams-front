@@ -49,7 +49,7 @@ Flag these as issues:
 - New dependencies without a reason in the PR description.
 - Changes that go beyond the PR's stated scope.
 
-Don't flag formatting or lint style; CI enforces those.
+Don't flag formatting or lint style. CI checks these for code; Markdown is excluded from the Prettier check.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

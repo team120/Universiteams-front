@@ -21,10 +21,10 @@ How each change reaches Vercel:
 | Event | Result |
 | :---- | :----- |
 | Push to a pull request's branch | A preview, built by Vercel's Git integration, behind a Vercel login |
-| Merge to `main` | No deployment: `vercel.json` turns off Git deployments of `main`. The Release workflow opens or updates the release PR |
+| Merge to `main` | No deployment: `vercel.json` turns off Git deployments of `main`. The Release workflow runs release-please (see step 7 for when it opens or updates the release PR) |
 | Merge of the release PR | The Release workflow creates the stable tag `vX.Y.Z` (next row) |
 | Stable tag `vX.Y.Z` | CD (`.github/workflows/cd.yml`) builds and deploys production |
-| Prerelease tag (`v1.1.0-rc.1`) | Nothing |
+| Prerelease tag (`v1.1.0-rc.1`) | The CD workflow starts, but skips the deploy job |
 
 ## 1. Vercel account and GitHub app
 
