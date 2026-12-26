@@ -10,6 +10,10 @@ on:
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
@@ -32,14 +36,6 @@ jobs:
 
       - name: Build
         run: npm run build
-
-      - name: Start server
-        run: npm run start &
-        env:
-          NEXT_TELEMETRY_DISABLED: 1
-
-      - name: Wait for server to start
-        run: npx wait-on http://localhost:3000
 
       - name: Run tests
         run: npm run test
