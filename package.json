@@ -15,8 +15,9 @@
     "prettier-check": "npx prettier --check .",
     "typecheck": "next typegen && tsc --noEmit",
     "analyze": "cross-env ANALYZE=true next build --webpack",
-    "test": "jest --detectOpenHandles",
-    "test-watch": "jest --watch --detectOpenHandles"
+    "test": "jest",
+    "test-watch": "jest --watch",
+    "test:open-handles": "jest --detectOpenHandles"
   },
   "dependencies": {
     "@mantine/core": "^9.8.3",
