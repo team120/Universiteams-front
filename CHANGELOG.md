@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.1](https://github.com/team120/Universiteams-front/compare/v1.1.0...v1.1.1) (2026-12-28)
+
+
+### Fixes
+
+* show loading on slow searches and when opening a project ([#333](https://github.com/team120/Universiteams-front/issues/333)) ([3514161](https://github.com/team120/Universiteams-front/commit/35141617cdc57db98aea53d68f1fb6198e1e629c))
+
 ## [1.1.0](https://github.com/team120/Universiteams-front/compare/v1.0.0...v1.1.0) (2026-12-08)
 
 
