@@ -1,5 +1,6 @@
 import axios from 'axios'
 import Env from 'utils/config/Env'
+import { listRequestTimeout } from 'utils/query/listRequestTimeout'
 
 import User from '@/entities/User/User'
 import UsersResult from '@/entities/User/UsersResult'
@@ -24,7 +25,7 @@ export interface GetUsersInput {
 
 export const Users = {
   // Find all users
-  getUsers: async (params?: GetUsersInput) => {
+  getUsers: async (params?: GetUsersInput, signal?: AbortSignal) => {
     const url = prefix
       .concat(params ? '?' : '')
       .concat(params?.generalSearchTerm ? `generalSearch=${params.generalSearchTerm}&` : '')
@@ -43,7 +44,7 @@ export const Users = {
       .concat(params?.limit ? `limit=${params.limit}&` : '')
       .concat(params?.offset ? `offset=${params.offset}&` : '')
 
-    const result = await axios.get<UsersResult>(url)
+    const result = await axios.get<UsersResult>(url, { signal, timeout: listRequestTimeout })
     return result.data
   },
 

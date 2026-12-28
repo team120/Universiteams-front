@@ -20,4 +20,10 @@ describe('shouldRetryQuery', () => {
     expect(shouldRetryQuery(2, error)).toBe(true)
     expect(shouldRetryQuery(3, error)).toBe(false)
   })
+
+  it.each(['ECONNABORTED', 'ETIMEDOUT'])('should retry a timeout (%s) only once', (code) => {
+    const error = Object.assign(new Error('timeout exceeded'), { isAxiosError: true, code })
+    expect(shouldRetryQuery(0, error)).toBe(true)
+    expect(shouldRetryQuery(1, error)).toBe(false)
+  })
 })

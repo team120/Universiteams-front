@@ -9,12 +9,10 @@ import {
   Box,
   Breadcrumbs,
   Button,
-  Card,
   Container,
   Drawer,
   Group,
   Modal,
-  Skeleton,
   Stack,
   Text,
   Title,
@@ -46,6 +44,7 @@ import { EnrollmentRequestCreate } from '@/components/Enrollment/Request/Enrollm
 import { NotLoggedError } from '@/components/Account/NotLoggedError'
 import PostFeed, { PostFeedViewer } from '@/components/Post/PostFeed'
 import ProjectAbout from '@/components/Project/ProjectAbout'
+import ProjectDetailsSkeleton from '@/components/Project/ProjectDetailsSkeleton'
 import ProjectPDF from '@/components/Project/ProjectPDF'
 import ProjectTeamTabs from '@/components/Project/ProjectTeamTabs'
 import EmptyState from '@/components/Common/EmptyState/EmptyState'
@@ -70,31 +69,6 @@ const handleButtonLinkKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
 }
 
 const isNotFound = (error: Error) => axios.isAxiosError(error) && error.response?.status === 404
-
-// Breadcrumb, title, meta and actions, then two posts
-const ProjectDetailsSkeleton = () => (
-  <Container size={1800} px="md" mb="md" data-testid="project-detail-skeleton">
-    <Stack gap="md" className={styles.header}>
-      <Skeleton height={12} width={160} />
-      <Skeleton height={32} width="60%" />
-      <Skeleton height={14} width="45%" />
-      <Group gap="sm">
-        <Skeleton height={36} width={170} />
-        <Skeleton height={36} width={64} />
-      </Group>
-    </Stack>
-    <Stack gap="md" mt="xl">
-      {[0, 1].map((index) => (
-        <Card key={index} data-testid="post-skeleton">
-          <Skeleton height={12} width="40%" />
-          <Skeleton height={8} mt="md" />
-          <Skeleton height={8} mt={6} />
-          <Skeleton height={8} mt={6} width="70%" />
-        </Card>
-      ))}
-    </Stack>
-  </Container>
-)
 
 const ProjectDetails = (props: ProjectDetailsParams) => {
   const {

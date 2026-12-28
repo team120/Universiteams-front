@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, useMemo, useEffect } from 'react'
+import React, { useState, useMemo, useEffect, useRef } from 'react'
 import { NextPage } from 'next'
 import { useSearchParams } from 'next/navigation'
 import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
@@ -79,7 +79,8 @@ const UsersPage: NextPage = () => {
   const usersQuery = useQuery(
     queryOptions({
       queryKey: [UsersQueryKey, userParams, currentPage, usersPerPage],
-      queryFn: () => Users.getUsers(userParams),
+      // The signal cancels a search's request once the next one replaces it
+      queryFn: ({ signal }) => Users.getUsers(userParams, signal),
       placeholderData: keepPreviousData,
     })
   )
@@ -130,9 +131,13 @@ const UsersPage: NextPage = () => {
   }, [institutionsQuery.data])
 
   // A failed request must not leave the previous results on screen
-  const users = usersQuery.isError ? undefined : usersQuery.data
-
+  // Nor may the previous results (kept as placeholder) pass for those of another search
   const generalSearch = searchQuery.get('generalSearch') ?? ''
+  const loadedSearch = useRef(generalSearch)
+  if (!usersQuery.isPlaceholderData) loadedSearch.current = generalSearch
+  const isStale = usersQuery.isPlaceholderData && loadedSearch.current !== generalSearch
+  const users = usersQuery.isError || isStale ? undefined : usersQuery.data
+
   const searchTooShort = generalSearch.length > 0 && generalSearch.length < 3
 
   const totalPages = users?.usersCount ? Math.ceil(users.usersCount / usersPerPage) : 1
@@ -140,7 +145,8 @@ const UsersPage: NextPage = () => {
   return (
     <>
       <Filter
-        counter={users?.usersCount ?? 0}
+        // No count while a search loads: "Sin resultados" would be a wrong answer
+        counter={isStale ? undefined : (users?.usersCount ?? 0)}
         content={
           <UserFilterContent
             sortAttributes={sortAttributes}

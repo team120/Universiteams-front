@@ -1,5 +1,6 @@
 import axios from 'axios'
 import Env from 'utils/config/Env'
+import { listRequestTimeout } from 'utils/query/listRequestTimeout'
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 
 import { EnrollmentChangeRole } from '@/entities/Enrollment/EnrollmentChangeRole'
@@ -34,7 +35,10 @@ export interface GetProjectsInput {
 
 export const Projects = {
   // Find all projects
-  async getProjects(params?: GetProjectsInput): Promise<ProjectsResult | undefined> {
+  async getProjects(
+    params?: GetProjectsInput,
+    signal?: AbortSignal
+  ): Promise<ProjectsResult | undefined> {
     const url = `${prefix}`
       .concat(params ? '?' : '')
       .concat(params?.generalSearchTerm ? `generalSearch=${params.generalSearchTerm}&` : '')
@@ -63,7 +67,10 @@ export const Projects = {
       .concat(params?.limit ? `limit=${params.limit}&` : '')
       .concat(params?.offset ? `offset=${params.offset}&` : '')
 
-    const result = await axios.get<ProjectsResult>(url)
+    const result = await axios.get<ProjectsResult>(url, {
+      signal,
+      timeout: listRequestTimeout,
+    })
     return result.data
   },
 
@@ -201,7 +208,8 @@ export const ProjectQueryOptions = {
   projects: (currentPage: number, projectsPerPage: number, params?: GetProjectsInput) =>
     queryOptions({
       queryKey: [ProjectsQueryKey, params, currentPage, projectsPerPage],
-      queryFn: () => Projects.getProjects(params),
+      // The signal cancels a search's request once the next one replaces it
+      queryFn: ({ signal }) => Projects.getProjects(params, signal),
       placeholderData: keepPreviousData,
     }),
 }
