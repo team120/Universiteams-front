@@ -152,7 +152,9 @@ const ProjectsPage: NextPage = () => {
   const generalSearch = searchQuery.get('generalSearch') ?? ''
   const viewAndSearch = `${view}?${generalSearch}`
   const loadedViewAndSearch = useRef(viewAndSearch)
-  if (!projectsQuery.isPlaceholderData) loadedViewAndSearch.current = viewAndSearch
+  // Only once its own results arrive: a failed search has none, and the older ones come back on retry
+  if (projectsQuery.data !== undefined && !projectsQuery.isPlaceholderData)
+    loadedViewAndSearch.current = viewAndSearch
   const isStale = projectsQuery.isPlaceholderData && loadedViewAndSearch.current !== viewAndSearch
   const projects = projectsQuery.isError || isStale ? undefined : projectsQuery.data
 

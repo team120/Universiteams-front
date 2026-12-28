@@ -412,6 +412,23 @@ describe('ProjectsPage', () => {
       expect(signal.aborted).toBe(true)
     })
 
+    it("should not bring the older search's results back when a failed one is retried", async () => {
+      const { search } = await renderThenSearch()
+      mockedGet.mockImplementation((url: string) =>
+        url.includes('/projects')
+          ? Promise.reject(new Error('timeout exceeded'))
+          : Promise.resolve({ data: [] })
+      )
+      search('camara')
+      const retry = await screen.findByRole('button', { name: 'Reintentar' })
+
+      mockedGet.mockImplementation(() => new Promise(() => undefined))
+      await userEvent.click(retry)
+
+      expect(await screen.findByTestId('projects-count-skeleton')).toBeInTheDocument()
+      expect(screen.queryByText('2 proyectos en la lista')).toBeNull()
+    })
+
     it('should give up on a request that never answers', async () => {
       const { requestFor } = await renderThenSearch()
 

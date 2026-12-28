@@ -134,7 +134,9 @@ const UsersPage: NextPage = () => {
   // Nor may the previous results (kept as placeholder) pass for those of another search
   const generalSearch = searchQuery.get('generalSearch') ?? ''
   const loadedSearch = useRef(generalSearch)
-  if (!usersQuery.isPlaceholderData) loadedSearch.current = generalSearch
+  // Only once its own results arrive: a failed search has none, and the older ones could come back
+  if (usersQuery.data !== undefined && !usersQuery.isPlaceholderData)
+    loadedSearch.current = generalSearch
   const isStale = usersQuery.isPlaceholderData && loadedSearch.current !== generalSearch
   const users = usersQuery.isError || isStale ? undefined : usersQuery.data
 

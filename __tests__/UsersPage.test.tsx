@@ -97,8 +97,8 @@ describe('UsersPage', () => {
       mockedGet.mockImplementation((url: string) =>
         url.includes('/users') ? new Promise(() => undefined) : Promise.resolve({ data: [] })
       )
-      const search = (generalSearch: string) => {
-        mockSearch = `generalSearch=${generalSearch}`
+      const search = (generalSearch: string, filters = '') => {
+        mockSearch = `generalSearch=${generalSearch}${filters}`
         // The fragment matches the render helper's; without it, rerender remounts the page
         rerender(<>{page()}</>)
       }
@@ -110,6 +110,24 @@ describe('UsersPage', () => {
       await renderThenSearch()
 
       await waitFor(() => expect(screen.queryByText('2 usuarios en la lista')).toBeNull())
+      expect(screen.queryByText(/\d+ Resultados/)).toBeNull()
+    })
+
+    it("should not bring the older search's users back when a failed one gets a filter", async () => {
+      const { search } = await renderThenSearch()
+      mockedGet.mockImplementation((url: string) =>
+        url.includes('/users')
+          ? Promise.reject(new Error('timeout exceeded'))
+          : Promise.resolve({ data: [] })
+      )
+      search('camara')
+      expect(await screen.findByRole('alert')).toBeInTheDocument()
+
+      mockedGet.mockImplementation(() => new Promise(() => undefined))
+      search('camara', '&university=1')
+
+      await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
+      expect(screen.queryByText('2 usuarios en la lista')).toBeNull()
       expect(screen.queryByText(/\d+ Resultados/)).toBeNull()
     })
 
