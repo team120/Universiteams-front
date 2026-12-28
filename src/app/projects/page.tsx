@@ -147,14 +147,17 @@ const ProjectsPage: NextPage = () => {
   }, [interestsQuery.data])
 
   // A failed request must not leave the previous results on screen
-  // Nor the previous view's results (kept as placeholder) under the new view's heading
+  // Nor may the previous results (kept as placeholder) pass for those of another view or search
   const view = projectsView(searchQuery)
-  const loadedView = useRef(view)
-  if (!projectsQuery.isPlaceholderData) loadedView.current = view
-  const isStale = projectsQuery.isPlaceholderData && loadedView.current !== view
+  const generalSearch = searchQuery.get('generalSearch') ?? ''
+  const viewAndSearch = `${view}?${generalSearch}`
+  const loadedViewAndSearch = useRef(viewAndSearch)
+  // Only once its own results arrive: a failed search has none, and the older ones come back on retry
+  if (projectsQuery.data !== undefined && !projectsQuery.isPlaceholderData)
+    loadedViewAndSearch.current = viewAndSearch
+  const isStale = projectsQuery.isPlaceholderData && loadedViewAndSearch.current !== viewAndSearch
   const projects = projectsQuery.isError || isStale ? undefined : projectsQuery.data
 
-  const generalSearch = searchQuery.get('generalSearch') ?? ''
   const searchTooShort = generalSearch.length > 0 && generalSearch.length < 3
 
   const totalPages = projects?.projectCount ? Math.ceil(projects.projectCount / projectsPerPage) : 1

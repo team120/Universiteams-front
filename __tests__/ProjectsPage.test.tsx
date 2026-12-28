@@ -360,4 +360,79 @@ describe('ProjectsPage', () => {
     expect(await screen.findByText('2 proyectos en la lista')).toBeInTheDocument()
     expect(screen.getByTestId('project-filter-bar')).toHaveTextContent('undefined')
   })
+
+  describe('when a new search is slow to answer', () => {
+    const renderThenSearch = async () => {
+      const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+      const page = () => (
+        <QueryClientProvider client={queryClient}>
+          <ProjectsPage />
+        </QueryClientProvider>
+      )
+      const { rerender } = render(page())
+      expect(await screen.findByText('2 proyectos en la lista')).toBeInTheDocument()
+
+      mockedGet.mockClear()
+      mockedGet.mockImplementation((url: string) =>
+        url.includes('/projects') ? new Promise(() => undefined) : Promise.resolve({ data: [] })
+      )
+      const search = (generalSearch: string) => {
+        mockSearch = `generalSearch=${generalSearch}`
+        // The fragment matches the render helper's; without it, rerender remounts the page
+        rerender(<>{page()}</>)
+      }
+      search('cam')
+      const requestFor = async (generalSearch: string) =>
+        waitFor(() => {
+          const call = mockedGet.mock.calls.find(([url]) =>
+            String(url).includes(`generalSearch=${generalSearch}&`)
+          )
+          expect(call).toBeDefined()
+          return call![1] as { signal: AbortSignal; timeout: number }
+        })
+      return { search, requestFor }
+    }
+
+    it('should show that it is loading, not the previous results', async () => {
+      await renderThenSearch()
+
+      expect(await screen.findByTestId('projects-count-skeleton')).toBeInTheDocument()
+      expect(screen.queryByText('2 proyectos en la lista')).toBeNull()
+      expect(screen.queryByText(/resultados|proyectos de investigación/)).toBeNull()
+    })
+
+    it('should cancel its request once another search replaces it', async () => {
+      const { search, requestFor } = await renderThenSearch()
+      const { signal } = await requestFor('cam')
+      expect(signal.aborted).toBe(false)
+
+      search('camara')
+
+      await requestFor('camara')
+      expect(signal.aborted).toBe(true)
+    })
+
+    it("should not bring the older search's results back when a failed one is retried", async () => {
+      const { search } = await renderThenSearch()
+      mockedGet.mockImplementation((url: string) =>
+        url.includes('/projects')
+          ? Promise.reject(new Error('timeout exceeded'))
+          : Promise.resolve({ data: [] })
+      )
+      search('camara')
+      const retry = await screen.findByRole('button', { name: 'Reintentar' })
+
+      mockedGet.mockImplementation(() => new Promise(() => undefined))
+      await userEvent.click(retry)
+
+      expect(await screen.findByTestId('projects-count-skeleton')).toBeInTheDocument()
+      expect(screen.queryByText('2 proyectos en la lista')).toBeNull()
+    })
+
+    it('should give up on a request that never answers', async () => {
+      const { requestFor } = await renderThenSearch()
+
+      expect((await requestFor('cam')).timeout).toBeGreaterThan(0)
+    })
+  })
 })

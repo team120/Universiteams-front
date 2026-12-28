@@ -1,9 +1,11 @@
-import { act, render } from '../utils/tests'
+import '@testing-library/jest-dom/extend-expect'
+import { act, render, screen } from '../utils/tests'
 import ProjectCreateUpdate from '@/components/Project/ProjectCreateUpdate'
 import ProjectDetails from '@/components/Project/ProjectDetails'
 import UserDetails from '@/components/User/UserDetails'
 import ProjectDetailsPage from 'src/app/projects/[id]/page'
 import ProjectEditPage from 'src/app/projects/[id]/edit/page'
+import ProjectLoading from 'src/app/projects/[id]/loading'
 import UserDetailsPage from 'src/app/users/[id]/page'
 
 jest.mock('@/components/Project/ProjectDetails', () => jest.fn(() => null))
@@ -35,5 +37,12 @@ describe('Detail pages', () => {
     })
 
     expect(UserDetails).toHaveBeenCalledWith({ id: 8 }, undefined)
+  })
+
+  // Next.js shows a segment's loading.tsx while it fetches the page, before ProjectDetails mounts
+  it('should show the project skeleton while the project page itself loads', () => {
+    render(<ProjectLoading />)
+
+    expect(screen.getByTestId('project-detail-skeleton')).toBeInTheDocument()
   })
 })
