@@ -14,6 +14,10 @@ import SelectItem from '@/entities/HelpTypes/SelectItem'
 import { Url } from '@/services/url'
 import { dependentFilterParams, effectiveSort, originOptions } from './projectFilters'
 
+// Lines up with its field by the left edge. Centered, the default, it can be placed before it has its
+// width, and then it widens a phone's page
+const comboboxProps = { position: 'bottom-start' } as const
+
 interface ProjectFilterContentProps {
   sortAttributes: SelectItem[]
   institutions: SelectItem[]
@@ -140,6 +144,7 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
           <Grid align="flex-end">
             <Grid.Col span="auto">
               <Select
+                comboboxProps={comboboxProps}
                 label="Ordenar por"
                 placeholder='Ej: "nombre"'
                 data={[{ value: '', label: '' }].concat(
@@ -165,6 +170,7 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
           </Grid>
 
           <Select
+            comboboxProps={comboboxProps}
             label="Universidad"
             placeholder='Ej: "UTN"'
             data={[{ value: '', label: '' }].concat(
@@ -180,6 +186,7 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
           />
 
           <Select
+            comboboxProps={comboboxProps}
             label="Regional"
             placeholder='Ej: "Regional Buenos Aires"'
             data={[{ value: '', label: '' }].concat(
@@ -196,6 +203,7 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
           />
 
           <Select
+            comboboxProps={comboboxProps}
             label="Departamento"
             placeholder='Ej: "Ingeniería En Sistemas"'
             data={[{ value: '', label: '' }].concat(
@@ -212,6 +220,7 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
           />
 
           <MultiSelect
+            comboboxProps={comboboxProps}
             label="Intereses"
             placeholder={form.values.interests.length === 0 ? 'Ej: "Inteligencia Artificial"' : ''}
             data={[{ value: '', label: '' }].concat(
@@ -227,6 +236,7 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
           />
 
           <Select
+            comboboxProps={comboboxProps}
             label="Tipo"
             placeholder='Ej: "Formal"'
             data={['', 'Formal', 'Informal']}
@@ -237,6 +247,7 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
           />
 
           <Select
+            comboboxProps={comboboxProps}
             label="Origen"
             placeholder='Ej: "Fuentes públicas"'
             data={originOptions}

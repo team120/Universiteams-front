@@ -211,7 +211,7 @@ const ProjectFilterBar = (props: ProjectFilterBarProps) => {
             departments={props.departments}
             interests={props.interests}
           />
-          <Group className={styles.sheetFooter} grow>
+          <Group className={styles.sheetFooter} grow preventGrowOverflow={false}>
             <Button variant="default" onClick={clearFilters}>
               Limpiar
             </Button>
