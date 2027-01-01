@@ -6,6 +6,7 @@ locals {
     production = {
       NEXT_PUBLIC_BACKEND_HOST = var.api_url
       NEXT_PUBLIC_CONTACT      = var.contact_email
+      NEXT_PUBLIC_SITE_URL     = "https://${local.www_domain}"
     }
     # A *.vercel.app host is another site than the API, so CORS and Safari would block direct
     # calls. Previews call /api on their own host instead, and the rewrite in next.config.js

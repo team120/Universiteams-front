@@ -48,9 +48,10 @@ describe('Theme foundations', () => {
     expect(dark['--mantine-color-body']).toBe('var(--ut-paper)')
     expect(COLOR_SCHEME_STORAGE_KEY).toBe('mantine-color-scheme')
     const layout = read('src/app/layout.tsx')
-    expect(layout).toContain('key: COLOR_SCHEME_STORAGE_KEY')
+    const providers = read('src/app/providers.tsx')
+    expect(providers).toContain('key: COLOR_SCHEME_STORAGE_KEY')
     expect(layout).toContain('localStorageKey={COLOR_SCHEME_STORAGE_KEY}')
-    expect(layout).not.toContain("'mantine-color-scheme'")
+    expect(layout + providers).not.toContain("'mantine-color-scheme'")
   })
 
   it('AC3: the primary color is the ink scale, shade 7 in light and 6 in dark', () => {

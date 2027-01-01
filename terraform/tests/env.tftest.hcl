@@ -13,8 +13,9 @@ run "production_calls_the_api_directly" {
       } == {
       NEXT_PUBLIC_BACKEND_HOST = "https://api.universiteams.com"
       NEXT_PUBLIC_CONTACT      = "info@universiteams.com"
+      NEXT_PUBLIC_SITE_URL     = "https://www.universiteams.com"
     }
-    error_message = "Production must get exactly NEXT_PUBLIC_BACKEND_HOST (the API) and NEXT_PUBLIC_CONTACT; BACKEND_PROXY_TARGET must stay unset."
+    error_message = "Production must get exactly NEXT_PUBLIC_BACKEND_HOST (the API), NEXT_PUBLIC_CONTACT and NEXT_PUBLIC_SITE_URL (www); BACKEND_PROXY_TARGET must stay unset."
   }
 }
 
