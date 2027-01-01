@@ -1,5 +1,5 @@
 'use client'
-import React from 'react'
+import React, { useState } from 'react'
 import axios from 'axios'
 import { MantineProvider, localStorageColorSchemeManager } from '@mantine/core'
 import { ModalsProvider } from '@mantine/modals'
@@ -11,10 +11,12 @@ import { Analytics } from '@vercel/analytics/react'
 import { COLOR_SCHEME_STORAGE_KEY, DEFAULT_COLOR_SCHEME } from './colorScheme'
 import Theme, { cssVariablesResolver } from './theme'
 import Layout from '@/components/Layout/Layout'
-import { queryClient } from '../../utils/query/queryClient'
+import { clientForRender } from '../../utils/query/queryClient'
 
 // The client side of the root layout, which stays a server component so it can export metadata
 const Providers = ({ children }: { children: React.ReactNode }) => {
+  const [queryClient] = useState(clientForRender)
+
   // Detect the user's theme preference (dark or light)
   const colorSchemeManager = localStorageColorSchemeManager({ key: COLOR_SCHEME_STORAGE_KEY })
 

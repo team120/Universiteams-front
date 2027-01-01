@@ -12,7 +12,12 @@ import { ProjectSortAttribute } from '@/entities/Project/ProjectInList'
 import { Url } from '@/services/url'
 import { phoneQuery } from '@/components/Layout/phoneQuery'
 import ProjectFilterContent from './ProjectFilterContent'
-import { dependentFilterParams, effectiveSort, projectBarFilterParams } from './projectFilters'
+import {
+  dependentFilterParams,
+  effectiveSort,
+  originOptions,
+  projectBarFilterParams,
+} from './projectFilters'
 import styles from './ProjectFilterBar.module.css'
 
 const typeOptions: SelectItem[] = [
@@ -115,6 +120,7 @@ const ProjectFilterBar = (props: ProjectFilterBarProps) => {
   const department = searchQuery.get('department')
   const interests = searchQuery.getAll('interest')
   const type = searchQuery.get('type')
+  const origin = searchQuery.get('origin')
   const isDown = searchQuery.get('isDown') === 'true'
   const dateFrom = searchQuery.get('dateFrom')
   const { sortBy, order } = effectiveSort(searchQuery)
@@ -153,7 +159,10 @@ const ProjectFilterBar = (props: ProjectFilterBarProps) => {
       ? [{ label: `Intereses · ${interests.length}`, params: ['interest'] }]
       : []),
     ...(type ? [{ label: `Tipo: ${type}`, params: ['type'] }] : []),
-    ...(isDown ? [{ label: 'Descontinuados', params: ['isDown'] }] : []),
+    ...(origin
+      ? [{ label: withValue('Origen', labelOf(originOptions, origin)), params: ['origin'] }]
+      : []),
+    ...(isDown ? [{ label: 'Finalizados o descontinuados', params: ['isDown'] }] : []),
     ...(dateFrom
       ? [
           {
@@ -331,6 +340,14 @@ const ProjectFilterBar = (props: ProjectFilterBarProps) => {
         onChange={(value) => setParam('type', value)}
       />
 
+      <SingleFilterMenu
+        label="Origen"
+        allLabel="Todos"
+        options={originOptions}
+        value={origin}
+        onChange={(value) => setParam('origin', value)}
+      />
+
       <Popover position="bottom-start" shadow="md" returnFocus trapFocus>
         <Popover.Target>
           <FilterChip active={moreCount > 0}>
@@ -341,7 +358,7 @@ const ProjectFilterBar = (props: ProjectFilterBarProps) => {
         <Popover.Dropdown>
           <Stack gap="sm">
             <Switch
-              label="Descontinuados"
+              label="Finalizados o descontinuados"
               checked={isDown}
               onChange={(event) =>
                 setParam('isDown', event.currentTarget.checked ? 'true' : 'false')

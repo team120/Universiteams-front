@@ -3,7 +3,7 @@ import React from 'react'
 import axios from 'axios'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, userEvent, waitFor, within } from '../utils/tests'
-import ProjectsPage from 'src/app/projects/page'
+import ProjectsBrowser from '@/components/Project/ProjectsBrowser'
 
 let mockSearch = ''
 let mockParamsKey = ''
@@ -53,7 +53,7 @@ const renderPage = () => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={queryClient}>
-      <ProjectsPage />
+      <ProjectsBrowser />
     </QueryClientProvider>
   )
 }
@@ -65,7 +65,7 @@ const withUser = (isEmailVerified: boolean) => {
   )
 }
 
-describe('ProjectsPage', () => {
+describe('ProjectsBrowser', () => {
   beforeEach(() => {
     mockSearch = ''
     mockPush.mockClear()
@@ -83,7 +83,7 @@ describe('ProjectsPage', () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     const page = (
       <QueryClientProvider client={queryClient}>
-        <ProjectsPage />
+        <ProjectsBrowser />
       </QueryClientProvider>
     )
     const { rerender } = render(page)
@@ -103,7 +103,7 @@ describe('ProjectsPage', () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     const page = (
       <QueryClientProvider client={queryClient}>
-        <ProjectsPage />
+        <ProjectsBrowser />
       </QueryClientProvider>
     )
     const { rerender } = render(page)
@@ -184,7 +184,7 @@ describe('ProjectsPage', () => {
             }}>
             go
           </button>
-          <ProjectsPage />
+          <ProjectsBrowser />
         </>
       )
     }
@@ -299,7 +299,7 @@ describe('ProjectsPage', () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     render(
       <QueryClientProvider client={queryClient}>
-        <ProjectsPage />
+        <ProjectsBrowser />
       </QueryClientProvider>
     )
 
@@ -341,7 +341,7 @@ describe('ProjectsPage', () => {
             }}>
             filter
           </button>
-          <ProjectsPage />
+          <ProjectsBrowser />
         </>
       )
     }
@@ -366,7 +366,7 @@ describe('ProjectsPage', () => {
       const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
       const page = () => (
         <QueryClientProvider client={queryClient}>
-          <ProjectsPage />
+          <ProjectsBrowser />
         </QueryClientProvider>
       )
       const { rerender } = render(page())

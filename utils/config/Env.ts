@@ -16,7 +16,7 @@ const contactMail: string = process.env.NEXT_PUBLIC_CONTACT ?? ''
 // it's production's, so a missing one can't publish another host's URLs
 const siteUrl: string = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.universiteams.com'
 
-// Form of the catalog's "Me interesa" link. Without it, the link isn't shown
+// Form of the "Me interesa" link of scraped projects. Without it, the link isn't shown
 const interestFormUrl: string = process.env.NEXT_PUBLIC_INTEREST_FORM_URL ?? ''
 
 const Env = { mode, backendAPI, contactMail, siteUrl, interestFormUrl }

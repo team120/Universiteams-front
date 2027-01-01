@@ -12,7 +12,7 @@ import Theme from 'src/app/theme'
 import { Order } from '@/entities/HelpTypes/Order'
 import SelectItem from '@/entities/HelpTypes/SelectItem'
 import { Url } from '@/services/url'
-import { dependentFilterParams, effectiveSort } from './projectFilters'
+import { dependentFilterParams, effectiveSort, originOptions } from './projectFilters'
 
 interface ProjectFilterContentProps {
   sortAttributes: SelectItem[]
@@ -33,6 +33,7 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
       department: '',
       interests: [] as string[],
       type: '',
+      origin: '',
       isDown: false,
       dateFrom: null as Date | null,
     },
@@ -50,6 +51,7 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
       department: searchQuery.get('department') ?? '',
       interests: searchQuery.getAll('interest') ?? [],
       type: searchQuery.get('type') ?? '',
+      origin: searchQuery.get('origin') ?? '',
       isDown: searchQuery.get('isDown') === 'true',
       dateFrom: searchQuery.get('dateFrom') ? new Date(searchQuery.get('dateFrom')!) : null,
     })
@@ -94,6 +96,10 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
 
   const handleTypeChange = (value: string | null) => {
     Url.setUrlParam(router, pathname, searchQuery, 'type', value)
+  }
+
+  const handleOriginChange = (value: string | null) => {
+    Url.setUrlParam(router, pathname, searchQuery, 'origin', value)
   }
 
   const handleIsDownChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -230,10 +236,19 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
             onChange={handleTypeChange}
           />
 
+          <Select
+            label="Origen"
+            placeholder='Ej: "Fuentes públicas"'
+            data={originOptions}
+            clearable
+            value={form.values.origin || null}
+            onChange={handleOriginChange}
+          />
+
           <Switch
             checked={form.values.isDown}
             onChange={handleIsDownChange}
-            label="Descontinuados"
+            label="Finalizados o descontinuados"
             mt="xs"
           />
 

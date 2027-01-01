@@ -21,8 +21,33 @@ export enum RequestState {
 export type ManageEnrollRequestAction = 'approve' | 'reject'
 export type ManageEnrollInvitationAction = 'accept' | 'decline'
 
+export enum ProjectOrigin {
+  // Published here by its members
+  Native = 'native',
+  // Read from a university's public list. It has no members here and takes no requests
+  Scraped = 'scraped',
+}
+
+// A public list where a scraped project was read
+export interface ProjectSource {
+  id: string
+  name: string
+  // The project's own page or file when it has one, or the list
+  url: string
+  // The day it was last read (YYYY-MM-DD)
+  readOn: string
+}
+
 interface ProjectInList {
   id: number
+  origin?: ProjectOrigin
+  // Set only on scraped projects, from here to `sources`
+  externalCode?: string | null
+  startDate?: string | null
+  director?: string | null
+  coDirector?: string | null
+  // The most specific first
+  sources?: ProjectSource[]
   name: string
   // A short description for the card; null when the project has none
   summary?: string | null
@@ -45,5 +70,16 @@ interface ProjectInList {
   interests: Interest[]
   enrollments: Enrollment[]
 }
+
+export type Scraped<P extends ProjectInList> = P & {
+  origin: ProjectOrigin.Scraped
+  externalCode: string
+  startDate: string
+  director: string
+  sources: ProjectSource[]
+}
+
+export const isScraped = <P extends ProjectInList>(project: P): project is Scraped<P> =>
+  project.origin === ProjectOrigin.Scraped
 
 export default ProjectInList

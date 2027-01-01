@@ -1,0 +1,47 @@
+/* A scraped project's page: the header of the project page, then its facts and sources */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px 24px;
+  margin: 0;
+
+  & dt {
+    color: var(--ut-muted);
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  & dd {
+    margin: 0 0 10px;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: $mantine-breakpoint-sm) {
+    grid-template-columns: 160px minmax(0, 1fr);
+
+    & dd {
+      margin-bottom: 4px;
+    }
+  }
+}
+
+.link {
+  color: var(--ut-accent-text);
+}
+
+.small {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--ut-muted);
+  font-size: var(--mantine-font-size-sm);
+  overflow-wrap: anywhere;
+}

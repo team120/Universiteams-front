@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { usePathname, useSelectedLayoutSegment } from 'next/navigation'
+import { usePathname, useSelectedLayoutSegments } from 'next/navigation'
 import { AppShell, Drawer, useComputedColorScheme, useMantineColorScheme } from '@mantine/core'
 import { useHotkeys, useMediaQuery } from '@mantine/hooks'
 
@@ -11,9 +11,13 @@ import SplashLogo from '../Common/Loader/SplashLogo'
 import Navbar from './Navbar/Navbar'
 import useSidebarStore from './useSidebarStore'
 
-// Top-level routes whose content is in the server's HTML, for crawlers and visitors without
-// JavaScript. The others show the splash until the app loads
-const serverRenderedSegments = ['about', 'help', 'catalog']
+// Routes whose content is in the server's HTML, for crawlers and visitors without JavaScript. The
+// others show the splash until the app loads
+const isServerRendered = ([top, ...rest]: string[]) =>
+  top === 'about' ||
+  top === 'help' ||
+  // The list and each project's page, not the forms
+  (top === 'projects' && (rest.length === 0 || (rest.length === 1 && rest[0] !== 'new')))
 
 interface Layout {
   children: React.ReactNode
@@ -25,8 +29,8 @@ const Layout = (props: Layout) => {
     close: state.close,
   }))
   const pathName = usePathname()
-  // Not the path: on a 404 the server doesn't know it, but both sides agree on the segment
-  const segment = useSelectedLayoutSegment()
+  // Not the path: on a 404 the server doesn't know it, but both sides agree on the segments
+  const segments = useSelectedLayoutSegments()
   const isPhone = useMediaQuery(phoneQuery, false, {
     getInitialValueInEffect: false,
   })
@@ -50,7 +54,7 @@ const Layout = (props: Layout) => {
 
   const layoutSet = () => {
     // Unloaded page
-    if (unloaded && !serverRenderedSegments.includes(segment ?? '')) return <SplashLogo />
+    if (unloaded && !isServerRendered(segments)) return <SplashLogo />
 
     // Validate pathname - Layout without navigation
     if (Constants.noNavbarRoutes.includes(pathName)) {

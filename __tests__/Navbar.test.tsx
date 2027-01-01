@@ -13,7 +13,7 @@ let mockSearch = ''
 jest.mock('next/navigation', () => ({
   ...jest.requireActual('next-router-mock'),
   usePathname: () => mockPathname,
-  useSelectedLayoutSegment: () => mockPathname.split('/')[1] || null,
+  useSelectedLayoutSegments: () => mockPathname.split('/').filter(Boolean),
   useSearchParams: () => new URLSearchParams(mockSearch),
 }))
 
@@ -85,7 +85,7 @@ describe('Navbar', () => {
     await within(nav).findByRole('link', { name: 'Instituciones' })
     expect(groupsOf(nav)).toEqual([
       ['Mi espacio', ['Mis Proyectos', 'Mis Solicitudes', 'Proyectos Favoritos']],
-      ['Explorar', ['Catálogo UTN', 'Proyectos', 'Usuarios']],
+      ['Explorar', ['Proyectos', 'Usuarios']],
       ['Catálogo', ['Instituciones', 'Regionales', 'Departamentos']],
       ['Información', ['Sobre Nosotros', 'Ayuda']],
     ])
@@ -100,7 +100,6 @@ describe('Navbar', () => {
       'Mis Proyectos': myProjects,
       'Mis Solicitudes': myRequests,
       'Proyectos Favoritos': favorites,
-      'Catálogo UTN': '/catalog',
       Proyectos: '/projects',
       Usuarios: '/users',
       Instituciones: '/institutions',
@@ -142,18 +141,18 @@ describe('Navbar', () => {
       await within(nav).findByRole('link', { name: 'Mis Proyectos' })
       expect(groupsOf(nav)).toEqual([
         ['Mi espacio', ['Mis Proyectos', 'Mis Solicitudes', 'Proyectos Favoritos']],
-        ['Explorar', ['Catálogo UTN', 'Proyectos', 'Usuarios']],
+        ['Explorar', ['Proyectos', 'Usuarios']],
         ['Información', ['Sobre Nosotros', 'Ayuda']],
       ])
     })
 
-    it('a visitor sees only "Explorar" with "Catálogo UTN" and "Proyectos", and "Información"', async () => {
+    it('a visitor sees only "Explorar" with "Proyectos", and "Información"', async () => {
       renderWith(<Navbar />, null)
 
       const nav = screen.getByRole('navigation', { name: 'Principal' })
       await waitFor(() => expect(mockFetchUserInfo).toHaveBeenCalled())
       expect(groupsOf(nav)).toEqual([
-        ['Explorar', ['Catálogo UTN', 'Proyectos']],
+        ['Explorar', ['Proyectos']],
         ['Información', ['Sobre Nosotros', 'Ayuda']],
       ])
     })
@@ -168,8 +167,6 @@ describe('Navbar', () => {
       ['/projects', myRequests.split('?')[1], 'Mis Solicitudes'],
       ['/projects', 'isFavorite=true', 'Proyectos Favoritos'],
       ['/projects/12', '', 'Proyectos'],
-      ['/catalog', 'status=active', 'Catálogo UTN'],
-      ['/catalog/projects/matcsn8652', '', 'Catálogo UTN'],
       ['/users', '', 'Usuarios'],
       ['/users/3', '', 'Usuarios'],
       ['/institutions', '', 'Instituciones'],

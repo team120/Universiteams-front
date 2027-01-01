@@ -22,7 +22,7 @@ variable "contact_email" {
 }
 
 variable "interest_form_url" {
-  description = "Form that the catalog's \"Me interesa\" opens, with PROJECT_CODE in place of the project's code (NEXT_PUBLIC_INTEREST_FORM_URL). Empty: no button."
+  description = "Form that \"Me interesa\" opens on scraped projects, with PROJECT_CODE in place of the project's code (NEXT_PUBLIC_INTEREST_FORM_URL). Empty: no button."
   type        = string
   default     = ""
 

@@ -23,6 +23,7 @@ export interface GetProjectsInput {
   interestIds?: number[]
   userId?: number
   type?: string
+  origin?: string
   requestStates?: RequestState[]
   dateFrom?: Date
   isDown?: boolean
@@ -33,41 +34,44 @@ export interface GetProjectsInput {
   offset?: number
 }
 
+// The list's path in the API, for the browser and for the server
+export const projectsPath = (params?: GetProjectsInput) =>
+  '/projects'
+    .concat(params ? '?' : '')
+    .concat(params?.generalSearchTerm ? `generalSearch=${params.generalSearchTerm}&` : '')
+    .concat(params?.institutionId ? `institutionId=${params.institutionId}&` : '')
+    .concat(params?.facilityId ? `facilityId=${params.facilityId}&` : '')
+    .concat(
+      params?.researchDepartmentId ? `researchDepartmentId=${params.researchDepartmentId}&` : ''
+    )
+    .concat(
+      params?.interestIds && params?.interestIds.length > 0
+        ? params.interestIds.map((id) => `interestIds=${id}&`).join('')
+        : ''
+    )
+    .concat(params?.userId ? `userId=${params.userId}&` : '')
+    .concat(params?.type ? `type=${params.type}&` : '')
+    .concat(params?.origin ? `origin=${params.origin}&` : '')
+    .concat(
+      params?.requestStates && params.requestStates.length > 0
+        ? params.requestStates.map((state) => `requestStates=${state}&`).join('')
+        : ''
+    )
+    .concat(params?.dateFrom ? `dateFrom=${params.dateFrom.toISOString()}&` : '')
+    .concat(params?.isDown ? `isDown=${params.isDown}&` : '')
+    .concat(params?.isFavorite ? `isFavorite=${params.isFavorite}&` : '')
+    .concat(params?.sortBy ? `sortBy=${params.sortBy}&` : '')
+    .concat(params?.order ? `order=${params.order}&` : '')
+    .concat(params?.limit ? `limit=${params.limit}&` : '')
+    .concat(params?.offset ? `offset=${params.offset}&` : '')
+
 export const Projects = {
   // Find all projects
   async getProjects(
     params?: GetProjectsInput,
     signal?: AbortSignal
   ): Promise<ProjectsResult | undefined> {
-    const url = `${prefix}`
-      .concat(params ? '?' : '')
-      .concat(params?.generalSearchTerm ? `generalSearch=${params.generalSearchTerm}&` : '')
-      .concat(params?.institutionId ? `institutionId=${params.institutionId}&` : '')
-      .concat(params?.facilityId ? `facilityId=${params.facilityId}&` : '')
-      .concat(
-        params?.researchDepartmentId ? `researchDepartmentId=${params.researchDepartmentId}&` : ''
-      )
-      .concat(
-        params?.interestIds && params?.interestIds.length > 0
-          ? params.interestIds.map((id) => `interestIds=${id}&`).join('')
-          : ''
-      )
-      .concat(params?.userId ? `userId=${params.userId}&` : '')
-      .concat(params?.type ? `type=${params.type}&` : '')
-      .concat(
-        params?.requestStates && params.requestStates.length > 0
-          ? params.requestStates.map((state) => `requestStates=${state}&`).join('')
-          : ''
-      )
-      .concat(params?.dateFrom ? `dateFrom=${params.dateFrom.toISOString()}&` : '')
-      .concat(params?.isDown ? `isDown=${params.isDown}&` : '')
-      .concat(params?.isFavorite ? `isFavorite=${params.isFavorite}&` : '')
-      .concat(params?.sortBy ? `sortBy=${params.sortBy}&` : '')
-      .concat(params?.order ? `order=${params.order}&` : '')
-      .concat(params?.limit ? `limit=${params.limit}&` : '')
-      .concat(params?.offset ? `offset=${params.offset}&` : '')
-
-    const result = await axios.get<ProjectsResult>(url, {
+    const result = await axios.get<ProjectsResult>(`${Env.backendAPI}${projectsPath(params)}`, {
       signal,
       timeout: listRequestTimeout,
     })

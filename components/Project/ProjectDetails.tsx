@@ -1,3 +1,4 @@
+'use client'
 import React, { useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -21,14 +22,11 @@ import { useMediaQuery } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { modals } from '@mantine/modals'
 import {
-  IconHeartFilled,
-  IconHeart,
   IconUsersGroup,
   IconEdit,
   IconTrash,
   IconDownload,
   IconInfoCircle,
-  IconFolderOff,
 } from '@tabler/icons-react'
 
 import Dates from 'utils/string/Dates'
@@ -45,9 +43,10 @@ import { NotLoggedError } from '@/components/Account/NotLoggedError'
 import PostFeed, { PostFeedViewer } from '@/components/Post/PostFeed'
 import ProjectAbout from '@/components/Project/ProjectAbout'
 import ProjectDetailsSkeleton from '@/components/Project/ProjectDetailsSkeleton'
+import ProjectFavoriteButton from '@/components/Project/ProjectFavoriteButton'
+import ProjectNotFound from '@/components/Project/ProjectNotFound'
 import ProjectPDF from '@/components/Project/ProjectPDF'
 import ProjectTeamTabs from '@/components/Project/ProjectTeamTabs'
-import EmptyState from '@/components/Common/EmptyState/EmptyState'
 import ErrorState from '@/components/Common/ErrorState/ErrorState'
 import { verifyEmailNotification } from '@/components/Account/VerifyEmailNotification'
 import styles from './ProjectDetails.module.css'
@@ -132,35 +131,6 @@ const ProjectDetails = (props: ProjectDetailsParams) => {
     },
   })
 
-  const favoriteMutation = useMutation({
-    mutationFn: async () => {
-      if (errorCurrentUser || !currentUser) {
-        notifications.show({
-          title: 'Debes iniciar sesión para guardar proyectos',
-          color: 'red',
-          message: <NotLoggedError action="guardar proyectos" />,
-        })
-
-        return Promise.reject('User not logged in')
-      }
-
-      if (currentUser?.isEmailVerified === false) {
-        notifications.show(verifyEmailNotification('guardar proyectos'))
-
-        return Promise.reject('Email not verified')
-      }
-
-      return project?.isFavorite ? Projects.unfavorite(project!.id) : Projects.favorite(project!.id)
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [ProjectsQueryKey] })
-    },
-  })
-
-  const handleFavoriteClick = () => {
-    favoriteMutation.mutate()
-  }
-
   const handleEditClick = () => {
     router.push(`/projects/${project?.id}/edit`)
   }
@@ -210,20 +180,7 @@ const ProjectDetails = (props: ProjectDetailsParams) => {
       />
     )
   // Also when a refetch answers 404 after a load: the cached project was deleted
-  if (!project || (error && isNotFound(error)))
-    return (
-      <EmptyState
-        icon={<IconFolderOff size={28} stroke={1.5} />}
-        title="No se encontró el proyecto"
-        description="Puede que lo hayan eliminado o que el enlace esté incompleto."
-        titleOrder={1}
-        action={
-          <Button component={Link} href="/projects" variant="default">
-            Ver proyectos
-          </Button>
-        }
-      />
-    )
+  if (!project || (error && isNotFound(error))) return <ProjectNotFound />
 
   const viewer: PostFeedViewer | undefined = isLoadingCurrentUser
     ? undefined
@@ -306,20 +263,7 @@ const ProjectDetails = (props: ProjectDetailsParams) => {
             senderName={project.senderName}
             isLeader={isLeader}
           />
-          <Button
-            variant="default"
-            aria-label="Guardar en marcadores"
-            aria-pressed={project.isFavorite === true}
-            leftSection={
-              project.isFavorite ? (
-                <IconHeartFilled size={16} color="var(--ut-danger)" aria-hidden="true" />
-              ) : (
-                <IconHeart size={16} aria-hidden="true" />
-              )
-            }
-            onClick={handleFavoriteClick}>
-            {project.favoriteCount}
-          </Button>
+          <ProjectFavoriteButton project={project} />
         </div>
 
         <div className={styles.actionGroup}>

@@ -6,6 +6,11 @@
   margin-bottom: 16px;
 }
 
+/* The bar's space until it shows */
+.pending {
+  min-height: 28px;
+}
+
 /* Phones: one row that scrolls sideways, with room for the focus ring */
 .scrolling {
   flex-wrap: nowrap;

@@ -9,11 +9,10 @@ import { AppShell } from '@mantine/core'
 import { CurrentUserInfo } from '@/services/currentUser'
 import { Account } from '@/services/account'
 
-let mockSegment = 'projects'
 jest.mock('next/navigation', () => ({
   ...jest.requireActual('next-router-mock'),
   usePathname: () => '/projects',
-  useSelectedLayoutSegment: () => mockSegment,
+  useSelectedLayoutSegments: () => ['projects'],
   useSearchParams: () => new URLSearchParams(),
 }))
 jest.mock('@/services/account', () => ({ Account: { logout: jest.fn() } }))
@@ -50,7 +49,6 @@ const scheme = () => document.documentElement.getAttribute('data-mantine-color-s
 describe('Header', () => {
   beforeEach(() => {
     mockIsPhone = false
-    mockSegment = 'projects'
     window.localStorage.clear()
     mockRouter.setCurrentUrl('/projects')
     jest.clearAllMocks()
@@ -66,19 +64,6 @@ describe('Header', () => {
     expect(logo.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(search.compareDocumentPosition(account) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
-
-  it.each([false, true])(
-    'has no search in the catalog, which has its own (phone: %p)',
-    async (isPhone) => {
-      mockIsPhone = isPhone
-      mockSegment = 'catalog'
-      renderWith(<Header showNavAndSearch />, true)
-
-      await screen.findByRole('button', { name: 'Cuenta de Juan Rizzo' })
-      expect(screen.queryByPlaceholderText('Buscar proyectos')).not.toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: 'Buscar' })).not.toBeInTheDocument()
-    }
-  )
 
   describe('AC2: a logged-in user', () => {
     it('opens a menu from an initials avatar with the name', async () => {

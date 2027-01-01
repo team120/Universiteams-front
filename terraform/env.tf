@@ -2,7 +2,7 @@ locals {
   # NEXT_PUBLIC_* values are inlined at build time: a change reaches production with the next
   # release (or a CD rerun), and a preview with its next push.
   #
-  # Without a form, the variable isn't created and the catalog has no "Me interesa" button.
+  # Without a form, the variable isn't created and scraped projects have no "Me interesa" button.
   interest_form = var.interest_form_url == "" ? {} : { NEXT_PUBLIC_INTEREST_FORM_URL = var.interest_form_url }
   environment_variables = {
     # The browser calls the API directly: www and api are the same site, so the cookies work.

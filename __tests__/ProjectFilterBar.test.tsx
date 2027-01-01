@@ -61,6 +61,7 @@ describe('ProjectFilterBar on a desktop width', () => {
       'Departamento',
       'Intereses',
       'Tipo',
+      'Origen',
       'Más filtros',
     ])
     expect(screen.queryByRole('button', { name: 'Filter' })).toBeNull()
@@ -229,12 +230,24 @@ describe('ProjectFilterBar on a desktop width', () => {
     expect(lastUrl().searchParams.get('type')).toBe('Informal')
   })
 
-  it('AC2: has "Descontinuados" and "Creados desde" under "Más filtros"', async () => {
+  it('filters by origin, and shows the one in the URL', async () => {
+    const { unmount } = renderBar()
+    await userEvent.click(chip('Origen'))
+    await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Fuentes públicas' }))
+    expect(lastUrl().searchParams.get('origin')).toBe('scraped')
+    unmount()
+
+    mockSearchParams = new URLSearchParams('origin=native')
+    renderBar()
+    expect(chip('Origen: Publicados en Universiteams')).toHaveAttribute('data-active', 'true')
+  })
+
+  it('AC2: has "Finalizados o descontinuados" and "Creados desde" under "Más filtros"', async () => {
     renderBar()
 
     await userEvent.click(chip('Más filtros'))
     expect(await screen.findByRole('textbox', { name: 'Creados desde' })).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('switch', { name: 'Descontinuados' }))
+    await userEvent.click(screen.getByRole('switch', { name: 'Finalizados o descontinuados' }))
 
     expect(lastUrl().searchParams.get('isDown')).toBe('true')
   })
@@ -344,7 +357,8 @@ describe('ProjectFilterBar on a phone', () => {
       'Departamento',
       'Intereses',
       'Tipo',
-      'Descontinuados',
+      'Origen',
+      'Finalizados o descontinuados',
       'Creados desde',
     ]) {
       // A select's options list carries its label too; the field comes first
