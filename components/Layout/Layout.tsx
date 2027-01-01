@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { usePathname } from 'next/navigation'
+import { usePathname, useSelectedLayoutSegment } from 'next/navigation'
 import { AppShell, Drawer, useComputedColorScheme, useMantineColorScheme } from '@mantine/core'
 import { useHotkeys, useMediaQuery } from '@mantine/hooks'
 
@@ -11,6 +11,10 @@ import SplashLogo from '../Common/Loader/SplashLogo'
 import Navbar from './Navbar/Navbar'
 import useSidebarStore from './useSidebarStore'
 
+// Top-level routes whose content is in the server's HTML, for crawlers and visitors without
+// JavaScript. The others show the splash until the app loads
+const serverRenderedSegments = ['about', 'help']
+
 interface Layout {
   children: React.ReactNode
 }
@@ -21,6 +25,8 @@ const Layout = (props: Layout) => {
     close: state.close,
   }))
   const pathName = usePathname()
+  // Not the path: on a 404 the server doesn't know it, but both sides agree on the segment
+  const segment = useSelectedLayoutSegment()
   const isPhone = useMediaQuery(phoneQuery, false, {
     getInitialValueInEffect: false,
   })
@@ -44,7 +50,7 @@ const Layout = (props: Layout) => {
 
   const layoutSet = () => {
     // Unloaded page
-    if (unloaded) return <SplashLogo />
+    if (unloaded && !serverRenderedSegments.includes(segment ?? '')) return <SplashLogo />
 
     // Validate pathname - Layout without navigation
     if (Constants.noNavbarRoutes.includes(pathName)) {
@@ -58,33 +64,34 @@ const Layout = (props: Layout) => {
       )
     }
 
-    // Layout with navigation
+    // Layout with navigation. The top bar, the sidebar and the drawer depend on the browser (its
+    // width, the user), so the server's HTML has only their space and the content
     return (
       <AppShell
         header={{ height: 60 }}
         navbar={{ width: 220, breakpoint: 'sm', collapsed: { mobile: true } }}>
-        <AppShell.Header>
-          <Header showNavAndSearch={true} />
-        </AppShell.Header>
+        <AppShell.Header>{!unloaded && <Header showNavAndSearch={true} />}</AppShell.Header>
         {/* Desktop: a fixed sidebar. Phones: the same navigation in a drawer, from the menu button */}
-        {!isPhone && (
+        {!unloaded && !isPhone && (
           <AppShell.Navbar>
             <Navbar />
           </AppShell.Navbar>
         )}
         {/* Composed by hand so the dialog is named "Menú" (a Drawer title would name it after the logo) */}
-        <Drawer.Root opened={opened} onClose={close} position="left" size={260} hiddenFrom="sm">
-          <Drawer.Overlay />
-          <Drawer.Content aria-label="Menú">
-            <Drawer.Header>
-              <Logo size={28} fontSize={18} compact />
-              <Drawer.CloseButton aria-label="Cerrar menú" />
-            </Drawer.Header>
-            <Drawer.Body>
-              <Navbar onNavigate={close} />
-            </Drawer.Body>
-          </Drawer.Content>
-        </Drawer.Root>
+        {!unloaded && (
+          <Drawer.Root opened={opened} onClose={close} position="left" size={260} hiddenFrom="sm">
+            <Drawer.Overlay />
+            <Drawer.Content aria-label="Menú">
+              <Drawer.Header>
+                <Logo size={28} fontSize={18} compact />
+                <Drawer.CloseButton aria-label="Cerrar menú" />
+              </Drawer.Header>
+              <Drawer.Body>
+                <Navbar onNavigate={close} />
+              </Drawer.Body>
+            </Drawer.Content>
+          </Drawer.Root>
+        )}
         <AppShell.Main>{props.children}</AppShell.Main>
       </AppShell>
     )

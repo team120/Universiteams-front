@@ -1,6 +1,6 @@
 import React from 'react'
 import { Badge, Button, Card, Flex, Group, Image, Text, TextInput } from '@mantine/core'
-import { useMediaQuery } from '@mantine/hooks'
+import { useMediaQuery, useMounted } from '@mantine/hooks'
 import { useForm } from '@mantine/form'
 import {
   IconAlignBoxLeftBottom,
@@ -14,6 +14,9 @@ import Theme from 'src/app/theme'
 const AboutUniversiteams = () => {
   const isTablet = useMediaQuery(`(max-width: ${Theme.breakpoints?.lg})`)
   const isPhone = useMediaQuery(`(max-width: ${Theme.breakpoints?.sm})`)
+  // The form is in the server's HTML: until the app loads, submitting would reload the page and
+  // lose the report
+  const mounted = useMounted()
 
   // Report form inputs
   type ReportInputs = {
@@ -106,7 +109,7 @@ const AboutUniversiteams = () => {
           />
         </Flex>
 
-        <Button type="submit" color="blue" mt="xl" radius="md" fullWidth>
+        <Button type="submit" disabled={!mounted} color="blue" mt="xl" radius="md" fullWidth>
           Reportar bug
         </Button>
       </form>

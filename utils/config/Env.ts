@@ -12,5 +12,9 @@ const backendAPI: string =
 // Team 120 contact mail
 const contactMail: string = process.env.NEXT_PUBLIC_CONTACT ?? ''
 
-const Env = { mode, backendAPI, contactMail }
+// Origin of the public site, for absolute URLs (metadata, sitemap, robots). Without the variable
+// it's production's, so a missing one can't publish another host's URLs
+const siteUrl: string = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.universiteams.com'
+
+const Env = { mode, backendAPI, contactMail, siteUrl }
 export default Env

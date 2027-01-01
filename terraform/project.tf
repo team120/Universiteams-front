@@ -22,7 +22,7 @@ resource "vercel_project" "web" {
   }
 }
 
-# Collects what <Analytics /> sends (src/app/layout.tsx). Speed Insights isn't here: Vercel's API
+# Collects what <Analytics /> sends (src/app/providers.tsx). Speed Insights isn't here: Vercel's API
 # only turns it on for Pro and Enterprise ("payment_required" on Hobby).
 resource "vercel_project_web_analytics" "web" {
   project_id = vercel_project.web.id

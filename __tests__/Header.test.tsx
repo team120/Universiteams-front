@@ -12,6 +12,7 @@ import { Account } from '@/services/account'
 jest.mock('next/navigation', () => ({
   ...jest.requireActual('next-router-mock'),
   usePathname: () => '/projects',
+  useSelectedLayoutSegment: () => 'projects',
   useSearchParams: () => new URLSearchParams(),
 }))
 jest.mock('@/services/account', () => ({ Account: { logout: jest.fn() } }))
@@ -42,7 +43,7 @@ const renderWith = (ui: React.ReactNode, loggedIn: boolean) => {
   return { ...result, queryClient }
 }
 
-// The mode Mantine applied (the app's provider saves it in localStorage, see src/app/layout.tsx)
+// The mode Mantine applied (the app's provider saves it in localStorage, see src/app/providers.tsx)
 const scheme = () => document.documentElement.getAttribute('data-mantine-color-scheme')
 
 describe('Header', () => {

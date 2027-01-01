@@ -217,4 +217,4 @@ To roll back, open **Actions** → **CD** → **Run workflow** and pick the prev
   - Set `VERCEL_PROJECT_ID` again (step 6).
   - Run CD on the latest tag before pushing to any pull request's branch (step 4).
 - **Tests:** `terraform test` runs the configuration against a mocked provider. It checks the project, the protection, the domains and the variables of each environment, and needs no credentials. CI runs it with `fmt -check` and `validate`.
-- **Leaving Vercel:** the app uses no Vercel-only runtime feature. Only `<Analytics />` and `<SpeedInsights />` in `src/app/layout.tsx` would need replacing.
+- **Leaving Vercel:** the app uses no Vercel-only runtime feature. Only `<Analytics />` and `<SpeedInsights />` in `src/app/providers.tsx` would need replacing.

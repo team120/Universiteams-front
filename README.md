@@ -46,6 +46,7 @@ cp .env.example .env.local
 | `NEXT_PUBLIC_BACKEND_HOST` | Backend API base URL. `http://localhost:3000/api` for the local stack (through the dev proxy) |
 | `BACKEND_PROXY_TARGET`     | Where the server proxies `/api`: `http://api.localhost` in dev. Vercel previews set it too; unset in production |
 | `NEXT_PUBLIC_CONTACT`      | Contact email shown in the Help and About pages |
+| `NEXT_PUBLIC_SITE_URL`     | Public origin of the site, without a path: the base of the absolute URLs in the metadata, `/sitemap.xml` and `/robots.txt`. Defaults to `https://www.universiteams.com` |
 
 With that configuration, the browser makes API requests to `http://localhost:3000` and the dev server forwards `/api/*` to the backend. The login cookies are then first-party, which WebKit (Safari) requires for this setup. The backend's dev env must use `SAME_SITE_POLICY=lax` and `SECURE_COOKIE=false` (see the backend README). If the dev server runs on another port, change the port in `NEXT_PUBLIC_BACKEND_HOST` too, so the app and its API requests stay on the same origin.
 
@@ -110,6 +111,30 @@ Production is [www.universiteams.com](https://www.universiteams.com), on Vercel;
 App Router routes live in `src/app/`, where `src/app/layout.tsx` defines the shared root layout. The root URL (`/`) redirects to `/projects` in `next.config.js`.
 
 Reusable UI components live in `components/` and are used by pages and layouts.
+
+## Rendering
+
+How each kind of page is rendered, and whether search engines may index it:
+
+| Pages | Data | Rendering | Indexed |
+| :---- | :--- | :-------- | :------ |
+| `/about`, `/help` | None | Static, with the content in the HTML | Yes |
+| Catalog ([#323](https://github.com/team120/Universiteams-front/issues/323)): list, facets, projects | Committed JSON, which changes only when extracted again | Static generation at build time: `generateStaticParams`, and `dynamicParams = false` so unknown slugs answer 404. Vercel serves the HTML from its CDN; nothing runs per request | Yes |
+| The catalog later, edited by directors through the API | API | Incremental static regeneration: static pages regenerated on a `revalidate` interval, or on demand with `revalidatePath`/`revalidateTag` after an edit | Yes |
+| `/account/*`, editing, anything per user | The session | Dynamic or client-rendered | Never |
+| `/projects`, `/users`, `/institutions`, `/facilities`, `/departments` and the pages under them | API, with demo data | Client-rendered | `noindex` while they show demo data |
+
+The catalog isn't rendered per request because nothing in it changes per request: static pages are faster, cost nothing per visit, and carry their metadata in the first HTML response, which is what crawlers read. Keep `cacheComponents` off in `next.config.js`: with it on, the `dynamicParams` and `revalidate` exports stop working.
+
+To add an indexable page:
+
+1. Export its `metadata` (or `generateMetadata`) from a server component, with a `title`, a `description` and its `alternates.canonical` path. The root layout (`src/app/layout.tsx`) has the title template (`%s · Universiteams`), the default description and the Open Graph defaults.
+2. Add its path to `src/app/sitemap.ts`.
+3. Add its top-level segment to `serverRenderedSegments` in `components/Layout/Layout.tsx`. Without it, the HTML has only the splash logo until JavaScript loads. Its components then render on the server too, so their first render can't depend on the browser.
+   - Don't put a `loading.tsx` in the segment or in `src/app/`: Next.js would send the skeleton first, and the content in a hidden element that only JavaScript shows.
+4. For structured data, render `components/Common/JsonLd/JsonLd.tsx` with a schema.org object.
+
+The demo pages get `noindex` and the "Datos de demostración" banner (a `region`, test id `demo-banner`) from the `layout.tsx` of their segment. `robots.txt` doesn't disallow them: a crawler has to read a page to see its `noindex`.
 
 ## Documentation about Next.js
 

@@ -13,6 +13,7 @@ let mockSearch = ''
 jest.mock('next/navigation', () => ({
   ...jest.requireActual('next-router-mock'),
   usePathname: () => mockPathname,
+  useSelectedLayoutSegment: () => mockPathname.split('/')[1] || null,
   useSearchParams: () => new URLSearchParams(mockSearch),
 }))
 
