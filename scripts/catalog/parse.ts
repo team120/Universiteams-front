@@ -40,9 +40,14 @@ export interface Overrides {
 
 const entities: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ' }
 
-const text = (html: string) =>
+const withoutTags = (html: string) =>
   html
-    .replace(/<[^>]+>/g, '')
+    .split('<')
+    .map((part, index) => (index === 0 ? part : part.slice(part.indexOf('>') + 1)))
+    .join('')
+
+const text = (html: string) =>
+  withoutTags(html)
     .replace(/&#(x?)([\da-f]+);/gi, (_, hex, code) =>
       String.fromCodePoint(parseInt(code, hex ? 16 : 10))
     )
