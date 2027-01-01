@@ -2,6 +2,7 @@ import React from 'react'
 import { Document, Image, Page, StyleSheet, Text, View } from '@react-pdf/renderer'
 import { Html } from 'react-pdf-html'
 import Localize from 'utils/string/Localize'
+import { sanitizeRichText } from 'utils/string/sanitizeRichText'
 
 import Enrollment from '@/entities/Enrollment/Enrollment'
 import Interest from '@/entities/Interest'
@@ -169,7 +170,7 @@ const ProjectPDF: React.FC<ProjectPDFProps> = ({ project }) => {
         <Text style={styles.title}>Reporte de proyecto</Text>
         <Text style={styles.subtitleMain}>{project.name}</Text>
         <Text style={styles.subtitleSection}>Descripción:</Text>
-        <Html style={styles.text}>{project.description?.trim() ?? ''}</Html>
+        <Html style={styles.text}>{sanitizeRichText(project.description?.trim() ?? '')}</Html>
 
         {createProjectDetailsTable()}
 
