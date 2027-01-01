@@ -93,7 +93,7 @@ describe('Catalog list', () => {
     expect(window.location.search).toBe('')
   })
 
-  it.each(['CENIZAS', 'pelozo valorizacion', 'matcsn8652', 'nicolas'])(
+  it.each(['CENIZAS', 'pelozo valorizacion', 'matcsn8652', 'MATCSN0008652', 'nicolas'])(
     'should find a project by "%s"',
     async (text) => {
       render(<CatalogBrowser projects={[ceramics, robots]} />)

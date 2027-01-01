@@ -31,6 +31,9 @@ export interface CatalogFilters {
   year?: string | null
 }
 
+// UTN's table pads the codes with zeros (MATCSN0008652) and the catalog doesn't (MATCSN8652)
+const withoutCodePadding = (word: string) => word.replace(/^([a-z]+)0+(?=\d)/, '$1')
+
 // Every word of the text must be in the project, in any field, whatever its case and accents
 export const filterCatalog = (projects: CatalogListItem[], filters: CatalogFilters) => {
   const words = withoutAccents(filters.text ?? '')
@@ -46,6 +49,8 @@ export const filterCatalog = (projects: CatalogListItem[], filters: CatalogFilte
     const content = withoutAccents(
       [title, code, director, coDirector, faculty, area].filter(Boolean).join(' ')
     )
-    return words.every((word) => content.includes(word))
+    return words.every(
+      (word) => content.includes(word) || content.includes(withoutCodePadding(word))
+    )
   })
 }
