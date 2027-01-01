@@ -12,7 +12,7 @@ import { Account } from '@/services/account'
 jest.mock('next/navigation', () => ({
   ...jest.requireActual('next-router-mock'),
   usePathname: () => '/projects',
-  useSelectedLayoutSegment: () => 'projects',
+  useSelectedLayoutSegments: () => ['projects'],
   useSearchParams: () => new URLSearchParams(),
 }))
 jest.mock('@/services/account', () => ({ Account: { logout: jest.fn() } }))

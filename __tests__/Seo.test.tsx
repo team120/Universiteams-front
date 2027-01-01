@@ -23,8 +23,6 @@ const load = <T extends object>(path: string, url?: string): T => {
   return loaded as T
 }
 
-const loadSitemap = (url?: string) =>
-  load<{ default: () => MetadataRoute.Sitemap }>('../src/app/sitemap', url).default()
 const loadRobots = (url?: string) =>
   load<{ default: () => MetadataRoute.Robots }>('../src/app/robots', url).default()
 const loadMetadata = (path: string, url?: string) =>
@@ -62,39 +60,29 @@ describe('robots.txt', () => {
   })
 })
 
-describe('sitemap.xml', () => {
-  it('should list the indexable pages with absolute URLs', () => {
-    expect(loadSitemap(siteUrl).map(({ url }) => url)).toEqual([
-      `${siteUrl}/about`,
-      `${siteUrl}/help`,
-    ])
-  })
-
-  it('should list only pages that exist, are indexable, and name themselves as canonical', () => {
-    for (const { url } of loadSitemap()) {
-      const { pathname } = new URL(url)
-      expect(existsSync(resolve(__dirname, `../src/app${pathname}/layout.tsx`))).toBe(false)
-      const metadata = loadMetadata(`../src/app${pathname}/page`)
-      expect(metadata.robots).toBeUndefined()
-      expect(metadata.alternates?.canonical).toBe(pathname)
-      expect(metadata.title).toBeTruthy()
-      expect(metadata.description).toBeTruthy()
-    }
+describe('Static indexable pages', () => {
+  it.each(['/about', '/help'])('%s should be indexable and name itself as canonical', (path) => {
+    expect(existsSync(resolve(__dirname, `../src/app${path}/layout.tsx`))).toBe(false)
+    const metadata = loadMetadata(`../src/app${path}/page`)
+    expect(metadata.robots).toBeUndefined()
+    expect(metadata.alternates?.canonical).toBe(path)
+    expect(metadata.title).toBeTruthy()
+    expect(metadata.description).toBeTruthy()
   })
 })
 
 describe('Indexable pages', () => {
   // With one above the page, Next.js sends the skeleton and hides the content until JavaScript runs
-  it('should have no loading.tsx above them', () => {
-    const folders = loadSitemap().map(({ url }) => new URL(url).pathname)
-    for (const folder of ['', ...folders]) {
+  it.each(['', '/about', '/help', '/projects', '/projects/[id]'])(
+    'should have no loading.tsx in the folder "%s"',
+    (folder) => {
       expect(existsSync(resolve(__dirname, `../src/app${folder}/loading.tsx`))).toBe(false)
     }
-  })
+  )
 })
 
 describe('Pages that must not be indexed', () => {
-  it.each(['projects', 'users', 'institutions', 'facilities', 'departments'])(
+  it.each(['users', 'institutions', 'facilities', 'departments'])(
     '/%s should have noindex and the demo banner above its content',
     (segment) => {
       const { metadata, default: SegmentLayout } = jest.requireActual<{

@@ -1,24 +1,21 @@
 import React from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { Avatar, Button, Card, Text, Title, UnstyledButton } from '@mantine/core'
-import { notifications } from '@mantine/notifications'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Avatar, Card, Text, Title, UnstyledButton } from '@mantine/core'
+import { useQuery } from '@tanstack/react-query'
 
 import Enrollments from 'utils/enrollment/Enrollments'
-import { IconBell, IconHeart, IconHeartFilled } from '@tabler/icons-react'
+import { IconBell } from '@tabler/icons-react'
 import styles from './ProjectItem.module.css'
 
 import { CurrentUserQueryOptions } from '@/services/currentUser'
-import { Projects, ProjectsQueryKey } from '@/services/projects'
 import { Url } from '@/services/url'
 
 import EnrollmentButtonRequest from '@/components/Enrollment/Request/EnrollmentButtonRequest'
 import InfoMessage from '@/components/Common/InfoMessage/InfoMessage'
-import { NotLoggedError } from '@/components/Account/NotLoggedError'
+import ProjectFavoriteButton from './ProjectFavoriteButton'
 import { ProjectDetailsTabs } from './ProjectTeamTabs'
-import ProjectInList from '@/entities/Project/ProjectInList'
-import { verifyEmailNotification } from '@/components/Account/VerifyEmailNotification'
+import ProjectInList, { isScraped } from '@/entities/Project/ProjectInList'
 
 interface ProjectItemProps {
   project?: ProjectInList
@@ -33,36 +30,8 @@ const ProjectItem = (props: ProjectItemProps) => {
   const searchQuery = useSearchParams()
   const router = useRouter()
   const pathname = usePathname()
-  const queryClient = useQueryClient()
 
-  const { data: currentUser, error: errorCurrentUser } = useQuery(
-    CurrentUserQueryOptions.currentUser()
-  )
-
-  const favoriteMutation = useMutation({
-    mutationFn: async () => {
-      if (errorCurrentUser || !currentUser) {
-        notifications.show({
-          title: 'Debes iniciar sesión para guardar proyectos',
-          color: 'red',
-          message: <NotLoggedError action="guardar proyectos" />,
-        })
-
-        return Promise.reject('User not logged in')
-      }
-
-      if (currentUser?.isEmailVerified === false) {
-        notifications.show(verifyEmailNotification('guardar proyectos'))
-
-        return Promise.reject('Email not verified')
-      }
-
-      return project?.isFavorite ? Projects.unfavorite(project!.id) : Projects.favorite(project!.id)
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [ProjectsQueryKey] })
-    },
-  })
+  const { data: currentUser } = useQuery(CurrentUserQueryOptions.currentUser())
 
   const handleInterestTagClick = (interestId: number) => {
     Url.appendToUrl(router, pathname, searchQuery, 'interest', [interestId.toString()])
@@ -74,8 +43,9 @@ const ProjectItem = (props: ProjectItemProps) => {
   const leader = Enrollments.projectLeader(project.enrollments)
   const isLeader = leader !== undefined && currentUser?.id === leader.id
   const [department, ...otherDepartments] = project.researchDepartments
+  const scraped = isScraped(project)
   // The API's dates are date-only, parsed as UTC midnight: read the year in UTC too
-  const creationYear = new Date(project.creationDate).getUTCFullYear()
+  const startYear = new Date(scraped ? project.startDate : project.creationDate).getUTCFullYear()
   const requestCount = project.requestEnrollmentCount ?? 0
 
   return (
@@ -91,11 +61,18 @@ const ProjectItem = (props: ProjectItemProps) => {
         </Title>
 
         <div className={styles.meta} data-testid="project-card-meta">
+          {scraped && (
+            <span className={`${styles.badge} ${styles.scraped}`} data-testid="project-card-origin">
+              Fuente pública
+            </span>
+          )}
           <span className={`${styles.badge} ${project.type === 'Formal' ? styles.formal : ''}`}>
             {project.type}
           </span>
           {project.isDown && (
-            <span className={`${styles.badge} ${styles.discontinued}`}>Descontinuado</span>
+            <span className={`${styles.badge} ${scraped ? '' : styles.discontinued}`}>
+              {scraped ? 'Finalizado' : 'Descontinuado'}
+            </span>
           )}
           {department && (
             <>
@@ -108,7 +85,7 @@ const ProjectItem = (props: ProjectItemProps) => {
               </span>
             </>
           )}
-          <span className={styles.dot}>desde {creationYear}</span>
+          <span className={styles.dot}>desde {startYear}</span>
         </div>
 
         {project.summary && (
@@ -145,35 +122,34 @@ const ProjectItem = (props: ProjectItemProps) => {
             </UnstyledButton>
           )}
 
-          <Button
-            variant="default"
+          <ProjectFavoriteButton
+            project={project}
             size="xs"
-            aria-label="Guardar en marcadores"
-            aria-pressed={project.isFavorite === true}
             className={`${styles.favorite} ${styles.raised}`}
-            leftSection={
-              project.isFavorite ? (
-                <IconHeartFilled size={16} color="var(--ut-danger)" aria-hidden="true" />
-              ) : (
-                <IconHeart size={16} aria-hidden="true" />
-              )
-            }
-            onClick={() => favoriteMutation.mutate()}>
-            {project.favoriteCount}
-          </Button>
+          />
 
-          <div className={`${styles.join} ${styles.raised}`}>
-            <EnrollmentButtonRequest
-              projectId={project.id}
-              requestState={project.requestState}
-              requesterMessage={project.requesterMessage}
-              adminMessage={project.adminMessage}
-              senderName={project.senderName}
-              isLeader={isLeader}
-            />
-          </div>
+          {/* Nobody here could answer a request to a scraped project */}
+          {!scraped && (
+            <div className={`${styles.join} ${styles.raised}`}>
+              <EnrollmentButtonRequest
+                projectId={project.id}
+                requestState={project.requestState}
+                requesterMessage={project.requesterMessage}
+                adminMessage={project.adminMessage}
+                senderName={project.senderName}
+                isLeader={isLeader}
+              />
+            </div>
+          )}
         </div>
 
+        {scraped && (
+          <div className={styles.who}>
+            <span data-testid="project-card-director">
+              Dirección <b>{project.director}</b>
+            </span>
+          </div>
+        )}
         {leader && (
           <div className={styles.who}>
             <Avatar size={24} aria-hidden="true">

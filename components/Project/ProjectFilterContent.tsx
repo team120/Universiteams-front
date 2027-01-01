@@ -12,7 +12,11 @@ import Theme from 'src/app/theme'
 import { Order } from '@/entities/HelpTypes/Order'
 import SelectItem from '@/entities/HelpTypes/SelectItem'
 import { Url } from '@/services/url'
-import { dependentFilterParams, effectiveSort } from './projectFilters'
+import { dependentFilterParams, effectiveSort, originOptions } from './projectFilters'
+
+// Lines up with its field by the left edge. Centered, the default, it can be placed before it has its
+// width, and then it widens a phone's page
+const comboboxProps = { position: 'bottom-start' } as const
 
 interface ProjectFilterContentProps {
   sortAttributes: SelectItem[]
@@ -33,6 +37,7 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
       department: '',
       interests: [] as string[],
       type: '',
+      origin: '',
       isDown: false,
       dateFrom: null as Date | null,
     },
@@ -50,6 +55,7 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
       department: searchQuery.get('department') ?? '',
       interests: searchQuery.getAll('interest') ?? [],
       type: searchQuery.get('type') ?? '',
+      origin: searchQuery.get('origin') ?? '',
       isDown: searchQuery.get('isDown') === 'true',
       dateFrom: searchQuery.get('dateFrom') ? new Date(searchQuery.get('dateFrom')!) : null,
     })
@@ -96,6 +102,10 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
     Url.setUrlParam(router, pathname, searchQuery, 'type', value)
   }
 
+  const handleOriginChange = (value: string | null) => {
+    Url.setUrlParam(router, pathname, searchQuery, 'origin', value)
+  }
+
   const handleIsDownChange = (event: ChangeEvent<HTMLInputElement>) => {
     Url.setUrlParam(
       router,
@@ -134,6 +144,7 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
           <Grid align="flex-end">
             <Grid.Col span="auto">
               <Select
+                comboboxProps={comboboxProps}
                 label="Ordenar por"
                 placeholder='Ej: "nombre"'
                 data={[{ value: '', label: '' }].concat(
@@ -159,6 +170,7 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
           </Grid>
 
           <Select
+            comboboxProps={comboboxProps}
             label="Universidad"
             placeholder='Ej: "UTN"'
             data={[{ value: '', label: '' }].concat(
@@ -174,6 +186,7 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
           />
 
           <Select
+            comboboxProps={comboboxProps}
             label="Regional"
             placeholder='Ej: "Regional Buenos Aires"'
             data={[{ value: '', label: '' }].concat(
@@ -190,6 +203,7 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
           />
 
           <Select
+            comboboxProps={comboboxProps}
             label="Departamento"
             placeholder='Ej: "Ingeniería En Sistemas"'
             data={[{ value: '', label: '' }].concat(
@@ -206,6 +220,7 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
           />
 
           <MultiSelect
+            comboboxProps={comboboxProps}
             label="Intereses"
             placeholder={form.values.interests.length === 0 ? 'Ej: "Inteligencia Artificial"' : ''}
             data={[{ value: '', label: '' }].concat(
@@ -221,6 +236,7 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
           />
 
           <Select
+            comboboxProps={comboboxProps}
             label="Tipo"
             placeholder='Ej: "Formal"'
             data={['', 'Formal', 'Informal']}
@@ -230,10 +246,20 @@ const ProjectFilterContent = (props: ProjectFilterContentProps) => {
             onChange={handleTypeChange}
           />
 
+          <Select
+            comboboxProps={comboboxProps}
+            label="Origen"
+            placeholder='Ej: "Fuentes públicas"'
+            data={originOptions}
+            clearable
+            value={form.values.origin || null}
+            onChange={handleOriginChange}
+          />
+
           <Switch
             checked={form.values.isDown}
             onChange={handleIsDownChange}
-            label="Descontinuados"
+            label="Finalizados o descontinuados"
             mt="xs"
           />
 

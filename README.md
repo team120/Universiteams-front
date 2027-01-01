@@ -45,8 +45,9 @@ cp .env.example .env.local
 | :------------------------- | :--------------------------------------------------------------- |
 | `NEXT_PUBLIC_BACKEND_HOST` | Backend API base URL. `http://localhost:3000/api` for the local stack (through the dev proxy) |
 | `BACKEND_PROXY_TARGET`     | Where the server proxies `/api`: `http://api.localhost` in dev. Vercel previews set it too; unset in production |
-| `NEXT_PUBLIC_CONTACT`      | Contact email shown in the Help and About pages |
+| `NEXT_PUBLIC_CONTACT`      | Contact email shown in the Help and About pages and in the scraped projects |
 | `NEXT_PUBLIC_SITE_URL`     | Public origin of the site, without a path: the base of the absolute URLs in the metadata, `/sitemap.xml` and `/robots.txt`. Defaults to `https://www.universiteams.com` |
+| `NEXT_PUBLIC_INTEREST_FORM_URL` | Form that "Me interesa" opens in [scraped projects](#me-interesa). Unset, the button isn't shown |
 
 With that configuration, the browser makes API requests to `http://localhost:3000` and the dev server forwards `/api/*` to the backend. The login cookies are then first-party, which WebKit (Safari) requires for this setup. The backend's dev env must use `SAME_SITE_POLICY=lax` and `SECURE_COOKIE=false` (see the backend README). If the dev server runs on another port, change the port in `NEXT_PUBLIC_BACKEND_HOST` too, so the app and its API requests stay on the same origin.
 
@@ -119,22 +120,47 @@ How each kind of page is rendered, and whether search engines may index it:
 | Pages | Data | Rendering | Indexed |
 | :---- | :--- | :-------- | :------ |
 | `/about`, `/help` | None | Static, with the content in the HTML | Yes |
-| Catalog ([#323](https://github.com/team120/Universiteams-front/issues/323)): list, facets, projects | Committed JSON, which changes only when extracted again | Static generation at build time: `generateStaticParams`, and `dynamicParams = false` so unknown slugs answer 404. Vercel serves the HTML from its CDN; nothing runs per request | Yes |
-| The catalog later, edited by directors through the API | API | Incremental static regeneration: static pages regenerated on a `revalidate` interval, or on demand with `revalidatePath`/`revalidateTag` after an edit | Yes |
+| `/projects`, and `/projects?university=…&facility=…` | API | Per request, with the first page of projects in the HTML. The browser then asks the API again with the user's session. Lists with any other parameter (a search, a filter, a sort, the user's own) are loaded only by the browser | Yes, when they have [scraped projects](#scraped-and-native-projects). `noindex` with any other parameter |
+| `/projects/<id>` | API | Incremental static regeneration: generated on the first visit, and again every 5 minutes at most. Unknown ids answer 404 | Scraped projects. `noindex` for native ones while they are demo data |
 | `/account/*`, editing, anything per user | The session | Dynamic or client-rendered | Never |
-| `/projects`, `/users`, `/institutions`, `/facilities`, `/departments` and the pages under them | API, with demo data | Client-rendered | `noindex` while they show demo data |
+| `/users`, `/institutions`, `/facilities`, `/departments` and the pages under them | API, with demo data | Client-rendered | `noindex` while they show demo data |
 
-The catalog isn't rendered per request because nothing in it changes per request: static pages are faster, cost nothing per visit, and carry their metadata in the first HTML response, which is what crawlers read. Keep `cacheComponents` off in `next.config.js`: with it on, the `dynamicParams` and `revalidate` exports stop working.
+The server asks the API through `services/publicApi.ts`, without a user, and reuses each answer for 5 minutes. A build needs no API. When the API fails, these pages and the sitemap answer 500 instead of an empty page, so crawlers keep what they have. Keep `cacheComponents` off in `next.config.js`: with it on, the `revalidate` export stops working.
 
 To add an indexable page:
 
 1. Export its `metadata` (or `generateMetadata`) from a server component, with a `title`, a `description` and its `alternates.canonical` path. The root layout (`src/app/layout.tsx`) has the title template (`%s · Universiteams`), the default description and the Open Graph defaults.
 2. Add its path to `src/app/sitemap.ts`.
-3. Add its top-level segment to `serverRenderedSegments` in `components/Layout/Layout.tsx`. Without it, the HTML has only the splash logo until JavaScript loads. Its components then render on the server too, so their first render can't depend on the browser.
+3. Add it to `isServerRendered` in `components/Layout/Layout.tsx`. Without it, the HTML has only the splash logo until JavaScript loads. Its components then render on the server too, so their first render can't depend on the browser.
    - Don't put a `loading.tsx` in the segment or in `src/app/`: Next.js would send the skeleton first, and the content in a hidden element that only JavaScript shows.
 4. For structured data, render `components/Common/JsonLd/JsonLd.tsx` with a schema.org object.
 
-The demo pages get `noindex` and the "Datos de demostración" banner (a `region`, test id `demo-banner`) from the `layout.tsx` of their segment. `robots.txt` doesn't disallow them: a crawler has to read a page to see its `noindex`.
+The demo pages get `noindex` from the `layout.tsx` of their segment, and the "Datos de demostración" banner (a `region`, test id `demo-banner`) from it or, under `/projects`, from each page. `robots.txt` doesn't disallow them: a crawler has to read a page to see its `noindex`.
+
+## Scraped and native projects
+
+`/projects` lists two kinds of projects together, told apart by the API's `origin`:
+
+- **Native** (`native`): published in Universiteams by its members. Today they are demo data.
+- **Scraped** (`scraped`): read by the backend from a university's public list (see "Scraped projects" in the [backend README](https://github.com/team120/Universiteams#scraped-projects)). They have no members, posts or enrollment requests here.
+
+How the app shows the difference:
+
+- A scraped project's card has the "Fuente pública" badge (`project-card-origin`) and its director (`project-card-director`), and no "Solicitar inscripción". Once its end date passes it says "Finalizado", not "Descontinuado".
+- Its page (`components/Project/ScrapedProjectDetails.tsx`) has its facts, its sources with the day they were read, a link to ask for a correction, and "Me interesa". Test ids: `scraped-project`, `scraped-project-meta`, `scraped-project-notice`, `scraped-project-facts`, `scraped-project-source`, `scraped-project-interest`, `scraped-project-correction`.
+- The "Origen" filter keeps one kind (`?origin=scraped` or `?origin=native`).
+
+The sitemap has the lists of the regionals with current scraped projects, and every scraped project, finished ones too.
+
+An API released before `origin` has no scraped projects and ignores the filter: `/projects` works as before, with `noindex`, and the sitemap has only the static pages.
+
+### "Me interesa"
+
+The button opens a form (e.g. a Google Form) with the project's code filled in. To connect one: in Google Forms, open "Get pre-filled link", write `PROJECT_CODE` as the code's answer, and use the link as `NEXT_PUBLIC_INTEREST_FORM_URL`. In production and previews, set the Terraform variable `interest_form_url`. Finished projects don't show the button.
+
+### Measuring
+
+Vercel Web Analytics counts the views of each page, without cookies. The Hobby plan includes 50,000 events per month and no custom events, so the interest in a project is counted by the form's answers.
 
 ## Documentation about Next.js
 
@@ -157,7 +183,7 @@ The institutions, facilities and departments admin pages (admin users only) shar
 
 The join control (`components/Enrollment/Request/EnrollmentButtonRequest.tsx`, also on the project page) says the user's state in words: "Solicitar inscripción"; "Solicitud pendiente", "Eres miembro" or "Eres líder", and "Invitación recibida", each with a menu of options; "Has sido rechazado" and "Has sido expulsado", which open their message. The favorite is one button with the heart and the count ("Guardar en marcadores", `aria-pressed`). Test ids: `project-card` and its `project-card-title` (the link), `project-card-meta`, `project-card-summary`, `project-card-leader`, `project-card-members`.
 
-The filters are a bar of chips above the list (`components/Project/ProjectFilterBar.tsx`), a group named "Filtros": "Ordenar: <campo> ↓/↑", then "Universidad", "Regional", "Departamento", "Intereses", "Tipo" and "Más filtros" ("Descontinuados" and "Creados desde"). Each chip opens a menu (a popover for "Más filtros"); a choice applies at once through the URL parameters (`sortBy`, `order`, `university`, `facility`, `department`, `interest`, `type`, `isDown`, `dateFrom`), so shared links and the card's interest tags show as applied chips. Changing or removing the university also drops the regional and the department, and changing the regional drops the department. Applied chips are filled and show a value or a count ("Universidad: UTN", "Intereses · 2", "Más filtros · 1"). "Limpiar filtros" clears the bar's filters, keeping the search and the sort. Below the `sm` breakpoint (576 px) the bar is one scrolling row: a "Filtros" chip that opens a bottom sheet with every filter as a field (`ProjectFilterContent.tsx`), and one "Quitar filtro …" chip per applied filter. The sheet calls its clear button "Limpiar". When filters or a search match nothing, the list shows "No hay proyectos con esos filtros" with a "Limpiar filtros" button that also clears the search. Test ids: `project-filter-bar`, and `project-filter-chip` on each chip.
+The filters are a bar of chips above the list (`components/Project/ProjectFilterBar.tsx`), a group named "Filtros": "Ordenar: <campo> ↓/↑", then "Universidad", "Regional", "Departamento", "Intereses", "Tipo", "Origen" and "Más filtros" ("Finalizados o descontinuados" and "Creados desde"). Each chip opens a menu (a popover for "Más filtros"); a choice applies at once through the URL parameters (`sortBy`, `order`, `university`, `facility`, `department`, `interest`, `type`, `origin`, `isDown`, `dateFrom`), so shared links and the card's interest tags show as applied chips. Changing or removing the university also drops the regional and the department, and changing the regional drops the department. Applied chips are filled and show a value or a count ("Universidad: UTN", "Intereses · 2", "Más filtros · 1"). "Limpiar filtros" clears the bar's filters, keeping the search and the sort. Below the `sm` breakpoint (576 px) the bar is one scrolling row: a "Filtros" chip that opens a bottom sheet with every filter as a field (`ProjectFilterContent.tsx`), and one "Quitar filtro …" chip per applied filter. The sheet calls its clear button "Limpiar". When filters or a search match nothing, the list shows "No hay proyectos con esos filtros" with a "Limpiar filtros" button that also clears the search. Test ids: `project-filter-bar`, and `project-filter-chip` on each chip.
 
 ## Project page
 

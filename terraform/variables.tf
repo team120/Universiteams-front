@@ -20,3 +20,14 @@ variable "contact_email" {
     error_message = "contact_email must be an email address."
   }
 }
+
+variable "interest_form_url" {
+  description = "Form that \"Me interesa\" opens on scraped projects, with PROJECT_CODE in place of the project's code (NEXT_PUBLIC_INTEREST_FORM_URL). Empty: no button."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.interest_form_url == "" || can(regex("^https://\\S*PROJECT_CODE", var.interest_form_url))
+    error_message = "interest_form_url must be an https:// link that contains PROJECT_CODE."
+  }
+}

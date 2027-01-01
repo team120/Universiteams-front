@@ -3,6 +3,7 @@ import fs from 'fs'
 import path from 'path'
 import { notifications } from '@mantine/notifications'
 import { renderWithQueryClient, screen, userEvent, waitFor, within } from '../utils/tests'
+import { nativeProject, scrapedProject } from '../utils/tests/projects'
 import ProjectItem from '@/components/Project/ProjectItem'
 import { ProjectRole } from '@/entities/Enrollment/Enrollment'
 import ProjectInList, { RequestState } from '@/entities/Project/ProjectInList'
@@ -58,6 +59,33 @@ describe('ProjectItem', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockCurrentUser = null
+  })
+
+  describe('origin', () => {
+    it('should mark a scraped project, name its director and take no requests', () => {
+      renderWithQueryClient(<ProjectItem project={scrapedProject()} />)
+
+      expect(screen.getByTestId('project-card-origin')).toHaveTextContent('Fuente pública')
+      expect(screen.getByTestId('project-card-director')).toHaveTextContent('Dirección Ana Pérez')
+      // Since it started, not since it was read
+      expect(screen.getByTestId('project-card-meta')).toHaveTextContent('desde 2023')
+      expect(screen.queryByRole('button', { name: /inscripción/ })).toBeNull()
+      expect(screen.getByRole('button', { name: 'Guardar en marcadores' })).toBeInTheDocument()
+    })
+
+    it('should call a scraped project that ended finished, not discontinued', () => {
+      renderWithQueryClient(<ProjectItem project={scrapedProject({ isDown: true })} />)
+
+      expect(screen.getByText('Finalizado')).toBeInTheDocument()
+      expect(screen.queryByText('Descontinuado')).toBeNull()
+    })
+
+    it('should not mark a native project', async () => {
+      renderWithQueryClient(<ProjectItem project={nativeProject()} />)
+
+      expect(screen.queryByTestId('project-card-origin')).toBeNull()
+      expect(await screen.findByRole('button', { name: /inscripción/ })).toBeInTheDocument()
+    })
   })
 
   describe('AC1: content', () => {

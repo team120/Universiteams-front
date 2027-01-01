@@ -64,6 +64,13 @@
   border-color: var(--ut-accent-line);
 }
 
+/* Filled, unlike the others: where the project comes from matters more than its type */
+.scraped {
+  color: var(--ut-accent-text);
+  border-color: transparent;
+  background-color: var(--ut-accent-soft);
+}
+
 .discontinued {
   color: var(--ut-warning);
   border-color: currentColor;

@@ -117,3 +117,29 @@ run "contact_email_must_be_an_address" {
 
   expect_failures = [var.contact_email]
 }
+
+run "the_interest_form_reaches_production_and_previews" {
+  command = apply
+
+  variables {
+    interest_form_url = "https://docs.google.com/forms/d/e/x/viewform?entry.1=PROJECT_CODE"
+  }
+
+  assert {
+    condition = toset([
+      for variable in vercel_project_environment_variables.web.variables :
+      one(variable.target) if variable.key == "NEXT_PUBLIC_INTEREST_FORM_URL" && nonsensitive(variable.value) == var.interest_form_url
+    ]) == toset(["production", "preview"])
+    error_message = "Production and previews must get NEXT_PUBLIC_INTEREST_FORM_URL when there is a form."
+  }
+}
+
+run "interest_form_url_must_have_the_code" {
+  command = plan
+
+  variables {
+    interest_form_url = "https://docs.google.com/forms/d/e/x/viewform"
+  }
+
+  expect_failures = [var.interest_form_url]
+}
