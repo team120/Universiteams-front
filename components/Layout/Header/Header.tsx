@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { useSelectedLayoutSegment } from 'next/navigation'
 import { ActionIcon, Burger, Container, Group, CloseButton } from '@mantine/core'
 import { useHotkeys, useMediaQuery } from '@mantine/hooks'
 import { IconSearch } from '@tabler/icons-react'
@@ -30,6 +31,8 @@ const Header = (props: HeaderProps) => {
     // Pages without navigation don't ask who the user is
     enabled: props.showNavAndSearch,
   })
+  // The catalog has its own search: this one looks in the app's projects, which aren't there
+  const hasSearch = useSelectedLayoutSegment() !== 'catalog'
   const [searchOpen, setSearchOpen] = useState(false)
   // Back to the desktop size: the search starts closed the next time the viewport is a phone
   useEffect(() => {
@@ -64,7 +67,7 @@ const Header = (props: HeaderProps) => {
 
   // The phone's search stays mounted (hidden) while closed, so closing it keeps what was typed
   // and its pending change still reaches the URL
-  const phoneSearch = isPhone && (
+  const phoneSearch = isPhone && hasSearch && (
     <div
       ref={phoneSearchRef}
       style={{
@@ -82,7 +85,7 @@ const Header = (props: HeaderProps) => {
 
   // Phones with the search open: the search takes the whole bar. The rest is hidden, not
   // unmounted, so the search box keeps its place in the tree
-  const hideBar = isPhone && searchOpen
+  const hideBar = isPhone && hasSearch && searchOpen
 
   return (
     <Group mx={15} h="100%" gap="xs" wrap="nowrap">
@@ -101,15 +104,17 @@ const Header = (props: HeaderProps) => {
           <Container
             fluid
             style={{ flex: 1, minWidth: 0, display: 'flex', justifyContent: 'center' }}>
-            <SearchBar />
+            {hasSearch && <SearchBar />}
           </Container>
         )}
         {isPhone && (
           <>
             <div style={{ flex: 1 }} />
-            <ActionIcon variant="subtle" aria-label="Buscar" onClick={openSearch}>
-              <IconSearch size={20} />
-            </ActionIcon>
+            {hasSearch && (
+              <ActionIcon variant="subtle" aria-label="Buscar" onClick={openSearch}>
+                <IconSearch size={20} />
+              </ActionIcon>
+            )}
           </>
         )}
         <AccountMenu compact={isPhone} />

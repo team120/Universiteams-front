@@ -25,13 +25,16 @@ const serverHtml = (segment: string | null) => {
 }
 
 describe('Layout in the server HTML', () => {
-  it.each(['about', 'help'])('should have the content of the indexable page /%s', (segment) => {
-    const html = serverHtml(segment)
-    expect(html).toContain('Contenido')
-    // They depend on the browser, so rendering them here would break hydration
-    expect(html).not.toContain('top bar')
-    expect(html).not.toContain('sidebar')
-  })
+  it.each(['about', 'help', 'catalog'])(
+    'should have the content of the indexable page /%s',
+    (segment) => {
+      const html = serverHtml(segment)
+      expect(html).toContain('Contenido')
+      // They depend on the browser, so rendering them here would break hydration
+      expect(html).not.toContain('top bar')
+      expect(html).not.toContain('sidebar')
+    }
+  )
 
   it.each(['projects', 'account', '/_not-found', null])(
     'should have only the splash when the segment is %p',

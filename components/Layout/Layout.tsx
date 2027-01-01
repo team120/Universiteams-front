@@ -13,7 +13,7 @@ import useSidebarStore from './useSidebarStore'
 
 // Top-level routes whose content is in the server's HTML, for crawlers and visitors without
 // JavaScript. The others show the splash until the app loads
-const serverRenderedSegments = ['about', 'help']
+const serverRenderedSegments = ['about', 'help', 'catalog']
 
 interface Layout {
   children: React.ReactNode

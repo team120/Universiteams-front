@@ -45,8 +45,9 @@ cp .env.example .env.local
 | :------------------------- | :--------------------------------------------------------------- |
 | `NEXT_PUBLIC_BACKEND_HOST` | Backend API base URL. `http://localhost:3000/api` for the local stack (through the dev proxy) |
 | `BACKEND_PROXY_TARGET`     | Where the server proxies `/api`: `http://api.localhost` in dev. Vercel previews set it too; unset in production |
-| `NEXT_PUBLIC_CONTACT`      | Contact email shown in the Help and About pages |
+| `NEXT_PUBLIC_CONTACT`      | Contact email shown in the Help and About pages and in the catalog |
 | `NEXT_PUBLIC_SITE_URL`     | Public origin of the site, without a path: the base of the absolute URLs in the metadata, `/sitemap.xml` and `/robots.txt`. Defaults to `https://www.universiteams.com` |
+| `NEXT_PUBLIC_INTEREST_FORM_URL` | Form that "Me interesa" opens in the [catalog](#catalog). Unset, the button isn't shown |
 
 With that configuration, the browser makes API requests to `http://localhost:3000` and the dev server forwards `/api/*` to the backend. The login cookies are then first-party, which WebKit (Safari) requires for this setup. The backend's dev env must use `SAME_SITE_POLICY=lax` and `SECURE_COOKIE=false` (see the backend README). If the dev server runs on another port, change the port in `NEXT_PUBLIC_BACKEND_HOST` too, so the app and its API requests stay on the same origin.
 
@@ -119,7 +120,7 @@ How each kind of page is rendered, and whether search engines may index it:
 | Pages | Data | Rendering | Indexed |
 | :---- | :--- | :-------- | :------ |
 | `/about`, `/help` | None | Static, with the content in the HTML | Yes |
-| Catalog ([#323](https://github.com/team120/Universiteams-front/issues/323)): list, facets, projects | Committed JSON, which changes only when extracted again | Static generation at build time: `generateStaticParams`, and `dynamicParams = false` so unknown slugs answer 404. Vercel serves the HTML from its CDN; nothing runs per request | Yes |
+| `/catalog` and the pages under it ([Catalog](#catalog)) | Committed JSON, which changes only when extracted again | Static generation at build time: `generateStaticParams`, and `dynamicParams = false` so unknown slugs answer 404. Vercel serves the HTML from its CDN; nothing runs per request | Yes |
 | The catalog later, edited by directors through the API | API | Incremental static regeneration: static pages regenerated on a `revalidate` interval, or on demand with `revalidatePath`/`revalidateTag` after an edit | Yes |
 | `/account/*`, editing, anything per user | The session | Dynamic or client-rendered | Never |
 | `/projects`, `/users`, `/institutions`, `/facilities`, `/departments` and the pages under them | API, with demo data | Client-rendered | `noindex` while they show demo data |
@@ -135,6 +136,45 @@ To add an indexable page:
 4. For structured data, render `components/Common/JsonLd/JsonLd.tsx` with a schema.org object.
 
 The demo pages get `noindex` and the "Datos de demostración" banner (a `region`, test id `demo-banner`) from the `layout.tsx` of their segment. `robots.txt` doesn't disallow them: a crawler has to read a page to see its `noindex`.
+
+## Catalog
+
+`/catalog` publishes the research projects that UTN lists on its websites, as an experiment ([#323](https://github.com/team120/Universiteams-front/issues/323)): static pages from the committed `data/catalog/projects.json`, without the API or accounts.
+
+- `/catalog`: every project, 20 per page, with a search and filters by faculty, area, status and start year. They run in the browser and live in the URL (`q`, `faculty`, `area`, `status`, `year`, `page`). The top bar's search isn't shown in the catalog, because it looks in the app's demo projects.
+- `/catalog/faculties/<faculty>` and `/catalog/areas/<area>`: landing pages with all the projects of each one.
+- `/catalog/projects/<code>`: a project's facts, sources, and the links to ask for a correction and to "Me interesa".
+
+Test ids: `catalog-page`, `catalog-disclaimer`, `catalog-count`, `catalog-card` and its `catalog-card-title` (the link), `catalog-card-meta` and `catalog-card-director`, `catalog-facet-link`, `catalog-project-status`, `catalog-project-facts`, `catalog-project-source`, `catalog-project-interest`, `catalog-project-correction`.
+
+### Data
+
+```bash
+npm run catalog:extract   # about two minutes: FRSN's server refuses fast requests
+```
+
+`scripts/catalog/` reads two lists and joins them by project code: [UTN Rectorado's table](https://utn.edu.ar/es/secretaria-sctyp/programas/proyectos-i-d/principal-vh) of every faculty, and [FRSN's list](https://www.frsn.utn.edu.ar/?page_id=198), one PDF per project, whose data wins because it's newer. It fails, without writing anything, when a source changes its format. Review the diff of `projects.json` before committing it:
+
+- Most titles are published in all caps, and the script turns them into sentence case. Add the proper nouns and acronyms that lost their capitals to `scripts/catalog/properWords.ts`.
+- To correct a project or take it out, edit `data/catalog/overrides.json` and run the script again, so the next extraction keeps the change: `"remove": ["MATCSN8652"]`, or `"correct": { "MATCSN8652": { "title": "..." } }`.
+
+To add a source, write its parser in `scripts/catalog/parse.ts`, join it in `buildProjects`, and add its id to `CatalogSourceId` in `utils/catalog/types.ts`. `__tests__/catalogData.test.ts` checks the committed data.
+
+What the catalog never publishes:
+
+- The team's members. They include students; only directors and co-directors are read from the PDFs.
+- An abstract without the right to republish it, stated in `abstractBasis`. Neither source has a license, so there are none today.
+- University logos.
+
+The status isn't in the data, because no source states it: it comes from the end date, on the day of the build. Most UTN projects end on 31 March, so release after that date to update the site.
+
+### "Me interesa"
+
+The button opens a form (e.g. a Google Form) with the project's code filled in. To connect one: in Google Forms, open "Get pre-filled link", write `PROJECT_CODE` as the code's answer, and use the link as `NEXT_PUBLIC_INTEREST_FORM_URL`. In production and previews, set the Terraform variable `interest_form_url`. Active projects show the button; finished ones don't.
+
+### Measuring
+
+Vercel Web Analytics counts the views of each page, without cookies. The Hobby plan includes 50,000 events per month and no custom events, so the interest in a project is counted by the form's answers.
 
 ## Documentation about Next.js
 
@@ -178,7 +218,7 @@ The top bar (`components/Layout/Header/`) shows the logo link (to `/`), the sear
 
 ## Sidebar
 
-The sidebar (`components/Layout/Navbar/`) is a `nav` landmark named "Principal", 220 px wide, with the links in groups under small uppercase headings (`h2`): "Mi espacio" (Mis Proyectos, Mis Solicitudes, Proyectos Favoritos; logged-in users), "Explorar" (Proyectos, and Usuarios for logged-in users), "Catálogo" (Instituciones, Regionales, Departamentos; admins only) and "Información" (Sobre Nosotros, Ayuda). The groups and their links are defined in `navigation.ts`. The current link has `aria-current="page"`: it matches the path, or a page under it (a project's page marks "Proyectos"), and the `requestState` and `isFavorite` filters; search and sort don't count. Test ids: `navbar-group` on each group, `navbar-item` on each link.
+The sidebar (`components/Layout/Navbar/`) is a `nav` landmark named "Principal", 220 px wide, with the links in groups under small uppercase headings (`h2`): "Mi espacio" (Mis Proyectos, Mis Solicitudes, Proyectos Favoritos; logged-in users), "Explorar" (Catálogo UTN, Proyectos, and Usuarios for logged-in users), "Catálogo" (Instituciones, Regionales, Departamentos; admins only) and "Información" (Sobre Nosotros, Ayuda). The groups and their links are defined in `navigation.ts`. The current link has `aria-current="page"`: it matches the path, or a page under it (a project's page marks "Proyectos"), and the `requestState` and `isFavorite` filters; search and sort don't count. Test ids: `navbar-group` on each group, `navbar-item` on each link.
 
 Below the `sm` breakpoint (576 px) the sidebar isn't rendered: "Abrir menú" in the top bar opens it as a drawer from the left (a dialog named "Menú", with the logo and "Cerrar menú"). It closes on "Cerrar menú", Escape, a click on the dimmed area, following a link, or when the screen grows to the desktop width; the focus stays in it while open and returns to "Abrir menú".
 

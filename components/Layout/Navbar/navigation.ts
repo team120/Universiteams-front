@@ -1,6 +1,7 @@
 import {
   Icon,
   IconBuilding,
+  IconBooks,
   IconBulb,
   IconFolderHeart,
   IconFolders,
@@ -54,6 +55,7 @@ export const navGroups = (currentUser: CurrentUserInfo | null | undefined): NavG
   groups.push({
     heading: 'Explorar',
     links: [
+      { text: 'Catálogo UTN', link: '/catalog', icon: IconBooks },
       { text: 'Proyectos', link: '/projects', icon: IconFolders },
       ...(currentUser ? [{ text: 'Usuarios', link: '/users', icon: IconUsers }] : []),
     ],

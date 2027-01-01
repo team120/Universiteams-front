@@ -4,6 +4,7 @@ import { resolve } from 'path'
 import type { Metadata, MetadataRoute } from 'next'
 import { render, screen } from '../utils/tests'
 import JsonLd from '@/components/Common/JsonLd/JsonLd'
+import { catalogPaths } from '../utils/catalog/catalog'
 
 jest.mock('src/app/providers', () => ({ __esModule: true, default: () => null }))
 
@@ -62,19 +63,42 @@ describe('robots.txt', () => {
   })
 })
 
+// The catalog's pages come from dynamic routes, whose metadata depends on the parameter
+const catalogRoutes: Record<string, { folder: string; param: string }> = {
+  projects: { folder: '/catalog/projects/[slug]', param: 'slug' },
+  faculties: { folder: '/catalog/faculties/[faculty]', param: 'faculty' },
+  areas: { folder: '/catalog/areas/[area]', param: 'area' },
+}
+const routeOf = (pathname: string) => {
+  const [, kind, value] = /^\/catalog\/(\w+)\/(.+)$/.exec(pathname) ?? []
+  if (!kind) {
+    return { folder: pathname, metadata: async () => loadMetadata(`../src/app${pathname}/page`) }
+  }
+  const { folder, param } = catalogRoutes[kind]
+  const { generateMetadata } = jest.requireActual<{
+    generateMetadata: (props: { params: Promise<Record<string, string>> }) => Promise<Metadata>
+  }>(`../src/app${folder}/page`)
+  return {
+    folder,
+    metadata: () => generateMetadata({ params: Promise.resolve({ [param]: value }) }),
+  }
+}
+
 describe('sitemap.xml', () => {
   it('should list the indexable pages with absolute URLs', () => {
     expect(loadSitemap(siteUrl).map(({ url }) => url)).toEqual([
       `${siteUrl}/about`,
       `${siteUrl}/help`,
+      ...catalogPaths.map((path) => `${siteUrl}${path}`),
     ])
   })
 
-  it('should list only pages that exist, are indexable, and name themselves as canonical', () => {
+  it('should list only pages that exist, are indexable, and name themselves as canonical', async () => {
     for (const { url } of loadSitemap()) {
       const { pathname } = new URL(url)
-      expect(existsSync(resolve(__dirname, `../src/app${pathname}/layout.tsx`))).toBe(false)
-      const metadata = loadMetadata(`../src/app${pathname}/page`)
+      const route = routeOf(pathname)
+      expect(existsSync(resolve(__dirname, `../src/app${route.folder}/layout.tsx`))).toBe(false)
+      const metadata = await route.metadata()
       expect(metadata.robots).toBeUndefined()
       expect(metadata.alternates?.canonical).toBe(pathname)
       expect(metadata.title).toBeTruthy()
@@ -86,8 +110,8 @@ describe('sitemap.xml', () => {
 describe('Indexable pages', () => {
   // With one above the page, Next.js sends the skeleton and hides the content until JavaScript runs
   it('should have no loading.tsx above them', () => {
-    const folders = loadSitemap().map(({ url }) => new URL(url).pathname)
-    for (const folder of ['', ...folders]) {
+    const folders = loadSitemap().map(({ url }) => routeOf(new URL(url).pathname).folder)
+    for (const folder of new Set(['', ...folders])) {
       expect(existsSync(resolve(__dirname, `../src/app${folder}/loading.tsx`))).toBe(false)
     }
   })

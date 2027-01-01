@@ -9,6 +9,7 @@ import HeadIcons from '@/components/Layout/HeadIcons'
 
 jest.mock('next/navigation', () => ({
   ...jest.requireActual('next-router-mock'),
+  useSelectedLayoutSegment: () => 'projects',
   usePathname: () => '/projects',
   useSearchParams: () => new URLSearchParams(),
 }))
