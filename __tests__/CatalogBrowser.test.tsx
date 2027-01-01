@@ -147,6 +147,9 @@ describe('Catalog list', () => {
     await userEvent.click(screen.getByRole('button', { name: '3' }))
     await waitFor(() => expect(titles()).toHaveLength(5))
     expect(window.location.search).toBe('?page=3')
+    // The keyboard goes on from the new projects
+    await userEvent.tab()
+    expect(screen.getAllByTestId('catalog-card-title')[0]).toHaveFocus()
 
     await choose('Estado', 'Vigente')
     await waitFor(() => expect(titles()[0]).toBe('Proyecto 0'))

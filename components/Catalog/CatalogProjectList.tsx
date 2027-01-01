@@ -12,7 +12,7 @@ interface CatalogProjectListProps {
 }
 
 const CatalogProjectList = ({ projects, titleOrder = 2, ref }: CatalogProjectListProps) => (
-  <ul ref={ref} role="list" className={styles.list}>
+  <ul ref={ref} role="list" tabIndex={ref ? -1 : undefined} className={styles.list}>
     {projects.map((project) => (
       <li key={project.slug}>
         <Card component="article" className={styles.card} data-testid="catalog-card">

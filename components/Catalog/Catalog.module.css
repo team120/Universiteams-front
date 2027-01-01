@@ -77,6 +77,11 @@
   padding: 0;
   list-style: none;
   scroll-margin-top: 76px;
+
+  /* Only focused by script, when the page changes */
+  &:focus {
+    outline: none;
+  }
 }
 
 .card {

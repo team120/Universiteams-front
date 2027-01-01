@@ -166,6 +166,8 @@ const BrowserView = ({ projects, params }: BrowserViewProps) => {
             onChange={(newPage) => {
               writeParams({ page: newPage > 1 ? String(newPage) : null })
               listRef.current?.scrollIntoView()
+              // Tab continues from the new page's first project, not from below the list
+              listRef.current?.focus({ preventScroll: true })
             }}
           />
         </Group>
