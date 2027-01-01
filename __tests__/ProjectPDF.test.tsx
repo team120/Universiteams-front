@@ -48,11 +48,7 @@ describe('ProjectPDF', () => {
   })
 
   it('should remove style blocks from the project description', () => {
-    render(
-      <ProjectPDF
-        project={project('<style>p ~ p ~ p {color:red}</style><p>a</p><p>b</p>')}
-      />
-    )
+    render(<ProjectPDF project={project('<style>p ~ p ~ p {color:red}</style><p>a</p><p>b</p>')} />)
 
     const html = screen.getByTestId('pdf-html')
 
