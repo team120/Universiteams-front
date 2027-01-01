@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.0](https://github.com/team120/Universiteams-front/compare/v1.1.1...v1.2.0) (2027-01-01)
+
+
+### Features
+
+* **seo:** make public pages indexable, and mark the demo pages with a banner and noindex ([#336](https://github.com/team120/Universiteams-front/issues/336)) ([db340e1](https://github.com/team120/Universiteams-front/commit/db340e1744719dd21d234d225815b7cd5f30b21e))
+
+
+### Fixes
+
+* sanitize project description before rendering it in the PDF export ([#335](https://github.com/team120/Universiteams-front/issues/335)) ([08588f3](https://github.com/team120/Universiteams-front/commit/08588f3cbdd555584728ea16ccd7c0173ce53389))
+
 ## [1.1.1](https://github.com/team120/Universiteams-front/compare/v1.1.0...v1.1.1) (2026-12-28)
 
 
