@@ -192,6 +192,12 @@ describe('sitemap.xml', () => {
     )
   })
 
+  it('should list only the static pages with an API that has no origin filter', async () => {
+    mockFetch.mockResolvedValue(answer({}, 400))
+    expect(await sitemap()).toHaveLength(2)
+    expect(await listMetadata({ searchParams: Promise.resolve({}) })).toEqual({})
+  })
+
   it('should fail instead of listing fewer pages when the API fails', async () => {
     mockFetch.mockResolvedValue(answer({}, 500))
     await expect(sitemap()).rejects.toThrow()

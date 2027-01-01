@@ -152,7 +152,7 @@ How the app shows the difference:
 
 The sitemap has the lists of the regionals with current scraped projects, and every scraped project, finished ones too.
 
-The pages need an API with `origin`: an older one answers 400 to the filter, and the sitemap fails. Release the backend, and run its ingestion, first.
+An API released before `origin` has no scraped projects: `/projects` works as before, with `noindex`, and the sitemap has only the static pages.
 
 ### "Me interesa"
 
