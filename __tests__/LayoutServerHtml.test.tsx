@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import { renderToString } from 'react-dom/server'
 import { MantineProvider } from '@mantine/core'
+import ReportBug from '@/components/Help/ReportBug'
 import Layout from '@/components/Layout/Layout'
 
 let mockSegment: string | null = null
@@ -40,4 +41,15 @@ describe('Layout in the server HTML', () => {
       expect(html).toContain('Universiteams')
     }
   )
+})
+
+describe('Bug report form in the server HTML', () => {
+  it('should not be submittable until the app loads, which opens the email', () => {
+    const html = renderToString(
+      <MantineProvider>
+        <ReportBug />
+      </MantineProvider>
+    )
+    expect(html).toMatch(/<button[^>]* type="submit"[^>]* disabled=""/)
+  })
 })
