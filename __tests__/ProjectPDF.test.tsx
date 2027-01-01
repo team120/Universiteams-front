@@ -46,4 +46,13 @@ describe('ProjectPDF', () => {
     expect(screen.getByText('Proyecto A')).toBeInTheDocument()
     expect(screen.getByTestId('pdf-html')).toBeEmptyDOMElement()
   })
+
+  it('should remove style blocks from the project description', () => {
+    render(<ProjectPDF project={project('<style>p ~ p ~ p {color:red}</style><p>a</p><p>b</p>')} />)
+
+    const html = screen.getByTestId('pdf-html')
+
+    expect(html.textContent).toBe('<p>a</p><p>b</p>')
+    expect(html.textContent).not.toContain('style')
+  })
 })
