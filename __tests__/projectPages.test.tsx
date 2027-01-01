@@ -192,8 +192,9 @@ describe('sitemap.xml', () => {
     )
   })
 
-  it('should list only the static pages with an API that has no origin filter', async () => {
-    mockFetch.mockResolvedValue(answer({}, 400))
+  it('should list only the static pages with an API that ignores the origin filter', async () => {
+    const demo = nativeProject({ origin: undefined })
+    mockFetch.mockResolvedValue(answer({ projects: [demo], projectCount: 1 }))
     expect(await sitemap()).toHaveLength(2)
     expect(await listMetadata({ searchParams: Promise.resolve({}) })).toEqual({})
   })

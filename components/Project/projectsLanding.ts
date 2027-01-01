@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { PublicApi } from '@/services/publicApi'
-import { ProjectOrigin } from '@/entities/Project/ProjectInList'
 import { facilityName } from 'utils/project/scrapedProject'
 import { projectsInput } from './projectFilters'
 
@@ -35,13 +34,8 @@ export const landingPath = (params: URLSearchParams): string | undefined => {
 export const landingMetadata = async (params: URLSearchParams): Promise<Metadata> => {
   const path = landingPath(params)
   if (!path) return {}
-  const result = await PublicApi.projects({
-    ...projectsInput(params, 1),
-    origin: ProjectOrigin.Scraped,
-    limit: 1,
-  })
   // The demo projects alone aren't worth a visit from a search engine
-  const project = result?.projects[0]
+  const [project] = await PublicApi.scrapedProjects({ ...projectsInput(params, 1), limit: 1 })
   if (!project) return {}
 
   const place = params.has('facility')

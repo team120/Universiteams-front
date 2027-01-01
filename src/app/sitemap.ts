@@ -1,6 +1,5 @@
 import type { MetadataRoute } from 'next'
 import { connection } from 'next/server'
-import { ProjectOrigin } from '@/entities/Project/ProjectInList'
 import { PublicApi } from '@/services/publicApi'
 import { facilityHref } from 'utils/project/scrapedProject'
 import Env from '../../utils/config/Env'
@@ -11,10 +10,7 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
   await connection()
   // The API lists the finished projects apart
   const [current, finished] = await Promise.all(
-    [false, true].map(async (isDown) => {
-      const result = await PublicApi.projects({ origin: ProjectOrigin.Scraped, isDown })
-      return result?.projects ?? []
-    })
+    [false, true].map((isDown) => PublicApi.scrapedProjects({ isDown }))
   )
   const paths = [
     '/about',
